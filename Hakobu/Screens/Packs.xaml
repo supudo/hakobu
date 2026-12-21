@@ -20,7 +20,7 @@
 
             <HorizontalStackLayout x:Name="Chips" Grid.Row="1" Padding="16,14,16,12" Spacing="8" />
 
-            <ScrollView Grid.Row="2">
+            <ScrollView x:Name="Scroller" Grid.Row="2">
                 <VerticalStackLayout x:Name="PackList" Padding="16,4,16,24" Spacing="12" />
             </ScrollView>
         </Grid>

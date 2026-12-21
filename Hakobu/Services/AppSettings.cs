@@ -17,6 +17,8 @@ public static class AppSettings {
     private const string LastLevelKeyPrefix = "last_level_";
     private const string LastPackKey = "last_pack";
     private const string BoardStyleKey = "board_style";
+    private const string HomeTilesHeightKey = "home_tiles_height";
+    private const string HomeTilesLayoutKey = "home_tiles_layout";
 
     // Raised after any setting changes, so the open screen can re-apply them.
     public static event Action? Changed;
@@ -45,6 +47,18 @@ public static class AppSettings {
     public static bool LeftHanded {
         get => Preferences.Default.Get(LeftHandedKey, false);
         set => Set(LeftHandedKey, value);
+    }
+
+    // The height of Home's tile grid when last laid out (its skeleton takes it, so nothing moves); 0 before.
+    public static double HomeTilesHeight {
+        get => Preferences.Default.Get(HomeTilesHeightKey, 0d);
+        set => Preferences.Default.Set(HomeTilesHeightKey, value);
+    }
+
+    // What HomeTilesHeight was measured with (text size and language): another one makes it stale.
+    public static string HomeTilesLayout {
+        get => Preferences.Default.Get(HomeTilesLayoutKey, "");
+        set => Preferences.Default.Set(HomeTilesLayoutKey, value);
     }
 
     // Fades instead of slides. Off by default: MAUI has no portable API for the system setting yet.

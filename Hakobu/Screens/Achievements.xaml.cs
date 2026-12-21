@@ -7,15 +7,20 @@ using Microsoft.Maui.Controls.Shapes;
 // the unlocked count on the panel green, then general achievements and each owned pack's, one card each.
 // An earned card shows its date and a share button (a picture of it through the system share sheet);
 // a locked one shows its progress. focusId (from the unlock pop-up) scrolls to that card.
+// Building the cards takes a moment, so the page is pushed first with a skeleton of the count and the first
+// cards (Controls/Skeleton) and the list is built once it is in. The built page is kept for later visits
+// (PageCache), which rebuild the list only when something on it changed.
 public partial class Achievements : ContentPage {
-    private readonly string? _focusId;
+    private string? _focusId;
     private readonly Dictionary<string, View> _cards = [];
+    private bool _built;
+    private string _listKey = "";   // what the list shows, to rebuild it only when that changes
 
-    public Achievements(string? focusId = null) {
-        _focusId = focusId;
+    public Achievements() {
         InitializeComponent();
         TitleLabel.Text = AppLanguages.Achievements_Title;
         BackHost.Content = Sheet.IconButton("ic_back", AppLanguages.Common_Back, () => Navigation.PopAsync());
+        ListSkeleton.Draw(Scroller, DrawList);
     }
 
     protected override async void OnAppearing() {
@@ -25,12 +30,34 @@ public partial class Achievements : ContentPage {
         if (Application.Current != null) {
             Application.Current.RequestedThemeChanged += OnThemeChanged;
         }
-        await Art.LoadAsync();
+        if (!_built) {
+            // The list is built once the page is in (OnNavigatedTo), so the push starts at once.
+            ListSkeleton.Begin(showAtOnce: true);
+            return;
+        }
         await BuildAsync();
-        if (_focusId != null && _cards.TryGetValue(_focusId, out var card)) {
+    }
+
+    // The card to scroll to on this visit (from the unlock pop-up), or none.
+    public void FocusOn(string? id) => _focusId = id;
+
+    protected override async void OnNavigatedTo(NavigatedToEventArgs args) {
+        base.OnNavigatedTo(args);
+        if (!_built) {
+            _built = true;
+            await Art.LoadAsync();
+            await BuildAsync();
+            ListSkeleton.End();
+        }
+        string? focus = _focusId;
+        _focusId = null;
+        if (focus != null && _cards.TryGetValue(focus, out var card)) {
             // Wait for the cards to be measured, or the position is off
             await Task.Delay(250);
             await Scroller.ScrollToAsync(card, ScrollToPosition.Center, animated: true);
+        } else {
+            // Each visit starts at the top, as a new page would (this page opens nothing on top of it).
+            await Scroller.ScrollToAsync(0, 0, false);
         }
     }
 
@@ -49,6 +76,12 @@ public partial class Achievements : ContentPage {
 
     private async Task BuildAsync() {
         var states = await AchievementBook.GetAsync();
+        string key = string.Join(",", states.Select(s => $"{s.Achievement.Id}:{s.Progress}:{s.Earned?.Ticks}"))
+            + $"|{GameServices.IsAvailable},{GameServices.IsSignedIn}|{Application.Current?.RequestedTheme}";
+        if (key == _listKey) {
+            return;
+        }
+        _listKey = key;
         List.Children.Clear();
         _cards.Clear();
         List.Children.Add(Summary(states.Count(s => s.IsEarned), states.Count));
@@ -68,6 +101,32 @@ public partial class Achievements : ContentPage {
             }
         }
         Art.Redraw(List);
+    }
+
+    // The list's padding, the count panel, a caption and the cards that fit the screen: a badge circle and
+    // two lines each.
+    private static void DrawList(SkeletonPainter p, SKRect r) {
+        float scale = (float)Skeleton.FontScale;
+        float left = r.Left + 16, right = r.Right - 16, y = r.Top + 4;
+        float panel = MathF.Max(20, 14 * 1.3f * scale) + 24;
+        p.Panel(new SKRect(left, y, right, y + panel), 16);
+        p.Line(new SKRect(left + 14, y, left + 14 + (right - left) * .45f, y + panel), onPanel: true);
+        y += panel + 10;
+        float caption = 12 * 1.4f * scale;
+        p.Line(new SKRect(left + 4, y, left + 4 + 72, y + caption));
+        y += caption + 10;
+        float title = 16 * 1.3f * scale, desc = 13 * 1.3f * scale;
+        float card = 24 + MathF.Max(48, title + 3 + desc);
+        for (int i = 0; i < 6 && y < r.Bottom; i++) {
+            p.Card(new SKRect(left, y, right, y + card), 18);
+            float cy = y + card / 2;
+            p.Circle(left + 12 + 24, cy, 24);
+            float text = left + 12 + 48 + 12, width = right - 12 - text;
+            float top = cy - (title + 3 + desc) / 2;
+            p.Line(new SKRect(text, top, text + width * (i % 2 == 0 ? .5f : .62f), top + title));
+            p.Line(new SKRect(text, top + title + 3, text + width * (i % 2 == 0 ? .8f : .7f), top + title + 3 + desc));
+            y += card + 3 + 10;
+        }
     }
 
     // "14 of 40 unlocked" on the counter-panel green, with the trophy.

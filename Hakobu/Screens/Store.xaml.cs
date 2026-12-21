@@ -6,8 +6,11 @@ using Microsoft.Maui.Controls.Shapes;
 
 // The store (Store.dc.html): the All packs bundle, then every level pack with its price or "Owned".
 // The design's hint packs and tips are left out: hints are free, and the base app has no other purchases.
-public partial class Store : ContentPage {
+// The page is kept for later visits (PageCache), which rebuild the list only when something on it changed.
+public partial class Store : ContentPage, PageCache.IReopenable {
     private IReadOnlyList<LevelPack> _packs = [];
+    private string _key = "";   // what the list shows, to rebuild it only when that changes
+    private bool _reopened;
 
     public Store() {
         InitializeComponent();
@@ -26,6 +29,15 @@ public partial class Store : ContentPage {
         _packs = await LevelLibrary.GetAllAsync();
         await Art.LoadAsync(_packs.Select(p => p.Theme.Id));
         Refresh();
+        if (_reopened) {
+            _reopened = false;
+            await Scroller.ScrollToAsync(0, 0, false);
+        }
+    }
+
+    public void Reopen() {
+        _reopened = true;
+        _ = Sheet.CloseAsync();
     }
 
     protected override void OnDisappearing() {
@@ -47,6 +59,12 @@ public partial class Store : ContentPage {
     private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => Refresh();
 
     private void Refresh() {
+        string key = $"{Purchases.OwnsAllPacks}:{Purchases.AllPacksPrice}|{Application.Current?.RequestedTheme}|"
+            + string.Join(",", _packs.Select(p => $"{p.Id}:{Purchases.Owns(p.Info)}:{Purchases.Price(p.Info)}"));
+        if (key == _key) {
+            return;
+        }
+        _key = key;
         StoreList.Children.Clear();
         // The bundle only makes sense once paid packs are in the app.
         if (_packs.Any(p => !p.Info.IsFree)) {
@@ -89,7 +107,7 @@ public partial class Store : ContentPage {
             string price = Purchases.AllPacksPrice;
             var buy = PriceButton(price, 50, 18, 18, "RoundedExtraBold",
                 string.Format(AppLanguages.Store_BuyA11yFormat, AppLanguages.Store_AllPacks, price),
-                () => PurchaseSheet.OpenAsync(Sheet, StoreItems.AllPacks(_packs, () => Navigation.PushAsync(new Packs()))));
+                () => PurchaseSheet.OpenAsync(Sheet, StoreItems.AllPacks(_packs, () => Navigation.PushAsync(PageCache.PacksPage(Navigation)))));
             var row = new HorizontalStackLayout { Spacing = 12 };
             row.Children.Add(buy);
             if (Saving(paid, price) is (string separately, int percent)) {
@@ -169,7 +187,7 @@ public partial class Store : ContentPage {
         } else {
             string price = Purchases.Price(info);
             action = PriceButton(price, 44, 16, 15, "AtkinsonBold", string.Format(AppLanguages.Store_BuyA11yFormat, info.Name, price),
-                () => PurchaseSheet.OpenAsync(Sheet, StoreItems.ForPack(pack, () => Navigation.PushAsync(new Levels(pack)))));
+                () => PurchaseSheet.OpenAsync(Sheet, StoreItems.ForPack(pack, () => Navigation.PushAsync(PageCache.LevelsFor(pack, Navigation)))));
             action.MinimumWidthRequest = 76;
         }
 

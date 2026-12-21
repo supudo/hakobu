@@ -5,8 +5,12 @@ using Microsoft.Maui.Controls.Shapes;
 
 // Level select for one pack (LevelSelect.dc.html): stats, a grid of level tiles with stars, and a card
 // for the selected level with the player's best, the fewest pushes, and Play / Resume / Replay.
+// Building the tiles takes a moment, so the page is pushed first with empty tiles in the grid's final layout
+// (Controls/Skeleton) and the tiles are built once it is in. A solved level's stars pulse until the solver has
+// found its fewest pushes. The built page is kept for later visits (PageCache), which only refresh it.
 public partial class Levels : ContentPage {
     private const int Columns = 5;
+    private const float RowHeight = 65, TileHeight = 62, ColumnGap = 10, RowGap = 12;
 
     private readonly LevelPack _pack;
     private readonly List<PieceButton> _tiles = [];
@@ -14,9 +18,16 @@ public partial class Levels : ContentPage {
     private bool _refreshQueued;
     private bool _filling;
     private CancellationTokenSource? _fill;
+    private Border? _ring;    // the current level's ring, and _pulse while it pulses
     private Border? _pulse;
     private string _tilesKey = "";   // what the tiles show, to rebuild them only when it changes
     private string _buttonKey = "";
+    private bool _built;
+    private bool _fillDone;
+    private readonly List<View> _pendingStars = [];
+    private readonly Action _pulseStars;
+
+    public LevelPack Pack => _pack;
 
     public Levels(LevelPack pack) {
         _pack = pack;
@@ -47,19 +58,49 @@ public partial class Levels : ContentPage {
             LevelGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
         }
         for (int r = 0; r < (pack.Levels.Count + Columns - 1) / Columns; r++) {
-            LevelGrid.RowDefinitions.Add(new RowDefinition(65));
+            LevelGrid.RowDefinitions.Add(new RowDefinition(RowHeight));
         }
         // The grid scrolls under the detail card: room for it below the last row.
         DetailHost.SizeChanged += (_, _) => LevelGrid.Padding = new Thickness(16, 8, 16, DetailHost.Height + 16);
+
+        GridSkeleton.Draw(LevelGrid, DrawGrid);
+        _pulseStars = () => {
+            foreach (var stars in _pendingStars) {
+                stars.Opacity = SkeletonClock.Opacity;
+            }
+        };
     }
 
     protected override async void OnAppearing() {
         base.OnAppearing();
         Progress.Changed += QueueRefresh;
+        if (!_built) {
+            // The tiles are built once the page is in (OnNavigatedTo), so the push starts at once. The stats
+            // and the detail card are quick: they are there from the start.
+            GridSkeleton.Begin(showAtOnce: true);
+            _selected = Progress.NextLevel(_pack);
+            UpdateStats();
+            UpdateDetail();
+            return;
+        }
+        await ShowAsync();
+    }
+
+    protected override async void OnNavigatedTo(NavigatedToEventArgs args) {
+        base.OnNavigatedTo(args);
+        if (_built) {
+            return;
+        }
+        _built = true;
+        await ShowAsync();
+    }
+
+    private async Task ShowAsync() {
         await Art.LoadAsync();
         _selected = Progress.NextLevel(_pack);
         Refresh();
         Art.Redraw(this);
+        GridSkeleton.End();
         await GridScroll.ScrollToAsync(_tiles[_selected], ScrollToPosition.Center, false);
 
         // The stars need the fewest pushes of each level: the solver fills them in the background.
@@ -68,6 +109,7 @@ public partial class Levels : ContentPage {
             _fill = new CancellationTokenSource();
             try {
                 await Progress.FillFewestPushesAsync(_pack, _fill.Token);
+                _fillDone = !_fill.IsCancellationRequested;
             } catch (OperationCanceledException) {
                 // The page was left.
             }
@@ -80,8 +122,7 @@ public partial class Levels : ContentPage {
         base.OnDisappearing();
         Progress.Changed -= QueueRefresh;
         _fill?.Cancel();
-        StopPulse();
-        _tilesKey = "";   // rebuild (and restart the pulse) when the page comes back
+        PausePulse();
     }
 
     // Progress changes arrive in bursts (one per level while the solver runs): redraw once.
@@ -98,18 +139,15 @@ public partial class Levels : ContentPage {
 
     private void Refresh() {
         int count = _pack.Levels.Count;
-        SolvedValue.Text = $"{Progress.SolvedCount(_pack)}/{count}";
-        OptimalValue.Text = Progress.OptimalCount(_pack).ToString();
-        StarsValue.Text = $"{Progress.StarCount(_pack)}/{count * 2}";
-        SemanticProperties.SetDescription(StatsPanel, string.Format(AppLanguages.Levels_StatsA11yFormat,
-            Progress.SolvedCount(_pack), count, Progress.OptimalCount(_pack), Progress.StarCount(_pack), count * 2));
+        UpdateStats();
 
         int current = Progress.NextLevel(_pack);
         // A tap is lost when its tile or button is replaced under the finger: the solver stores a
         // result every few hundred milliseconds, so rebuild only what changed.
-        string key = $"{current},{_selected},{AppSettings.ReduceMotion}:" + string.Concat(Enumerable.Range(0, count).Select(i =>
+        string key = $"{current},{_selected},{AppSettings.ReduceMotion},{_fillDone}:" + string.Concat(Enumerable.Range(0, count).Select(i =>
             Progress.IsUnlocked(_pack.Id, i) ? Progress.Stars(_pack.Id, i).ToString() : "x"));
         if (key == _tilesKey) {
+            ResumePulse();
             UpdateDetail();
             return;
         }
@@ -122,7 +160,17 @@ public partial class Levels : ContentPage {
             _tiles.Add(tile);
             LevelGrid.Add(tile, i % Columns, i / Columns);
         }
+        ResumePulse();
         UpdateDetail();
+    }
+
+    private void UpdateStats() {
+        int count = _pack.Levels.Count;
+        SolvedValue.Text = $"{Progress.SolvedCount(_pack)}/{count}";
+        OptimalValue.Text = Progress.OptimalCount(_pack).ToString();
+        StarsValue.Text = $"{Progress.StarCount(_pack)}/{count * 2}";
+        SemanticProperties.SetDescription(StatsPanel, string.Format(AppLanguages.Levels_StatsA11yFormat,
+            Progress.SolvedCount(_pack), count, Progress.OptimalCount(_pack), Progress.StarCount(_pack), count * 2));
     }
 
     private PieceButton BuildTile(int index, bool current, bool selected) {
@@ -146,14 +194,20 @@ public partial class Levels : ContentPage {
                 content.Children.Add(play);
                 a11y = string.Format(AppLanguages.Levels_A11yInProgressFormat, index + 1);
             } else if (solved) {
+                // Not known yet while the solver looks for the fewest pushes: empty stars that pulse.
+                bool pending = !_fillDone && Progress.FewestPushes(_pack.Id, index) == null;
                 var row = new HorizontalStackLayout { Spacing = 6, HorizontalOptions = LayoutOptions.Center };
                 for (int s = 0; s < 2; s++) {
+                    bool filled = !pending && s < stars;
                     var star = new SvgIcon { Source = "ic_star", WidthRequest = 12, HeightRequest = 12 };
                     star.SetAppThemeColor(SvgIcon.ColorProperty,
-                        Sheet.Res(s < stars ? "GoalLight" : "TrackLight"), Sheet.Res(s < stars ? "GoalDark" : "TrackDark"));
+                        Sheet.Res(filled ? "GoalLight" : "TrackLight"), Sheet.Res(filled ? "GoalDark" : "TrackDark"));
                     row.Children.Add(star);
                 }
                 content.Children.Add(row);
+                if (pending) {
+                    _pendingStars.Add(row);
+                }
                 a11y = string.Format(AppLanguages.Levels_A11ySolvedFormat, index + 1, stars);
             } else {
                 a11y = string.Format(AppLanguages.Levels_A11yNotSolvedFormat, index + 1);
@@ -208,6 +262,20 @@ public partial class Levels : ContentPage {
         AutomationProperties.SetIsInAccessibleTree(ring, false);
         tile.Children.Insert(0, ring);
         tile.ZIndex = 1; // the ring draws over the neighbouring tiles
+        _ring = ring;
+        ResumePulse();
+    }
+
+    // The ring and the pending stars pulse only while the page is shown.
+    private void ResumePulse() {
+        SkeletonClock.Unlisten(_pulseStars);
+        if (_pendingStars.Count > 0) {
+            SkeletonClock.Listen(_pulseStars);
+        }
+        if (_ring == null || _pulse == _ring) {
+            return;
+        }
+        var ring = _ring;
         _pulse = ring;
         var pulse = new Microsoft.Maui.Controls.Animation {
             { 0, .5, new Microsoft.Maui.Controls.Animation(v => SetPulse(ring, v), 0, 1, HakobuEasing.EaseInOut) },
@@ -226,10 +294,30 @@ public partial class Levels : ContentPage {
         ring.Opacity = .45 * (1 - v);
     }
 
-    private void StopPulse() {
+    private void PausePulse() {
         if (_pulse != null) {
             _pulse.AbortAnimation("pulse");
             _pulse = null;
+        }
+        SkeletonClock.Unlisten(_pulseStars);
+    }
+
+    private void StopPulse() {
+        PausePulse();
+        _ring = null;
+        _pendingStars.Clear();
+    }
+
+    // The grid's empty tiles, cell by cell as LevelGrid lays them out, with a block for the number.
+    private void DrawGrid(SkeletonPainter p, SKRect r) {
+        var pad = LevelGrid.Padding;
+        float w = (r.Width - (float)(pad.Left + pad.Right) - ColumnGap * (Columns - 1)) / Columns;
+        for (int i = 0; i < _pack.Levels.Count; i++) {
+            float x = r.Left + (float)pad.Left + i % Columns * (w + ColumnGap);
+            float y = r.Top + (float)pad.Top + i / Columns * (RowHeight + RowGap);
+            p.Card(new SKRect(x, y, x + w, y + TileHeight), 16);
+            float cx = x + w / 2, cy = y + TileHeight / 2;
+            p.Block(new SKRect(cx - 9, cy - 7, cx + 9, cy + 7), 5);
         }
     }
 
@@ -254,7 +342,7 @@ public partial class Levels : ContentPage {
             return;
         }
         _buttonKey = $"{i},{label}";
-        var button = Sheet.PrimaryButton(label, "ic_play", () => Navigation.PushAsync(new Play(_pack, i, fresh: !inProgress)));
+        var button = Sheet.PrimaryButton(label, "ic_play", () => Navigation.PushAsync(PageCache.PlayFor(_pack, i, Navigation, fresh: !inProgress)));
         button.Description = $"{label}, {string.Format(AppLanguages.Play_LevelFormat, i + 1)}";
         PlayHost.Content = button;
         Art.Redraw(DetailHost);

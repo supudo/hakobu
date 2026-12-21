@@ -2,6 +2,7 @@
 <ContentPage x:Class="Hakobu.Screens.Levels"
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Hakobu.Controls"
              Shell.NavBarIsVisible="False"
              SafeAreaEdges="None"
              BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
@@ -80,7 +81,11 @@
 
         <!-- Level grid, under the detail card -->
         <ScrollView Grid.Row="3" x:Name="GridScroll">
-            <Grid x:Name="LevelGrid" Padding="16,8,16,0" ColumnSpacing="10" RowSpacing="12" />
+            <Grid>
+                <Grid x:Name="LevelGrid" Padding="16,8,16,0" ColumnSpacing="10" RowSpacing="12" />
+                <!-- Empty tiles in the grid's final layout while the tiles are built (Controls/Skeleton) -->
+                <controls:Skeleton x:Name="GridSkeleton" />
+            </Grid>
         </ScrollView>
 
         <!-- The selected level -->

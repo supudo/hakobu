@@ -7,6 +7,8 @@ using Hakobu.Theming;
 // The gameplay screen. It owns the GameState and the MoveQueue: every input becomes a queued step
 // that changes the state through Hakobu.Core, then waits for the board's animation. Game rules never
 // live here.
+// The page is kept for later games in the same pack (PageCache): Open names the level, and the page loads it
+// when it appears, as a new page would.
 public partial class Play : ContentPage {
     private enum ToastKind { Stuck, Hint, Solved, Info }
 
@@ -28,8 +30,9 @@ public partial class Play : ContentPage {
 
     private PieceButton _undo = null!, _redo = null!, _restart = null!, _hint = null!, _menu = null!;
 
-    private readonly int _startIndex;
-    private readonly bool _startFresh;
+    private int _startIndex;
+    private bool _startFresh;
+    private bool _openPending = true;   // Open was called: load its level when the page appears
 
     // Opens level index of pack: the saved game when it is on that level (unless fresh), else a new game.
     public Play(LevelPack pack, int index, bool fresh = false) {
@@ -39,7 +42,7 @@ public partial class Play : ContentPage {
         InitializeComponent();
         BuildButtons();
         BuildPad();
-        UnlockToast.Opened += async (_, a) => await Navigation.PushAsync(new Achievements(a.Id));
+        UnlockToast.Opened += async (_, a) => await Navigation.PushAsync(PageCache.AchievementsPage(Navigation, a.Id));
         UnlockToast.BottomInsetSource = () => Height - TopOf(PadRow.IsVisible ? PadRow : ButtonRow) + 12;
 
         Board.Theme = pack.Theme;
@@ -58,25 +61,44 @@ public partial class Play : ContentPage {
     // Lifecycle and levels
     // ---------------------------------------------------------------------
 
+    public LevelPack Pack => _pack!;
+
+    // The kept page opened again: level index, the saved game when it is on that level (unless fresh).
+    public void Open(int index, bool fresh) {
+        _startIndex = index;
+        _startFresh = fresh;
+        _openPending = true;
+        _clockWasRunning = false;
+        _ = Sheet.CloseAsync();
+    }
+
     protected override async void OnAppearing() {
         base.OnAppearing();
+#if WINDOWS
+        _active = true;
+#endif
         Board.Resume();
-        if (_loaded) {
-            return;
+        if (!_openPending) {
+            return;   // back from a page opened on top of this one
         }
-        _loaded = true;
-        await Art.LoadAsync(_pack!.Theme.Id);
-        Art.Redraw(this);
-
+        _openPending = false;
+        if (!_loaded) {
+            _loaded = true;
+            await Art.LoadAsync(_pack!.Theme.Id);
+            Art.Redraw(this);
+#if WINDOWS
+            HookKeyboard();
+#endif
+        }
         ApplySettings();
         LoadLevel(_startIndex, resume: !_startFresh);
-#if WINDOWS
-        HookKeyboard();
-#endif
     }
 
     protected override void OnDisappearing() {
         base.OnDisappearing();
+#if WINDOWS
+        _active = false;
+#endif
         Board.Pause();
         SaveGame();
         AchievementBook.Flush();
@@ -780,7 +802,7 @@ public partial class Play : ContentPage {
         var stack = Navigation.NavigationStack;
         int at = stack.ToList().IndexOf(this);
         if (at < 1 || stack[at - 1] is not Levels) {
-            Navigation.InsertPageBefore(new Levels(_pack!), this);
+            Navigation.InsertPageBefore(PageCache.LevelsFor(_pack!, Navigation), this);
         }
         await Navigation.PopAsync();
     }
@@ -791,6 +813,7 @@ public partial class Play : ContentPage {
 
 #if WINDOWS
     private bool _keysHooked;
+    private bool _active;   // the page is shown: a kept page that is away gets no keys
     // Quick taps are all kept, but a held key (auto-repeat, ~30 a second) must not pile up steps:
     // a key press is dropped only while this many steps already wait. KeyStatus.WasKeyDown can't be
     // used for this: it reports quick taps of the same key (Left, Left) as repeats.
@@ -811,6 +834,9 @@ public partial class Play : ContentPage {
     }
 
     private void OnKeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e) {
+        if (!_active) {
+            return;
+        }
         if (Sheet.IsVisible) {
             // The card has the keys; Esc closes it.
             if (e.Key == Windows.System.VirtualKey.Escape) {

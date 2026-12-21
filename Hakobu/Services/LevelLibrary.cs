@@ -30,7 +30,10 @@ public static class LevelLibrary {
         return packs.Where(p => p.Levels.Count > 0).ToList();
     }
 
-    private static async Task<LevelPack> LoadAsync(PackInfo info) {
+    // On the thread pool: a missing file throws, and exceptions are slow on a cold start.
+    private static Task<LevelPack> LoadAsync(PackInfo info) => Task.Run(() => ReadAsync(info));
+
+    private static async Task<LevelPack> ReadAsync(PackInfo info) {
         string text;
         try {
             await using var stream = await FileSystem.OpenAppPackageFileAsync($"Levels/{info.File}");
@@ -40,7 +43,7 @@ public static class LevelLibrary {
             return new LevelPack(info, Array.Empty<Level>(), new[] { $"{info.File} is not in the app" });
         }
         var errors = new List<string>();
-        var levels = await Task.Run(() => LevelParser.ParseSkbn(text, errors));
+        var levels = LevelParser.ParseSkbn(text, errors);
         return new LevelPack(info, levels, errors);
     }
 }

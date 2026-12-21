@@ -3,7 +3,11 @@ namespace Hakobu.Screens;
 // The first screen (Home.dc.html): progress over the owned packs, the level to continue (in the pack played
 // last) with a small board, and tiles for that pack's levels, the pack library, the store and the credits.
 // The design's Daily puzzle and Achievements tiles come in later phases.
+// On a cold start the packs and the art take a moment: a skeleton stands in for the progress line, the
+// Continue card's text, board and button, and the tiles (Controls/Skeleton).
 public partial class Home : ContentPage {
+    private const double TileSpacing = 12;
+
     private LevelPack? _pack;
     private IReadOnlyList<LevelPack> _all = [];
     private int _next;
@@ -34,13 +38,47 @@ public partial class Home : ContentPage {
             };
         }
         AppSettings.Changed += () => _ = ApplyThumbnailThemeAsync();
+
+        Placeholder
+            .Draw(SolvedRow, (p, r) => {
+                p.Line(new SKRect(r.Left, r.Top, r.Left + r.Width * .45f, r.Bottom));
+                p.Line(new SKRect(r.Right - 34, r.Top, r.Right, r.Bottom));
+            })
+            .Lines(ContinueTitle, .5f, .36f)
+            .Draw(ContinueDetail, (p, r) => {
+                // One block per line: the detail wraps with large text.
+                int lines = Math.Max(1, (int)Math.Round(r.Height / (ContinueDetail.FontSize * 1.25 * Skeleton.FontScale)));
+                float line = r.Height / lines;
+                for (int i = 0; i < lines; i++) {
+                    float width = i == lines - 1 && lines > 1 ? .45f : .8f;
+                    p.Line(new SKRect(r.Left, r.Top + i * line, r.Left + r.Width * width, r.Top + (i + 1) * line));
+                }
+            })
+            .Block(ThumbFrame, 16)
+            .Block(ContinueHost, 20)
+            .Draw(Tiles, DrawTiles);
+        // The tiles' height, for the next start's skeleton.
+        Tiles.SizeChanged += (_, _) => {
+            if (Tiles.Children.Count > 0 && Tiles.Height > 0 && Tiles.MinimumHeightRequest < 0) {
+                AppSettings.HomeTilesHeight = Tiles.Height;
+                AppSettings.HomeTilesLayout = TilesLayout;
+            }
+        };
     }
 
     protected override async void OnAppearing() {
         base.OnAppearing();
         UpdateMascot();
-        if (!_loaded) {
+        bool first = !_loaded;
+        if (first) {
             _loaded = true;
+            BeginPlaceholder();
+            // Let the first frames run before loading: the page gets its window insets (the system bars) before
+            // the UI thread is busy with the content, so nothing moves when it arrives, and the first frame is
+            // not slowed by the loading (measured: starting it earlier cost about 150 ms).
+            await Task.Delay(50);
+            // The art and the packs load together on the thread pool.
+            _ = LevelLibrary.GetAllAsync();
             await Art.LoadAsync();
             Art.Redraw(this);
             BuildTiles();
@@ -51,7 +89,56 @@ public partial class Home : ContentPage {
         _pack = _all.FirstOrDefault(p => p.Id == last.Id && Purchases.Owns(p.Info)) ?? _all[0];
         await ApplyThumbnailThemeAsync();
         Refresh();
+        if (first) {
+            Tiles.MinimumHeightRequest = -1;
+            Placeholder.End();
+        }
         Thumbnail.Resume();
+    }
+
+    // Until the first load is done: the labels hold blank text with their final number of lines and the tile
+    // grid its last height, so the skeleton has the content's shape and nothing moves when it arrives.
+    private void BeginPlaceholder() {
+        SolvedLabel.Text = PercentLabel.Text = "\u00A0";
+        ContinueTitle.Text = "\u00A0\n\u00A0";
+        // Hidden while loading: a typical detail wraps like the real one will.
+        ContinueDetail.Text = string.Format(AppLanguages.Home_ProgressFormat, Counts.Moves(0), 0, 2);
+        double saved = AppSettings.HomeTilesLayout == TilesLayout ? AppSettings.HomeTilesHeight : 0;
+        Tiles.MinimumHeightRequest = saved > 0 ? saved : 2 * EstimatedTileHeight() + TileSpacing;
+        // The first appearance is a cold start: the UI thread is busy until the content is in, so a delayed
+        // placeholder would never get its turn. Show it from the first frame.
+        Placeholder.Begin(showAtOnce: true);
+    }
+
+    // A tile's padding, icon well, title and subtitle (see Tile) at the system text size.
+    // The tiles' text size and language, which their height depends on.
+    private static string TilesLayout => FormattableString.Invariant($"{Skeleton.FontScale:0.00}|{System.Globalization.CultureInfo.CurrentUICulture.Name}");
+
+    private static double EstimatedTileHeight() {
+        double scale = Skeleton.FontScale;
+        return Math.Max(132, 16 + 44 + 10 + 19 * 1.3 * scale + 10 + 14 * 1.3 * scale + 16);
+    }
+
+    // Two rows of two tiles: the first on the panel green like Levels, the others on the surface colour.
+    private static void DrawTiles(SkeletonPainter p, SKRect r) {
+        float w = (r.Width - (float)TileSpacing) / 2, h = (r.Height - (float)TileSpacing) / 2;
+        float scale = (float)Skeleton.FontScale;
+        for (int i = 0; i < 4; i++) {
+            float x = r.Left + i % 2 * (w + (float)TileSpacing), y = r.Top + i / 2 * (h + (float)TileSpacing);
+            bool panel = i == 0;
+            var tile = new SKRect(x, y, x + w, y + h);
+            if (panel) {
+                p.Panel(tile, 22);
+            } else {
+                p.Card(tile, 22);
+            }
+            p.Block(new SKRect(x + 16, y + 16, x + 60, y + 60), 14, panel);
+            float name = 19 * 1.3f * scale, sub = 14 * 1.3f * scale;
+            float top = y + 16 + 44 + 10;
+            p.Line(new SKRect(x + 16, top, x + 16 + (w - 32) * .55f, top + name), panel);
+            top += name + 10;
+            p.Line(new SKRect(x + 16, top, x + 16 + (w - 32) * .75f, top + sub), panel);
+        }
     }
 
     // The Continue picture follows the pack's theme (a free pack's follows the board style setting).
@@ -147,7 +234,7 @@ public partial class Home : ContentPage {
         ProgressFill.WidthRequest = Math.Max(share > 0 ? 8 : 0, ProgressTrack.Width * share);
     }
 
-    private Task OpenNextAsync() => Navigation.PushAsync(new Play(_pack!, _next));
+    private Task OpenNextAsync() => Navigation.PushAsync(PageCache.PlayFor(_pack!, _next, Navigation));
 
     private async Task OpenSheetAsync(View page) {
         Sheet.ReduceMotion = AppSettings.ReduceMotion;
@@ -158,13 +245,13 @@ public partial class Home : ContentPage {
     // Credits are in Settings.
     private void BuildTiles() {
         var levels = Tile("ic_box", AppLanguages.Home_Levels, "", panel: true, out _levelsSub);
-        levels.Activated += async (_, _) => await Navigation.PushAsync(new Levels(_pack!));
+        levels.Activated += async (_, _) => await Navigation.PushAsync(PageCache.LevelsFor(_pack!, Navigation));
         var packs = Tile("ic_grid", AppLanguages.Home_Packs, "", panel: false, out _packsSub);
-        packs.Activated += async (_, _) => await Navigation.PushAsync(new Packs());
+        packs.Activated += async (_, _) => await Navigation.PushAsync(PageCache.PacksPage(Navigation));
         var store = Tile("ic_bag", AppLanguages.Home_Store, AppLanguages.Home_StoreSub, panel: false, out _);
-        store.Activated += async (_, _) => await Navigation.PushAsync(new Store());
+        store.Activated += async (_, _) => await Navigation.PushAsync(PageCache.StorePage(Navigation));
         var achievements = Tile("ic_trophy", AppLanguages.Home_Achievements, "", panel: false, out _achievementsSub);
-        achievements.Activated += async (_, _) => await Navigation.PushAsync(new Achievements());
+        achievements.Activated += async (_, _) => await Navigation.PushAsync(PageCache.AchievementsPage(Navigation));
         Tiles.RowDefinitions = new RowDefinitionCollection(new(GridLength.Auto), new(GridLength.Auto));
         Tiles.Add(levels, 0, 0);
         Tiles.Add(packs, 1, 0);

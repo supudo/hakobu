@@ -4,7 +4,8 @@ using Microsoft.Maui.Controls.Shapes;
 
 // The pack library (Packs.dc.html): filter chips and one card per pack with its picture, size,
 // difficulty and progress. An owned pack opens its level select; a locked one opens the purchase sheet.
-public partial class Packs : ContentPage {
+// The page is kept for later visits (PageCache), which rebuild the cards only when something on them changed.
+public partial class Packs : ContentPage, PageCache.IReopenable {
     private enum Filter {
         All,
         Free,
@@ -13,12 +14,14 @@ public partial class Packs : ContentPage {
 
     private IReadOnlyList<LevelPack> _packs = [];
     private Filter _filter = Filter.All;
+    private string _key = "";   // what the chips and cards show, to rebuild them only when that changes
+    private bool _reopened;
 
     public Packs() {
         InitializeComponent();
         TitleLabel.Text = AppLanguages.Packs_Title;
         BackHost.Content = Sheet.IconButton("ic_back", AppLanguages.Common_Back, () => Navigation.PopAsync());
-        StoreHost.Content = Sheet.IconButton("ic_bag", AppLanguages.Store_Title, () => Navigation.PushAsync(new Store()));
+        StoreHost.Content = Sheet.IconButton("ic_bag", AppLanguages.Store_Title, () => Navigation.PushAsync(PageCache.StorePage(Navigation)));
         SemanticProperties.SetDescription(Chips, AppLanguages.Packs_FilterA11y);
     }
 
@@ -32,6 +35,16 @@ public partial class Packs : ContentPage {
         await Art.LoadAsync(_packs.Select(p => p.Theme.Id));
         Refresh();
         Art.Redraw(this);
+        if (_reopened) {
+            _reopened = false;
+            await Scroller.ScrollToAsync(0, 0, false);
+        }
+    }
+
+    public void Reopen() {
+        _filter = Filter.All;
+        _reopened = true;
+        _ = Sheet.CloseAsync();
     }
 
     protected override void OnDisappearing() {
@@ -53,6 +66,12 @@ public partial class Packs : ContentPage {
     private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => Refresh();
 
     private void Refresh() {
+        string key = $"{_filter}|{Application.Current?.RequestedTheme}|" + string.Join(",", _packs.Select(p =>
+            $"{p.Id}:{Purchases.Owns(p.Info)}:{Progress.SolvedCount(p)}:{Purchases.Price(p.Info)}"));
+        if (key == _key) {
+            return;
+        }
+        _key = key;
         Chips.Children.Clear();
         Chips.Children.Add(Chip(Filter.All, AppLanguages.Packs_FilterAll));
         Chips.Children.Add(Chip(Filter.Free, AppLanguages.Packs_FilterFree));
@@ -144,9 +163,9 @@ public partial class Packs : ContentPage {
         card.Edge.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("HairlineLight"), Sheet.Res("HairlineDark"));
         card.Activated += async (_, _) => {
             if (Purchases.Owns(info)) {
-                await Navigation.PushAsync(new Levels(pack));
+                await Navigation.PushAsync(PageCache.LevelsFor(pack, Navigation));
             } else {
-                await PurchaseSheet.OpenAsync(Sheet, StoreItems.ForPack(pack, () => Navigation.PushAsync(new Levels(pack))));
+                await PurchaseSheet.OpenAsync(Sheet, StoreItems.ForPack(pack, () => Navigation.PushAsync(PageCache.LevelsFor(pack, Navigation))));
             }
         };
         return card;

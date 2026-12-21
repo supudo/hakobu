@@ -23,7 +23,7 @@
                 </Grid>
             </Grid>
 
-            <ScrollView Grid.Row="1">
+            <ScrollView x:Name="Scroller" Grid.Row="1">
                 <VerticalStackLayout x:Name="StoreList" Padding="16,14,16,40" Spacing="12" />
             </ScrollView>
         </Grid>

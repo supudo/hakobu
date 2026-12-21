@@ -1,0 +1,80 @@
+namespace Hakobu.Screens;
+
+// Built pages are kept after they are left (Levels and Play per pack, Achievements, Packs, Store), so a later visit
+// shows them at once instead of building them again behind a skeleton. A kept page refreshes only what
+// changed while it was away, and a new visit starts the way a new page would (Reopen).
+// The pages keep their native views too (manual disconnect policy): rebuilding those is most of the cost.
+// A page that is still in the stack (Levels under Play, say) is not reused: a new one is made.
+public static class PageCache {
+    private static readonly Dictionary<string, Levels> LevelPages = [];
+    private static readonly Dictionary<string, Play> PlayPages = [];
+    private static Achievements? _achievements;
+    private static Packs? _packs;
+    private static Store? _store;
+
+    // A page that is kept and opened again: it goes back to its starting state (filter, scroll position).
+    public interface IReopenable {
+        public void Reopen();
+    }
+
+    public static Levels LevelsFor(LevelPack pack, INavigation navigation) {
+        if (LevelPages.TryGetValue(pack.Id, out var page) && page.Pack == pack && !navigation.NavigationStack.Contains(page)) {
+            return page;
+        }
+        Release(page);
+        page = Keep(new Levels(pack));
+        LevelPages[pack.Id] = page;
+        return page;
+    }
+
+    public static Play PlayFor(LevelPack pack, int index, INavigation navigation, bool fresh = false) {
+        if (PlayPages.TryGetValue(pack.Id, out var page) && page.Pack == pack && !navigation.NavigationStack.Contains(page)) {
+            page.Open(index, fresh);
+            return page;
+        }
+        Release(page);
+        page = Keep(new Play(pack, index, fresh));
+        PlayPages[pack.Id] = page;
+        return page;
+    }
+
+    public static Achievements AchievementsPage(INavigation navigation, string? focusId = null) {
+        if (_achievements == null || navigation.NavigationStack.Contains(_achievements)) {
+            Release(_achievements);
+            _achievements = Keep(new Achievements());
+        }
+        _achievements.FocusOn(focusId);
+        return _achievements;
+    }
+
+    public static Packs PacksPage(INavigation navigation) => Reuse(ref _packs, navigation, () => new Packs());
+
+    public static Store StorePage(INavigation navigation) => Reuse(ref _store, navigation, () => new Store());
+
+    private static T Reuse<T>(ref T? page, INavigation navigation, Func<T> make) where T : Page, IReopenable {
+        if (page != null && !navigation.NavigationStack.Contains(page)) {
+            page.Reopen();
+            return page;
+        }
+        Release(page);
+        page = Keep(make());
+        return page;
+    }
+
+    // A kept page that is replaced goes back to the usual policy: its views are let go when it leaves the
+    // stack, or now if it is not in it.
+    private static void Release(Page? page) {
+        if (page == null) {
+            return;
+        }
+        HandlerProperties.SetDisconnectPolicy(page, HandlerDisconnectPolicy.Automatic);
+        if (page.Parent == null) {
+            page.Handler?.DisconnectHandler();
+        }
+    }
+
+    private static T Keep<T>(T page) where T : Page {
+        HandlerProperties.SetDisconnectPolicy(page, HandlerDisconnectPolicy.Manual);
+        return page;
+    }
+}

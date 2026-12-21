@@ -2,6 +2,7 @@
 <ContentPage x:Class="Hakobu.Screens.Achievements"
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Hakobu.Controls"
              Shell.NavBarIsVisible="False"
              SafeAreaEdges="None"
              BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
@@ -19,6 +20,8 @@
             <ScrollView x:Name="Scroller" Grid.Row="1">
                 <VerticalStackLayout x:Name="List" Padding="16,4,16,32" Spacing="10" />
             </ScrollView>
+            <!-- The count and the first cards while the list is built (Controls/Skeleton) -->
+            <controls:Skeleton x:Name="ListSkeleton" Grid.Row="1" />
         </Grid>
     </Grid>
 </ContentPage>

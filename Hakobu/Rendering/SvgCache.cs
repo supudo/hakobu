@@ -10,16 +10,25 @@ public static class SvgCache {
     private static readonly Dictionary<string, SKPicture> Pictures = [];
     private static readonly Dictionary<(string key, int px), SKImage> Images = [];
 
-    // Reads the SVG files into memory. Call once before drawing.
+    // Reads the SVG files into memory. Call once before drawing, from the UI thread: the files are read one
+    // after another on the thread pool (a cold start keeps the UI thread busy; reading them all at once slowed
+    // the first frame), and stored back on the caller's thread.
     public static async Task PreloadAsync(IEnumerable<string> paths) {
-        foreach (var path in paths) {
-            if (Sources.ContainsKey(path)) {
-                continue;
+        var missing = paths.Where(p => !Sources.ContainsKey(p)).Distinct().ToList();
+        if (missing.Count == 0) {
+            return;
+        }
+        var texts = await Task.Run(async () => {
+            var read = new string[missing.Count];
+            for (int i = 0; i < missing.Count; i++) {
+                await using var stream = await FileSystem.OpenAppPackageFileAsync(missing[i]);
+                using var reader = new StreamReader(stream);
+                read[i] = await reader.ReadToEndAsync();
             }
-
-            await using var stream = await FileSystem.OpenAppPackageFileAsync(path);
-            using var reader = new StreamReader(stream);
-            Sources[path] = await reader.ReadToEndAsync();
+            return read;
+        });
+        for (int i = 0; i < missing.Count; i++) {
+            Sources.TryAdd(missing[i], texts[i]);
         }
     }
 

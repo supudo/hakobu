@@ -153,6 +153,9 @@
   <data name="Theme_Dark" xml:space="preserve">
     <value>Тъмна</value>
   </data>
+  <data name="Common_Loading" xml:space="preserve">
+    <value>Зареждане…</value>
+  </data>
   <data name="Common_Back" xml:space="preserve">
     <value>Обратно</value>
   </data>
