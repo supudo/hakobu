@@ -1,5 +1,7 @@
 namespace Hakobu.Services;
 
+using Hakobu.Theming;
+
 // Small persisted settings (Preferences). Each control has its own switch and at least one of
 // swipe, tap to walk, tap to push and arrows stays on: turning off the last one is refused.
 // A settings screen comes later; for now the Play screen's menu toggles these.
@@ -13,6 +15,8 @@ public static class AppSettings {
     private const string StuckWarningKey = "stuck_warning";
     private const string AppearanceKey = "appearance";
     private const string LastLevelKeyPrefix = "last_level_";
+    private const string LastPackKey = "last_pack";
+    private const string BoardStyleKey = "board_style";
 
     // Raised after any setting changes, so the open screen can re-apply them.
     public static event Action? Changed;
@@ -63,10 +67,28 @@ public static class AppSettings {
         }
     }
 
+    // The art theme of the free packs: one of BoardStyles (paid packs keep their own theme).
+    public static string BoardStyle {
+        get {
+            string id = Preferences.Default.Get(BoardStyleKey, PackThemes.Matcha.Id);
+            return PackThemes.BoardStyles.Any(t => t.Id == id) ? id : PackThemes.Matcha.Id;
+        }
+        set {
+            Preferences.Default.Set(BoardStyleKey, value);
+            Changed?.Invoke();
+        }
+    }
+
     // Index (in file order) of the last level played in a pack.
     public static int LastLevelIndex(string packId) => Preferences.Default.Get(LastLevelKeyPrefix + packId, 0);
 
     public static void SetLastLevelIndex(string packId, int index) => Preferences.Default.Set(LastLevelKeyPrefix + packId, index);
+
+    // The pack played last: Home continues with it.
+    public static string LastPack {
+        get => Preferences.Default.Get(LastPackKey, PackCatalog.All[0].Id);
+        set => Preferences.Default.Set(LastPackKey, value);
+    }
 
     private static void Set(string key, bool value) {
         Preferences.Default.Set(key, value);

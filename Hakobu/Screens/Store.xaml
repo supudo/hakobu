@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="Hakobu.Screens.Store"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Hakobu.Controls"
+             Shell.NavBarIsVisible="False"
+             SafeAreaEdges="None"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <!-- Store.dc.html: header with Restore, the All packs bundle, each level pack, the legal note -->
+    <Grid SafeAreaEdges="None">
+        <Grid SafeAreaEdges="Container" RowDefinitions="Auto,*">
+            <Grid Grid.Row="0" Padding="16,8,16,0" ColumnDefinitions="48,*,Auto" ColumnSpacing="12">
+                <ContentView x:Name="BackHost" WidthRequest="48" HeightRequest="48" VerticalOptions="Center" />
+                <Label x:Name="TitleLabel" Grid.Column="1" FontFamily="RoundedExtraBold" FontSize="26" VerticalOptions="Center"
+                       SemanticProperties.HeadingLevel="Level1"
+                       TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                <Grid Grid.Column="2" HeightRequest="44" VerticalOptions="Center">
+                    <Label x:Name="RestoreLabel" FontFamily="AtkinsonBold" FontSize="15" TextDecorations="Underline" Padding="12,0"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                    <Button x:Name="RestoreButton" BackgroundColor="Transparent" BorderWidth="0" Opacity="0.011" Padding="0" Clicked="OnRestore" />
+                </Grid>
+            </Grid>
+
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout x:Name="StoreList" Padding="16,14,16,40" Spacing="12" />
+            </ScrollView>
+        </Grid>
+
+        <controls:Sheet x:Name="Sheet" />
+    </Grid>
+</ContentPage>

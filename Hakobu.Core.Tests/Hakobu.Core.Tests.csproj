@@ -17,7 +17,7 @@
   <ItemGroup>
     <None Include="Levels\**" CopyToOutputDirectory="PreserveNewest" />
     <!-- The pack the app ships (with the Microban 5 solution added from the design handoff). -->
-    <None Include="..\Hakobu\Resources\Raw\Levels\Microban.skbn" Link="Levels\Shipped\Microban.skbn" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Hakobu\Resources\Raw\Levels\*.skbn" Link="Levels\Shipped\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

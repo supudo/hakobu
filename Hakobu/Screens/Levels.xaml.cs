@@ -1,0 +1,265 @@
+namespace Hakobu.Screens;
+
+using Hakobu.Animation;
+using Microsoft.Maui.Controls.Shapes;
+
+// Level select for one pack (LevelSelect.dc.html): stats, a grid of level tiles with stars, and a card
+// for the selected level with the player's best, the fewest pushes, and Play / Resume / Replay.
+public partial class Levels : ContentPage {
+    private const int Columns = 5;
+
+    private readonly LevelPack _pack;
+    private readonly List<PieceButton> _tiles = [];
+    private int _selected;
+    private bool _refreshQueued;
+    private bool _filling;
+    private CancellationTokenSource? _fill;
+    private Border? _pulse;
+    private string _tilesKey = "";   // what the tiles show, to rebuild them only when it changes
+    private string _buttonKey = "";
+
+    public Levels(LevelPack pack) {
+        _pack = pack;
+        InitializeComponent();
+        PackTitle.Text = pack.Name;
+        PackByline.Text = PackCatalog.Byline(pack.Info);
+        SolvedCaption.Text = AppLanguages.Levels_Solved;
+        OptimalCaption.Text = AppLanguages.Levels_Optimal;
+        StarsCaption.Text = AppLanguages.Levels_Stars;
+        UnlockNote.Text = AppLanguages.Levels_UnlockNote;
+        BestCaption.Text = AppLanguages.Levels_YourBest;
+        FewestCaption.Text = AppLanguages.Levels_Fewest;
+
+        var back = new SvgIcon { Source = "ic_back", HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+        back.SetAppThemeColor(SvgIcon.ColorProperty, Sheet.Res("SecondaryButtonIconLight"), Sheet.Res("SecondaryButtonIconDark"));
+        var backButton = new PieceButton(back, 16, 2) { WidthRequest = 48, HeightRequest = 48, Description = AppLanguages.Common_Back };
+        backButton.Face.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("SecondaryButtonLight"), Sheet.Res("SecondaryButtonDark"));
+        backButton.Face.SetAppThemeColor(Border.StrokeProperty, Sheet.Res("ButtonEdgeLight"), Sheet.Res("ButtonEdgeDark"));
+        backButton.Edge.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("ButtonEdgeLight"), Sheet.Res("ButtonEdgeDark"));
+        backButton.Activated += async (_, _) => await Navigation.PopAsync();
+        BackHost.Content = backButton;
+
+        var lockIcon = new SvgIcon { Source = "ic_lock", WidthRequest = 18, HeightRequest = 18 };
+        lockIcon.SetAppThemeColor(SvgIcon.ColorProperty, Sheet.Res("TextMutedLight"), Sheet.Res("TextMutedDark"));
+        LockHost.Content = lockIcon;
+
+        for (int c = 0; c < Columns; c++) {
+            LevelGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        }
+        for (int r = 0; r < (pack.Levels.Count + Columns - 1) / Columns; r++) {
+            LevelGrid.RowDefinitions.Add(new RowDefinition(65));
+        }
+        // The grid scrolls under the detail card: room for it below the last row.
+        DetailHost.SizeChanged += (_, _) => LevelGrid.Padding = new Thickness(16, 8, 16, DetailHost.Height + 16);
+    }
+
+    protected override async void OnAppearing() {
+        base.OnAppearing();
+        Progress.Changed += QueueRefresh;
+        await Art.LoadAsync();
+        _selected = Progress.NextLevel(_pack);
+        Refresh();
+        Art.Redraw(this);
+        await GridScroll.ScrollToAsync(_tiles[_selected], ScrollToPosition.Center, false);
+
+        // The stars need the fewest pushes of each level: the solver fills them in the background.
+        if (!_filling) {
+            _filling = true;
+            _fill = new CancellationTokenSource();
+            try {
+                await Progress.FillFewestPushesAsync(_pack, _fill.Token);
+            } catch (OperationCanceledException) {
+                // The page was left.
+            }
+            _filling = false;
+            Refresh();
+        }
+    }
+
+    protected override void OnDisappearing() {
+        base.OnDisappearing();
+        Progress.Changed -= QueueRefresh;
+        _fill?.Cancel();
+        StopPulse();
+        _tilesKey = "";   // rebuild (and restart the pulse) when the page comes back
+    }
+
+    // Progress changes arrive in bursts (one per level while the solver runs): redraw once.
+    private void QueueRefresh() {
+        if (_refreshQueued) {
+            return;
+        }
+        _refreshQueued = true;
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), () => {
+            _refreshQueued = false;
+            Refresh();
+        });
+    }
+
+    private void Refresh() {
+        int count = _pack.Levels.Count;
+        SolvedValue.Text = $"{Progress.SolvedCount(_pack)}/{count}";
+        OptimalValue.Text = Progress.OptimalCount(_pack).ToString();
+        StarsValue.Text = $"{Progress.StarCount(_pack)}/{count * 2}";
+        SemanticProperties.SetDescription(StatsPanel, string.Format(AppLanguages.Levels_StatsA11yFormat,
+            Progress.SolvedCount(_pack), count, Progress.OptimalCount(_pack), Progress.StarCount(_pack), count * 2));
+
+        int current = Progress.NextLevel(_pack);
+        // A tap is lost when its tile or button is replaced under the finger: the solver stores a
+        // result every few hundred milliseconds, so rebuild only what changed.
+        string key = $"{current},{_selected},{AppSettings.ReduceMotion}:" + string.Concat(Enumerable.Range(0, count).Select(i =>
+            Progress.IsUnlocked(_pack.Id, i) ? Progress.Stars(_pack.Id, i).ToString() : "x"));
+        if (key == _tilesKey) {
+            UpdateDetail();
+            return;
+        }
+        _tilesKey = key;
+        StopPulse();
+        LevelGrid.Children.Clear();
+        _tiles.Clear();
+        for (int i = 0; i < count; i++) {
+            var tile = BuildTile(i, i == current, i == _selected);
+            _tiles.Add(tile);
+            LevelGrid.Add(tile, i % Columns, i / Columns);
+        }
+        UpdateDetail();
+    }
+
+    private PieceButton BuildTile(int index, bool current, bool selected) {
+        bool unlocked = Progress.IsUnlocked(_pack.Id, index);
+        bool solved = Progress.IsSolved(_pack.Id, index);
+        int stars = Progress.Stars(_pack.Id, index);
+        var content = new VerticalStackLayout { Spacing = 5, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+        string a11y;
+        if (!unlocked) {
+            var icon = new SvgIcon { Source = "ic_lock", WidthRequest = 20, HeightRequest = 20, HorizontalOptions = LayoutOptions.Center };
+            icon.SetAppThemeColor(SvgIcon.ColorProperty, Sheet.Res("TextMutedLight"), Sheet.Res("TextMutedDark"));
+            content.Children.Add(icon);
+            a11y = string.Format(AppLanguages.Levels_A11yLockedFormat, index + 1);
+        } else {
+            var number = new Label { Text = (index + 1).ToString(), FontFamily = "RoundedExtraBold", FontSize = 22, HorizontalOptions = LayoutOptions.Center };
+            number.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("TextLight"), Sheet.Res("TextDark"));
+            content.Children.Add(number);
+            if (current && !solved) {
+                var play = new Label { Text = AppLanguages.Levels_PlayTag, FontFamily = "AtkinsonBold", FontSize = 11, CharacterSpacing = 1.2, HorizontalOptions = LayoutOptions.Center };
+                play.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("GoalLight"), Sheet.Res("GoalDark"));
+                content.Children.Add(play);
+                a11y = string.Format(AppLanguages.Levels_A11yInProgressFormat, index + 1);
+            } else if (solved) {
+                var row = new HorizontalStackLayout { Spacing = 6, HorizontalOptions = LayoutOptions.Center };
+                for (int s = 0; s < 2; s++) {
+                    var star = new SvgIcon { Source = "ic_star", WidthRequest = 12, HeightRequest = 12 };
+                    star.SetAppThemeColor(SvgIcon.ColorProperty,
+                        Sheet.Res(s < stars ? "GoalLight" : "TrackLight"), Sheet.Res(s < stars ? "GoalDark" : "TrackDark"));
+                    row.Children.Add(star);
+                }
+                content.Children.Add(row);
+                a11y = string.Format(AppLanguages.Levels_A11ySolvedFormat, index + 1, stars);
+            } else {
+                a11y = string.Format(AppLanguages.Levels_A11yNotSolvedFormat, index + 1);
+            }
+        }
+
+        var tile = new PieceButton(content, 16, 3) { HeightRequest = 62, VerticalOptions = LayoutOptions.Start, Description = a11y };
+        if (!unlocked) {
+            tile.Face.BackgroundColor = Colors.Transparent;
+            tile.Face.StrokeThickness = 1.5;
+            tile.Face.StrokeDashArray = [4, 3];
+            tile.Face.SetAppThemeColor(Border.StrokeProperty, Sheet.Res("ButtonEdgeLight"), Sheet.Res("ButtonEdgeDark"));
+            tile.Edge.IsVisible = false;
+            tile.Opacity = .7;
+        } else {
+            bool surface = solved || current;
+            tile.Face.SetAppThemeColor(Border.BackgroundColorProperty,
+                Sheet.Res(surface ? "SurfaceLight" : "SecondaryButtonLight"), Sheet.Res(surface ? "SurfaceDark" : "SecondaryButtonDark"));
+            tile.Face.SetAppThemeColor(Border.StrokeProperty, Sheet.Res("HairlineLight"), Sheet.Res("HairlineDark"));
+            tile.Edge.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("HairlineLight"), Sheet.Res("HairlineDark"));
+        }
+        if (selected) {
+            tile.Face.StrokeThickness = 2.5;
+            tile.Face.StrokeDashArray = null;
+            tile.Face.SetAppThemeColor(Border.StrokeProperty, Sheet.Res("GoalLight"), Sheet.Res("GoalDark"));
+        }
+        if (current && unlocked && !solved && !AppSettings.ReduceMotion) {
+            AddPulse(tile);
+        }
+        int at = index;
+        tile.Activated += (_, _) => {
+            if (!Progress.IsUnlocked(_pack.Id, at)) {
+                SemanticScreenReader.Default.Announce(AppLanguages.Levels_LockedAnnounce);
+                return;
+            }
+            _selected = at;
+            Refresh();
+        };
+        return tile;
+    }
+
+    // hkPulse from the handoff: a goal-red ring behind the tile grows to 6 px past its edge while it fades
+    // from 45% to nothing, then shrinks back, every 2 s. The tile's face covers the ring's middle.
+    private void AddPulse(PieceButton tile) {
+        var ring = new Border {
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 16 },
+            InputTransparent = true,
+            Opacity = 0,
+        };
+        ring.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("GoalLight"), Sheet.Res("GoalDark"));
+        AutomationProperties.SetIsInAccessibleTree(ring, false);
+        tile.Children.Insert(0, ring);
+        tile.ZIndex = 1; // the ring draws over the neighbouring tiles
+        _pulse = ring;
+        var pulse = new Microsoft.Maui.Controls.Animation {
+            { 0, .5, new Microsoft.Maui.Controls.Animation(v => SetPulse(ring, v), 0, 1, HakobuEasing.EaseInOut) },
+            { .5, 1, new Microsoft.Maui.Controls.Animation(v => SetPulse(ring, v), 1, 0, HakobuEasing.EaseInOut) },
+        };
+        pulse.Commit(ring, "pulse", 16, HakobuDurations.TilePulse, Easing.Linear, repeat: () => _pulse == ring);
+    }
+
+    private static void SetPulse(Border ring, double v) {
+        if (ring.Width <= 0 || ring.Height <= 0) {
+            return;
+        }
+        double spread = HakobuDurations.TilePulseSpread * v;
+        ring.ScaleX = 1 + spread * 2 / ring.Width;
+        ring.ScaleY = 1 + spread * 2 / ring.Height;
+        ring.Opacity = .45 * (1 - v);
+    }
+
+    private void StopPulse() {
+        if (_pulse != null) {
+            _pulse.AbortAnimation("pulse");
+            _pulse = null;
+        }
+    }
+
+    // The card for the selected level.
+    private void UpdateDetail() {
+        int i = _selected;
+        DetailTitle.Text = string.Format(AppLanguages.Play_LevelFormat, i + 1);
+        var saved = Progress.Saved(_pack.Id);
+        bool inProgress = saved != null && saved.Index == i && saved.Moves.Length > 0;
+        var best = Progress.Best(_pack.Id, i);
+        int moves = inProgress ? CountMoves(saved!.Moves) : 0;
+        DetailStatus.Text = inProgress ? string.Format(AppLanguages.Levels_InProgressFormat, Counts.Moves(moves))
+            : best != null ? AppLanguages.Levels_StatusSolved
+            : AppLanguages.Levels_StatusNotSolved;
+        BestValue.Text = best != null ? $"{Counts.Moves(best.Moves)} · {Counts.Pushes(best.Pushes)}" : "—";
+        FewestValue.Text = Progress.FewestPushes(_pack.Id, i) is int fewest
+            ? Counts.Pushes(fewest)
+            : (_filling ? "…" : "—");
+
+        string label = inProgress ? AppLanguages.Pause_Resume : best != null ? AppLanguages.Common_Replay : AppLanguages.Common_Play;
+        if (_buttonKey == $"{i},{label}" && PlayHost.Content != null) {
+            return;
+        }
+        _buttonKey = $"{i},{label}";
+        var button = Sheet.PrimaryButton(label, "ic_play", () => Navigation.PushAsync(new Play(_pack, i, fresh: !inProgress)));
+        button.Description = $"{label}, {string.Format(AppLanguages.Play_LevelFormat, i + 1)}";
+        PlayHost.Content = button;
+        Art.Redraw(DetailHost);
+    }
+
+    // Moves in a saved LURD string (every letter is one move).
+    private static int CountMoves(string lurd) => lurd.Count(char.IsLetter);
+}

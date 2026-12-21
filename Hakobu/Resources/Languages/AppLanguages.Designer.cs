@@ -183,7 +183,7 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Shows the next push of the solution.
+        ///   Looks up a localized string similar to Shows the next push toward a solution.
         /// </summary>
         internal static string Play_HintA11yHint {
             get {
@@ -197,15 +197,6 @@ namespace Hakobu.Resources.Languages {
         internal static string Play_Menu {
             get {
                 return ResourceManager.GetString("Play_Menu", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Level picker and control settings.
-        /// </summary>
-        internal static string Play_MenuA11yHint {
-            get {
-                return ResourceManager.GetString("Play_MenuA11yHint", resourceCulture);
             }
         }
         
@@ -255,7 +246,7 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solved! {0} moves, {1} pushes, {2}..
+        ///   Looks up a localized string similar to Solved! {0}, {1}, {2}..
         /// </summary>
         internal static string Play_SolvedToastFormat {
             get {
@@ -264,20 +255,11 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Level solved in {0} moves and {1} pushes..
+        ///   Looks up a localized string similar to Level solved in {0} and {1}..
         /// </summary>
         internal static string Play_SolvedAnnounceFormat {
             get {
                 return ResourceManager.GetString("Play_SolvedAnnounceFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to At least one control stays on..
-        /// </summary>
-        internal static string Play_OneControlStaysOn {
-            get {
-                return ResourceManager.GetString("Play_OneControlStaysOn", resourceCulture);
             }
         }
         
@@ -354,186 +336,6 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} · level {1} of {2}.
-        /// </summary>
-        internal static string Menu_TitleFormat {
-            get {
-                return ResourceManager.GetString("Menu_TitleFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Close.
-        /// </summary>
-        internal static string Menu_Close {
-            get {
-                return ResourceManager.GetString("Menu_Close", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Next level.
-        /// </summary>
-        internal static string Menu_Next {
-            get {
-                return ResourceManager.GetString("Menu_Next", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Previous level.
-        /// </summary>
-        internal static string Menu_Previous {
-            get {
-                return ResourceManager.GetString("Menu_Previous", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Choose level….
-        /// </summary>
-        internal static string Menu_Choose {
-            get {
-                return ResourceManager.GetString("Menu_Choose", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Choose level.
-        /// </summary>
-        internal static string Menu_ChooseTitle {
-            get {
-                return ResourceManager.GetString("Menu_ChooseTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Level number (1–{0}).
-        /// </summary>
-        internal static string Menu_ChoosePromptFormat {
-            get {
-                return ResourceManager.GetString("Menu_ChoosePromptFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Swipe: {0}.
-        /// </summary>
-        internal static string Menu_SwipeFormat {
-            get {
-                return ResourceManager.GetString("Menu_SwipeFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Tap to walk: {0}.
-        /// </summary>
-        internal static string Menu_TapToWalkFormat {
-            get {
-                return ResourceManager.GetString("Menu_TapToWalkFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Tap to push: {0}.
-        /// </summary>
-        internal static string Menu_TapToPushFormat {
-            get {
-                return ResourceManager.GetString("Menu_TapToPushFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Arrows: {0}.
-        /// </summary>
-        internal static string Menu_ArrowsFormat {
-            get {
-                return ResourceManager.GetString("Menu_ArrowsFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Left-handed: {0}.
-        /// </summary>
-        internal static string Menu_LeftHandedFormat {
-            get {
-                return ResourceManager.GetString("Menu_LeftHandedFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Reduce motion: {0}.
-        /// </summary>
-        internal static string Menu_ReduceMotionFormat {
-            get {
-                return ResourceManager.GetString("Menu_ReduceMotionFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Stuck box warning: {0}.
-        /// </summary>
-        internal static string Menu_StuckWarningFormat {
-            get {
-                return ResourceManager.GetString("Menu_StuckWarningFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Theme: {0}.
-        /// </summary>
-        internal static string Menu_ThemeFormat {
-            get {
-                return ResourceManager.GetString("Menu_ThemeFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to on.
-        /// </summary>
-        internal static string Menu_On {
-            get {
-                return ResourceManager.GetString("Menu_On", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to off.
-        /// </summary>
-        internal static string Menu_Off {
-            get {
-                return ResourceManager.GetString("Menu_Off", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to system.
-        /// </summary>
-        internal static string Theme_System {
-            get {
-                return ResourceManager.GetString("Theme_System", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to light.
-        /// </summary>
-        internal static string Theme_Light {
-            get {
-                return ResourceManager.GetString("Theme_Light", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to dark.
-        /// </summary>
-        internal static string Theme_Dark {
-            get {
-                return ResourceManager.GetString("Theme_Dark", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Credits.
         /// </summary>
         internal static string Menu_Credits {
@@ -543,7 +345,7 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Microban levels by David W. Skinner. Fonts: M PLUS Rounded 1c and Atkinson Hyperlegible (SIL Open Font License)..
+        ///   Looks up a localized string similar to All levels are made for Hakobu and checked with Hakobu's own solver. Fonts: M PLUS Rounded 1c and Atkinson Hyperlegible (SIL Open Font License)..
         /// </summary>
         internal static string Credits_Text {
             get {
@@ -561,11 +363,1100 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Levels by David W. Skinner.
+        ///   Looks up a localized string similar to System.
         /// </summary>
-        internal static string Pack_MicrobanCredit {
+        internal static string Theme_System {
             get {
-                return ResourceManager.GetString("Pack_MicrobanCredit", resourceCulture);
+                return ResourceManager.GetString("Theme_System", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        internal static string Theme_Light {
+            get {
+                return ResourceManager.GetString("Theme_Light", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        internal static string Theme_Dark {
+            get {
+                return ResourceManager.GetString("Theme_Dark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back.
+        /// </summary>
+        internal static string Common_Back {
+            get {
+                return ResourceManager.GetString("Common_Back", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paused.
+        /// </summary>
+        internal static string Pause_Title {
+            get {
+                return ResourceManager.GetString("Pause_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · Level {1} · {2} · {3}.
+        /// </summary>
+        internal static string Pause_SubtitleFormat {
+            get {
+                return ResourceManager.GetString("Pause_SubtitleFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Resume.
+        /// </summary>
+        internal static string Pause_Resume {
+            get {
+                return ResourceManager.GetString("Pause_Resume", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restart level.
+        /// </summary>
+        internal static string Pause_Restart {
+            get {
+                return ResourceManager.GetString("Pause_Restart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Level select.
+        /// </summary>
+        internal static string Pause_LevelSelect {
+            get {
+                return ResourceManager.GetString("Pause_LevelSelect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        internal static string Pause_Settings {
+            get {
+                return ResourceManager.GetString("Pause_Settings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Controls.
+        /// </summary>
+        internal static string Settings_Controls {
+            get {
+                return ResourceManager.GetString("Settings_Controls", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gameplay.
+        /// </summary>
+        internal static string Settings_Gameplay {
+            get {
+                return ResourceManager.GetString("Settings_Gameplay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Appearance.
+        /// </summary>
+        internal static string Settings_Appearance {
+            get {
+                return ResourceManager.GetString("Settings_Appearance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Swipe.
+        /// </summary>
+        internal static string Settings_Swipe {
+            get {
+                return ResourceManager.GetString("Settings_Swipe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One swipe, one tile. Hold to keep walking..
+        /// </summary>
+        internal static string Settings_SwipeDesc {
+            get {
+                return ResourceManager.GetString("Settings_SwipeDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tap to walk.
+        /// </summary>
+        internal static string Settings_TapToWalk {
+            get {
+                return ResourceManager.GetString("Settings_TapToWalk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tap any tile you can reach..
+        /// </summary>
+        internal static string Settings_TapToWalkDesc {
+            get {
+                return ResourceManager.GetString("Settings_TapToWalkDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tap to push.
+        /// </summary>
+        internal static string Settings_TapToPush {
+            get {
+                return ResourceManager.GetString("Settings_TapToPush", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tap a box, then where it should go..
+        /// </summary>
+        internal static string Settings_TapToPushDesc {
+            get {
+                return ResourceManager.GetString("Settings_TapToPushDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Arrow pad.
+        /// </summary>
+        internal static string Settings_Arrows {
+            get {
+                return ResourceManager.GetString("Settings_Arrows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On-screen arrows. Hold to repeat..
+        /// </summary>
+        internal static string Settings_ArrowsDesc {
+            get {
+                return ResourceManager.GetString("Settings_ArrowsDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Left-handed layout.
+        /// </summary>
+        internal static string Settings_LeftHanded {
+            get {
+                return ResourceManager.GetString("Settings_LeftHanded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mirrors the button row and arrow pad..
+        /// </summary>
+        internal static string Settings_LeftHandedDesc {
+            get {
+                return ResourceManager.GetString("Settings_LeftHandedDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to At least one control has to stay on..
+        /// </summary>
+        internal static string Settings_ControlsNote {
+            get {
+                return ResourceManager.GetString("Settings_ControlsNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stuck-box warnings.
+        /// </summary>
+        internal static string Settings_Stuck {
+            get {
+                return ResourceManager.GetString("Settings_Stuck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Flags a box that can no longer reach a goal..
+        /// </summary>
+        internal static string Settings_StuckDesc {
+            get {
+                return ResourceManager.GetString("Settings_StuckDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reduce motion.
+        /// </summary>
+        internal static string Settings_ReduceMotion {
+            get {
+                return ResourceManager.GetString("Settings_ReduceMotion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses short fades instead of movement..
+        /// </summary>
+        internal static string Settings_ReduceMotionDesc {
+            get {
+                return ResourceManager.GetString("Settings_ReduceMotionDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Light or dark.
+        /// </summary>
+        internal static string Settings_LightOrDark {
+            get {
+                return ResourceManager.GetString("Settings_LightOrDark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Board style.
+        /// </summary>
+        internal static string Settings_BoardStyle {
+            get {
+                return ResourceManager.GetString("Settings_BoardStyle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tiles for the free levels. Paid packs keep their own art..
+        /// </summary>
+        internal static string Settings_BoardStyleDesc {
+            get {
+                return ResourceManager.GetString("Settings_BoardStyleDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Matcha.
+        /// </summary>
+        internal static string Theme_Matcha {
+            get {
+                return ResourceManager.GetString("Theme_Matcha", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kami.
+        /// </summary>
+        internal static string Theme_Kami {
+            get {
+                return ResourceManager.GetString("Theme_Kami", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No solution from here. Undo a few moves and try again..
+        /// </summary>
+        internal static string Play_HintNone {
+            get {
+                return ResourceManager.GetString("Play_HintNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pause, level select, settings and home.
+        /// </summary>
+        internal static string Play_MenuA11yHint {
+            get {
+                return ResourceManager.GetString("Play_MenuA11yHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        internal static string Common_Close {
+            get {
+                return ResourceManager.GetString("Common_Close", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Play.
+        /// </summary>
+        internal static string Common_Play {
+            get {
+                return ResourceManager.GetString("Common_Play", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Replay.
+        /// </summary>
+        internal static string Common_Replay {
+            get {
+                return ResourceManager.GetString("Common_Replay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quit to home.
+        /// </summary>
+        internal static string Pause_QuitHome {
+            get {
+                return ResourceManager.GetString("Pause_QuitHome", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hakobu.
+        /// </summary>
+        internal static string Home_Title {
+            get {
+                return ResourceManager.GetString("Home_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} levels solved.
+        /// </summary>
+        internal static string Home_SolvedFormat {
+            get {
+                return ResourceManager.GetString("Home_SolvedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue.
+        /// </summary>
+        internal static string Home_Continue {
+            get {
+                return ResourceManager.GetString("Home_Continue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · {1} of {2} boxes home.
+        /// </summary>
+        internal static string Home_ProgressFormat {
+            get {
+                return ResourceManager.GetString("Home_ProgressFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Levels.
+        /// </summary>
+        internal static string Home_Levels {
+            get {
+                return ResourceManager.GetString("Home_Levels", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · {1} of {2} solved.
+        /// </summary>
+        internal static string Home_LevelsSubFormat {
+            get {
+                return ResourceManager.GetString("Home_LevelsSubFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Levels, fonts, thanks.
+        /// </summary>
+        internal static string Home_CreditsSub {
+            get {
+                return ResourceManager.GetString("Home_CreditsSub", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SOLVED.
+        /// </summary>
+        internal static string Levels_Solved {
+            get {
+                return ResourceManager.GetString("Levels_Solved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OPTIMAL.
+        /// </summary>
+        internal static string Levels_Optimal {
+            get {
+                return ResourceManager.GetString("Levels_Optimal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to STARS.
+        /// </summary>
+        internal static string Levels_Stars {
+            get {
+                return ResourceManager.GetString("Levels_Stars", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} solved, {2} in the fewest pushes, {3} of {4} stars.
+        /// </summary>
+        internal static string Levels_StatsA11yFormat {
+            get {
+                return ResourceManager.GetString("Levels_StatsA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solving a level unlocks the next three..
+        /// </summary>
+        internal static string Levels_UnlockNote {
+            get {
+                return ResourceManager.GetString("Levels_UnlockNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PLAY.
+        /// </summary>
+        internal static string Levels_PlayTag {
+            get {
+                return ResourceManager.GetString("Levels_PlayTag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to YOUR BEST.
+        /// </summary>
+        internal static string Levels_YourBest {
+            get {
+                return ResourceManager.GetString("Levels_YourBest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FEWEST PUSHES.
+        /// </summary>
+        internal static string Levels_Fewest {
+            get {
+                return ResourceManager.GetString("Levels_Fewest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In progress · {0}.
+        /// </summary>
+        internal static string Levels_InProgressFormat {
+            get {
+                return ResourceManager.GetString("Levels_InProgressFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved.
+        /// </summary>
+        internal static string Levels_StatusSolved {
+            get {
+                return ResourceManager.GetString("Levels_StatusSolved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not solved yet.
+        /// </summary>
+        internal static string Levels_StatusNotSolved {
+            get {
+                return ResourceManager.GetString("Levels_StatusNotSolved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Locked. Solve one of the three levels before it..
+        /// </summary>
+        internal static string Levels_LockedAnnounce {
+            get {
+                return ResourceManager.GetString("Levels_LockedAnnounce", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Level {0}, locked.
+        /// </summary>
+        internal static string Levels_A11yLockedFormat {
+            get {
+                return ResourceManager.GetString("Levels_A11yLockedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Level {0}, solved, {1} of 2 stars.
+        /// </summary>
+        internal static string Levels_A11ySolvedFormat {
+            get {
+                return ResourceManager.GetString("Levels_A11ySolvedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Level {0}, play next.
+        /// </summary>
+        internal static string Levels_A11yInProgressFormat {
+            get {
+                return ResourceManager.GetString("Levels_A11yInProgressFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Level {0}, not solved.
+        /// </summary>
+        internal static string Levels_A11yNotSolvedFormat {
+            get {
+                return ResourceManager.GetString("Levels_A11yNotSolvedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 move.
+        /// </summary>
+        internal static string Count_MoveOne {
+            get {
+                return ResourceManager.GetString("Count_MoveOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} moves.
+        /// </summary>
+        internal static string Count_MovesFormat {
+            get {
+                return ResourceManager.GetString("Count_MovesFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 push.
+        /// </summary>
+        internal static string Count_PushOne {
+            get {
+                return ResourceManager.GetString("Count_PushOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} pushes.
+        /// </summary>
+        internal static string Count_PushesFormat {
+            get {
+                return ResourceManager.GetString("Count_PushesFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Beginner.
+        /// </summary>
+        internal static string Difficulty_Beginner {
+            get {
+                return ResourceManager.GetString("Difficulty_Beginner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Easy.
+        /// </summary>
+        internal static string Difficulty_Easy {
+            get {
+                return ResourceManager.GetString("Difficulty_Easy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Medium.
+        /// </summary>
+        internal static string Difficulty_Medium {
+            get {
+                return ResourceManager.GetString("Difficulty_Medium", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hard.
+        /// </summary>
+        internal static string Difficulty_Hard {
+            get {
+                return ResourceManager.GetString("Difficulty_Hard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expert.
+        /// </summary>
+        internal static string Difficulty_Expert {
+            get {
+                return ResourceManager.GetString("Difficulty_Expert", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to by {0} · {1}.
+        /// </summary>
+        internal static string Pack_BylineFormat {
+            get {
+                return ResourceManager.GetString("Pack_BylineFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Packs.
+        /// </summary>
+        internal static string Home_Packs {
+            get {
+                return ResourceManager.GetString("Home_Packs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} unlocked.
+        /// </summary>
+        internal static string Home_PacksSubFormat {
+            get {
+                return ResourceManager.GetString("Home_PacksSubFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Store.
+        /// </summary>
+        internal static string Home_Store {
+            get {
+                return ResourceManager.GetString("Home_Store", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to More level packs.
+        /// </summary>
+        internal static string Home_StoreSub {
+            get {
+                return ResourceManager.GetString("Home_StoreSub", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Packs.
+        /// </summary>
+        internal static string Packs_Title {
+            get {
+                return ResourceManager.GetString("Packs_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All.
+        /// </summary>
+        internal static string Packs_FilterAll {
+            get {
+                return ResourceManager.GetString("Packs_FilterAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Free.
+        /// </summary>
+        internal static string Packs_FilterFree {
+            get {
+                return ResourceManager.GetString("Packs_FilterFree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mine.
+        /// </summary>
+        internal static string Packs_FilterOwned {
+            get {
+                return ResourceManager.GetString("Packs_FilterOwned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Filter packs.
+        /// </summary>
+        internal static string Packs_FilterA11y {
+            get {
+                return ResourceManager.GetString("Packs_FilterA11y", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} levels.
+        /// </summary>
+        internal static string Packs_LevelsFormat {
+            get {
+                return ResourceManager.GetString("Packs_LevelsFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Complete.
+        /// </summary>
+        internal static string Packs_Complete {
+            get {
+                return ResourceManager.GetString("Packs_Complete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FREE.
+        /// </summary>
+        internal static string Packs_TagFree {
+            get {
+                return ResourceManager.GetString("Packs_TagFree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OWNED.
+        /// </summary>
+        internal static string Packs_TagOwned {
+            get {
+                return ResourceManager.GetString("Packs_TagOwned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to or in All packs.
+        /// </summary>
+        internal static string Packs_OrAllPacks {
+            get {
+                return ResourceManager.GetString("Packs_OrAllPacks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1} levels, {2}, {3} solved.
+        /// </summary>
+        internal static string Packs_A11ySolvedFormat {
+            get {
+                return ResourceManager.GetString("Packs_A11ySolvedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1} levels, {2}, locked, {3}.
+        /// </summary>
+        internal static string Packs_A11yLockedFormat {
+            get {
+                return ResourceManager.GetString("Packs_A11yLockedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Store.
+        /// </summary>
+        internal static string Store_Title {
+            get {
+                return ResourceManager.GetString("Store_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore.
+        /// </summary>
+        internal static string Store_Restore {
+            get {
+                return ResourceManager.GetString("Store_Restore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore purchases.
+        /// </summary>
+        internal static string Store_RestoreA11y {
+            get {
+                return ResourceManager.GetString("Store_RestoreA11y", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to BEST VALUE.
+        /// </summary>
+        internal static string Store_BestValue {
+            get {
+                return ResourceManager.GetString("Store_BestValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All packs.
+        /// </summary>
+        internal static string Store_AllPacks {
+            get {
+                return ResourceManager.GetString("Store_AllPacks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Every pack in the store today, plus every pack we add later. {0} packs · {1} levels..
+        /// </summary>
+        internal static string Store_AllPacksDescFormat {
+            get {
+                return ResourceManager.GetString("Store_AllPacksDescFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} separately.
+        /// </summary>
+        internal static string Store_SeparatelyFormat {
+            get {
+                return ResourceManager.GetString("Store_SeparatelyFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save {0}%.
+        /// </summary>
+        internal static string Store_SaveFormat {
+            get {
+                return ResourceManager.GetString("Store_SaveFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You own every pack. Thank you!.
+        /// </summary>
+        internal static string Store_AllOwned {
+            get {
+                return ResourceManager.GetString("Store_AllOwned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Level packs.
+        /// </summary>
+        internal static string Store_LevelPacks {
+            get {
+                return ResourceManager.GetString("Store_LevelPacks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} levels · {1}.
+        /// </summary>
+        internal static string Store_MetaFormat {
+            get {
+                return ResourceManager.GetString("Store_MetaFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Owned.
+        /// </summary>
+        internal static string Store_Owned {
+            get {
+                return ResourceManager.GetString("Store_Owned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Free.
+        /// </summary>
+        internal static string Store_Free {
+            get {
+                return ResourceManager.GetString("Store_Free", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Buy {0} for {1}.
+        /// </summary>
+        internal static string Store_BuyA11yFormat {
+            get {
+                return ResourceManager.GetString("Store_BuyA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purchases are one-time and tied to your Google account. Restore on a new device at any time. Prices include VAT..
+        /// </summary>
+        internal static string Store_LegalAndroid {
+            get {
+                return ResourceManager.GetString("Store_LegalAndroid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purchases are one-time and sync with your Apple ID. Restore purchases on a new device at any time. Prices include VAT..
+        /// </summary>
+        internal static string Store_LegalApple {
+            get {
+                return ResourceManager.GetString("Store_LegalApple", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purchases restored..
+        /// </summary>
+        internal static string Store_Restored {
+            get {
+                return ResourceManager.GetString("Store_Restored", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One-time purchase.
+        /// </summary>
+        internal static string Purchase_OneTime {
+            get {
+                return ResourceManager.GetString("Purchase_OneTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Buy for {0}.
+        /// </summary>
+        internal static string Purchase_BuyFormat {
+            get {
+                return ResourceManager.GetString("Purchase_BuyFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purchasing….
+        /// </summary>
+        internal static string Purchase_Busy {
+            get {
+                return ResourceManager.GetString("Purchase_Busy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm in the Google Play sheet..
+        /// </summary>
+        internal static string Purchase_ConfirmAndroid {
+            get {
+                return ResourceManager.GetString("Purchase_ConfirmAndroid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm in the App Store sheet..
+        /// </summary>
+        internal static string Purchase_ConfirmApple {
+            get {
+                return ResourceManager.GetString("Purchase_ConfirmApple", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's yours. Thank you!.
+        /// </summary>
+        internal static string Purchase_Done {
+            get {
+                return ResourceManager.GetString("Purchase_Done", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} levels are ready to play..
+        /// </summary>
+        internal static string Purchase_DoneLevelsFormat {
+            get {
+                return ResourceManager.GetString("Purchase_DoneLevelsFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Every pack is unlocked..
+        /// </summary>
+        internal static string Purchase_DoneAllPacks {
+            get {
+                return ResourceManager.GetString("Purchase_DoneAllPacks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Play {0}.
+        /// </summary>
+        internal static string Purchase_PlayFormat {
+            get {
+                return ResourceManager.GetString("Purchase_PlayFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See my packs.
+        /// </summary>
+        internal static string Purchase_SeePacks {
+            get {
+                return ResourceManager.GetString("Purchase_SeePacks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purchase didn't go through.
+        /// </summary>
+        internal static string Purchase_FailedTitle {
+            get {
+                return ResourceManager.GetString("Purchase_FailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You were not charged. Check your payment method, then try again..
+        /// </summary>
+        internal static string Purchase_FailedText {
+            get {
+                return ResourceManager.GetString("Purchase_FailedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline.
+        /// </summary>
+        internal static string Purchase_OfflineTitle {
+            get {
+                return ResourceManager.GetString("Purchase_OfflineTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The store needs a connection to buy or restore. Your packs and progress still work offline..
+        /// </summary>
+        internal static string Purchase_OfflineText {
+            get {
+                return ResourceManager.GetString("Purchase_OfflineText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again.
+        /// </summary>
+        internal static string Common_TryAgain {
+            get {
+                return ResourceManager.GetString("Common_TryAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        internal static string Common_Cancel {
+            get {
+                return ResourceManager.GetString("Common_Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to selected.
+        /// </summary>
+        internal static string Common_Selected {
+            get {
+                return ResourceManager.GetString("Common_Selected", resourceCulture);
             }
         }
             }

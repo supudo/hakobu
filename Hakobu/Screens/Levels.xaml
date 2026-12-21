@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="Hakobu.Screens.Levels"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Shell.NavBarIsVisible="False"
+             SafeAreaEdges="None"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <ContentPage.Resources>
+        <Style x:Key="StatCaption" TargetType="Label">
+            <Setter Property="FontFamily" Value="AtkinsonBold" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="CharacterSpacing" Value="1.4" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CounterPanelLabelLight}, Dark={StaticResource CounterPanelLabelDark}}" />
+        </Style>
+        <Style x:Key="StatValue" TargetType="Label">
+            <Setter Property="FontFamily" Value="RoundedExtraBold" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CounterPanelTextLight}, Dark={StaticResource CounterPanelTextDark}}" />
+        </Style>
+        <Style x:Key="BoxCaption" TargetType="Label">
+            <Setter Property="FontFamily" Value="AtkinsonBold" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="CharacterSpacing" Value="1.4" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+        </Style>
+        <Style x:Key="BoxValue" TargetType="Label">
+            <Setter Property="FontFamily" Value="AtkinsonBold" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <!-- LevelSelect.dc.html: header, pack stats, the level grid, and the selected level's card at the bottom -->
+    <Grid SafeAreaEdges="Container" RowDefinitions="Auto,Auto,Auto,*">
+
+        <!-- Header: back, pack name and author -->
+        <Grid Grid.Row="0" Padding="16,8,16,0" ColumnDefinitions="48,*" ColumnSpacing="12">
+            <ContentView x:Name="BackHost" WidthRequest="48" HeightRequest="48" VerticalOptions="Center" />
+            <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                <Label x:Name="PackTitle" FontFamily="RoundedExtraBold" FontSize="26"
+                       SemanticProperties.HeadingLevel="Level1"
+                       TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                <Label x:Name="PackByline" FontFamily="Atkinson" FontSize="14"
+                       TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Pack stats: solved, optimal (fewest pushes), stars -->
+        <Grid Grid.Row="1" Margin="16,14,16,0">
+            <Border StrokeThickness="0" StrokeShape="RoundRectangle 20" TranslationY="3" BackgroundColor="#2E000000"
+                    AutomationProperties.IsInAccessibleTree="False" />
+            <Border x:Name="StatsPanel" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="12,12"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CounterPanelLight}, Dark={StaticResource CounterPanelDark}}">
+                <Grid ColumnDefinitions="*,*,*">
+                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                        <Label x:Name="SolvedCaption" Style="{StaticResource StatCaption}" />
+                        <Label x:Name="SolvedValue" Style="{StaticResource StatValue}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" HorizontalOptions="Center">
+                        <Label x:Name="OptimalCaption" Style="{StaticResource StatCaption}" />
+                        <Label x:Name="OptimalValue" Style="{StaticResource StatValue}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="2" Spacing="2" HorizontalOptions="Center">
+                        <Label x:Name="StarsCaption" Style="{StaticResource StatCaption}" />
+                        <Label x:Name="StarsValue" Style="{StaticResource StatValue}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Unlock rule -->
+        <HorizontalStackLayout Grid.Row="2" Margin="20,12,20,4" Spacing="8">
+            <ContentView x:Name="LockHost" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+            <Label x:Name="UnlockNote" FontFamily="Atkinson" FontSize="14" VerticalOptions="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+        </HorizontalStackLayout>
+
+        <!-- Level grid, under the detail card -->
+        <ScrollView Grid.Row="3" x:Name="GridScroll">
+            <Grid x:Name="LevelGrid" Padding="16,8,16,0" ColumnSpacing="10" RowSpacing="12" />
+        </ScrollView>
+
+        <!-- The selected level -->
+        <Grid Grid.Row="3" x:Name="DetailHost" VerticalOptions="End" Margin="10,0,10,8">
+            <!-- Shadow on its own shape: on Android a Shadow on the card hides the icons drawn inside it -->
+            <Border StrokeThickness="0" StrokeShape="RoundRectangle 26" InputTransparent="True"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                <Border.Shadow>
+                    <Shadow Brush="{AppThemeBinding Light={StaticResource ShadowLight}, Dark={StaticResource ShadowDark}}" Offset="0,-6" Radius="24" Opacity="1" />
+                </Border.Shadow>
+            </Border>
+            <Border StrokeThickness="1" StrokeShape="RoundRectangle 26" Padding="18,18,18,16"
+                    Stroke="{AppThemeBinding Light={StaticResource HairlineLight}, Dark={StaticResource HairlineDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label x:Name="DetailTitle" FontFamily="RoundedExtraBold" FontSize="22" VerticalOptions="Center"
+                               SemanticProperties.HeadingLevel="Level2"
+                               TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                        <Label x:Name="DetailStatus" Grid.Column="1" FontFamily="AtkinsonBold" FontSize="14" VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="14,12"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceInsetLight}, Dark={StaticResource SurfaceInsetDark}}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label x:Name="BestCaption" Style="{StaticResource BoxCaption}" />
+                                <Label x:Name="BestValue" Style="{StaticResource BoxValue}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="14,12"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceInsetLight}, Dark={StaticResource SurfaceInsetDark}}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label x:Name="FewestCaption" Style="{StaticResource BoxCaption}" />
+                                <Label x:Name="FewestValue" Style="{StaticResource BoxValue}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                    <ContentView x:Name="PlayHost" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+
+</ContentPage>

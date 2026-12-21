@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="Hakobu.Screens.Home"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Hakobu.Controls"
+             xmlns:rendering="clr-namespace:Hakobu.Rendering"
+             Shell.NavBarIsVisible="False"
+             SafeAreaEdges="None"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <!-- Home.dc.html: header, total progress, the Continue card, then tiles -->
+    <Grid SafeAreaEdges="None">
+        <ScrollView SafeAreaEdges="Container">
+            <VerticalStackLayout Padding="0,8,0,24">
+
+                <!-- Header: mascot and name, settings -->
+                <Grid HeightRequest="60" Padding="20,0,16,0" ColumnDefinitions="*,48">
+                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <controls:SvgIcon x:Name="Mascot" Folder="mascot" Tinted="False" WidthRequest="40" HeightRequest="40" VerticalOptions="Center" />
+                        <Label x:Name="TitleLabel" FontFamily="RoundedExtraBold" FontSize="30" VerticalOptions="Center"
+                               SemanticProperties.HeadingLevel="Level1"
+                               TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                    </HorizontalStackLayout>
+                    <ContentView x:Name="SettingsHost" Grid.Column="1" WidthRequest="48" HeightRequest="48" VerticalOptions="Center" />
+                </Grid>
+
+                <!-- Total progress -->
+                <VerticalStackLayout Margin="20,4,20,14" Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label x:Name="SolvedLabel" FontFamily="Atkinson" FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                        <Label x:Name="PercentLabel" Grid.Column="1" FontFamily="Atkinson" FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+                    </Grid>
+                    <Grid x:Name="ProgressTrack" HeightRequest="8">
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 4"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}" />
+                        <Border x:Name="ProgressFill" StrokeThickness="0" StrokeShape="RoundRectangle 4" HorizontalOptions="Start" WidthRequest="0"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource PositiveLight}, Dark={StaticResource PositiveDark}}" />
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- Continue card -->
+                <Grid Margin="16,0">
+                    <!-- The soft shadow is on its own shape behind the card: on Android a Shadow on the card
+                         itself hides the board canvas inside it. -->
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 24" InputTransparent="True"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                        <Border.Shadow>
+                            <Shadow Brush="{AppThemeBinding Light={StaticResource ShadowLight}, Dark={StaticResource ShadowDark}}" Offset="0,12" Radius="28" Opacity="1" />
+                        </Border.Shadow>
+                    </Border>
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 24" TranslationY="3"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource HairlineLight}, Dark={StaticResource HairlineDark}}" />
+                    <Border Padding="18" StrokeThickness="1" StrokeShape="RoundRectangle 24"
+                            Stroke="{AppThemeBinding Light={StaticResource HairlineLight}, Dark={StaticResource HairlineDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                        <VerticalStackLayout Spacing="16">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                                <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                    <Label x:Name="ContinueCaption" FontFamily="AtkinsonBold" FontSize="12" CharacterSpacing="1.7"
+                                           TextColor="{AppThemeBinding Light={StaticResource GoalLight}, Dark={StaticResource GoalDark}}" />
+                                    <Label x:Name="ContinueTitle" FontFamily="RoundedExtraBold" FontSize="22" LineHeight="1.05"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                                    <Label x:Name="ContinueDetail" FontFamily="Atkinson" FontSize="14"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+                                </VerticalStackLayout>
+                                <Border x:Name="ThumbFrame" Grid.Column="1" Padding="8" StrokeThickness="0" StrokeShape="RoundRectangle 16" VerticalOptions="Center"
+                                        AutomationProperties.IsInAccessibleTree="False">
+                                    <rendering:BoardView x:Name="Thumbnail" WidthRequest="136" HeightRequest="119" InputTransparent="True" />
+                                </Border>
+                            </Grid>
+                            <ContentView x:Name="ContinueHost" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Tiles -->
+                <Grid x:Name="Tiles" Margin="16,14,16,0" ColumnDefinitions="*,*" ColumnSpacing="12" RowSpacing="12" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:Sheet x:Name="Sheet" />
+    </Grid>
+</ContentPage>

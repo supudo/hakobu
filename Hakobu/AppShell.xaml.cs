@@ -5,11 +5,11 @@ using Hakobu.Screens;
 public partial class AppShell : Shell {
     public AppShell() {
         InitializeComponent();
-        // Only the gameplay screen exists in this phase.
+        // Home is the root; Level select and Play are pushed on top of it (Navigation.PushAsync).
         Items.Add(new ShellContent {
-            Title = "Play",
-            Route = "play",
-            ContentTemplate = new DataTemplate(typeof(Play)),
+            Title = "Hakobu",
+            Route = "home",
+            ContentTemplate = new DataTemplate(typeof(Home)),
         });
     }
 }

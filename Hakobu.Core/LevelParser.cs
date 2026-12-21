@@ -89,13 +89,18 @@ public static partial class LevelParser {
 
         void Flush() {
             if (block.Count == 0 || block.All(l => l.Trim().Length == 0)) { block.Clear(); return; }
-            if (block.Count < 4) {
-                throw new FormatException($"Level block after level {levels.Count} is too short.");
+            string? header = block.Count < 4 ? $"Level block after level {levels.Count} is too short."
+                : !int.TryParse(block[0].Trim(), out _) ? $"Level number '{block[0]}' after level {levels.Count} is not a number."
+                : null;
+            if (header != null) {
+                if (errors == null) {
+                    throw new FormatException(header);
+                }
+                errors.Add(header);
+                block.Clear();
+                return;
             }
-
-            if (!int.TryParse(block[0].Trim(), out int number)) {
-                throw new FormatException($"Level number '{block[0]}' is not a number.");
-            }
+            int number = int.Parse(block[0].Trim());
 
             var solution = block[2].Trim();
             try {

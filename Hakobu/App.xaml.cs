@@ -5,6 +5,7 @@ public partial class App : Application {
         InitializeComponent();
         ApplyAppearance();
         AppSettings.Changed += ApplyAppearance;
+        RequestedThemeChanged += (_, _) => SystemBars.Apply();
     }
 
     protected override Window CreateWindow(IActivationState? activationState) {
@@ -23,5 +24,6 @@ public partial class App : Application {
             Appearance.Dark => AppTheme.Dark,
             _ => AppTheme.Unspecified,
         };
+        SystemBars.Apply();
     }
 }

@@ -32,4 +32,9 @@ public static class PackThemes {
         new PackPalette(Color.FromArgb("#FF07070F"), Color.FromArgb("#FF12122A"), Color.FromArgb("#FF101026"), Color.FromArgb("#FF1A1A38"), Color.FromArgb("#FF26264A"), Color.FromArgb("#FF14142C"), Color.FromArgb("#FF4FF0FF"), Color.FromArgb("#FFFF3D8B"), Color.FromArgb("#FFB0205D"), Color.FromArgb("#FFFFFFFF"), Color.FromArgb("#FFFF3D8B")));
 
     public static readonly IReadOnlyList<PackTheme> All = new[] { Matcha, Hoshi, Kami, Niwa, Yoru };
+
+    // The looks a player can pick for the free packs in Settings.
+    public static readonly IReadOnlyList<PackTheme> BoardStyles = new[] { Matcha, Kami };
+
+    public static PackTheme Get(string id) => All.FirstOrDefault(t => t.Id == id) ?? Matcha;
 }

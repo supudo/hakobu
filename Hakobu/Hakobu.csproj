@@ -46,7 +46,7 @@
 		<!-- Raw assets (the "Resources\Raw" prefix is removed):
 		     Art\icons, Art\tiles, Art\mascot: SVGs rasterised at runtime by Svg.Skia (tinted, cached per size).
 		     The names are lower case and unique across folders, as MAUI image names must be.
-		     Levels\Microban.skbn: the Microban levels by David W. Skinner. -->
+		     Levels\*.skbn: the level packs, all made by Hakobu.LevelGen (see Services/PackCatalog.cs). -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 

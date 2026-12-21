@@ -104,4 +104,6 @@ public static class HakobuDurations {
     public const uint SolvedGlowDelay = 340;
     public const uint SolvedNextLevelPause = 700; // after the solve animation, before the next level loads
     public const uint Toast = 2600;
+    public const uint TilePulse = 2000;       // current level tile: a goal-red ring grows 6 px and fades, then returns
+    public const double TilePulseSpread = 6;
 }

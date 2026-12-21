@@ -27,6 +27,8 @@ public sealed class BoardView : SKCanvasView {
     public PackTheme Theme { get; set; } = PackThemes.Matcha;
     // Maximum tile size in device-independent units (48 on a phone, 84 on a tablet).
     public double MaxTile { get; set; } = 48;
+    // Room kept around the board, in device-independent units (none for a thumbnail).
+    public Thickness Inset { get; set; } = new(16, 8);
 
     // ---- Overlays the page sets ----
     public int? SelectedBox { get => _selectedBox; set { _selectedBox = value; Redraw(); } }
@@ -104,6 +106,7 @@ public sealed class BoardView : SKCanvasView {
         _game = game;
         _staticLayer?.Dispose();
         _staticLayer = null;
+        _tile = 0;   // a new level has its own size: Layout fits it again
         Sync();
     }
 
@@ -401,7 +404,7 @@ public sealed class BoardView : SKCanvasView {
         _lastThemeId = Theme.Id;
 
         var level = _game!.Level;
-        float padX = 16 * _density, padY = 8 * _density;
+        float padX = (float)Inset.Left * _density, padY = (float)Inset.Top * _density;
         float fit = Math.Min((size.Width - 2 * padX) / level.Cols, (size.Height - 2 * padY) / level.Rows);
         float max = (float)(MaxTile * _density);
         float tile = MathF.Floor(Math.Min(fit, max));
@@ -442,16 +445,17 @@ public sealed class BoardView : SKCanvasView {
     private string TilePath(string name) => $"Art/tiles/{Theme.Id}_{Mode}_{name}.svg";
     private string MascotPath(string pose, Dir d) => $"Art/mascot/mascot_{pose}_{d.ToString().ToLowerInvariant()}_{Mode}.svg";
 
-    // All the SVG files the board can draw, for SvgCache.PreloadAsync.
-    public static IEnumerable<string> ArtPaths() {
-        foreach (var theme in new[] { "matcha" }) {
-            foreach (var mode in new[] { "light", "dark" }) {
-                foreach (var name in new[] { "floor_a", "floor_b", "wall", "goal", "box", "box_on_goal" }) {
-                    yield return $"Art/tiles/{theme}_{mode}_{name}.svg";
-                }
+    // The tile SVG files of one theme, for SvgCache.PreloadAsync.
+    public static IEnumerable<string> TilePaths(string theme) {
+        foreach (var mode in new[] { "light", "dark" }) {
+            foreach (var name in new[] { "floor_a", "floor_b", "wall", "goal", "box", "box_on_goal" }) {
+                yield return $"Art/tiles/{theme}_{mode}_{name}.svg";
             }
         }
+    }
 
+    // The other SVG files the board draws (mascot poses, the can't-go cue), for SvgCache.PreloadAsync.
+    public static IEnumerable<string> ArtPaths() {
         foreach (var mode in new[] { "light", "dark" }) {
             foreach (var pose in new[] { "idle", "walk", "push" }) {
                 foreach (var d in new[] { "up", "down", "left", "right" }) {
@@ -866,6 +870,12 @@ public sealed class BoardView : SKCanvasView {
         return new Pos(r, c);
     }
 
+    private static Dir DirOf(SKPoint delta) {
+        return Math.Abs(delta.X) > Math.Abs(delta.Y)
+            ? (delta.X > 0 ? Dir.Right : Dir.Left)
+            : (delta.Y > 0 ? Dir.Down : Dir.Up);
+    }
+
     protected override void OnTouch(SKTouchEventArgs e) {
         switch (e.ActionType) {
             case SKTouchAction.Pressed:
@@ -893,9 +903,7 @@ public sealed class BoardView : SKCanvasView {
                     break;
                 }
 
-                var dir = Math.Abs(delta.X) > Math.Abs(delta.Y)
-                    ? (delta.X > 0 ? Dir.Right : Dir.Left)
-                    : (delta.Y > 0 ? Dir.Down : Dir.Up);
+                var dir = DirOf(delta);
                 // A new swipe, or the finger turned: move one tile now (not on release).
                 if (!_swiped || dir != _swipeDir) {
                     _swiped = true;
@@ -915,7 +923,12 @@ public sealed class BoardView : SKCanvasView {
                 if (!_swiped) {
                     var travel = e.Location - _touchStart;
                     float slop = (float)(HakobuDurations.SwipeThreshold * _density);
-                    if (Math.Abs(travel.X) < slop && Math.Abs(travel.Y) < slop && TileAtPx(e.Location) is Pos tile) {
+                    bool moved = Math.Abs(travel.X) >= slop || Math.Abs(travel.Y) >= slop;
+                    if (moved && SwipeEnabled) {
+                        // A fast flick can end before any move event crossed the threshold.
+                        Swiped?.Invoke(DirOf(travel));
+                        Redraw();
+                    } else if (!moved && TileAtPx(e.Location) is Pos tile) {
                         TileTapped?.Invoke(tile);
                     }
                 }

@@ -46,6 +46,38 @@ public class ParserTests {
         Assert.Contains("25 boxes but 24 goals", error);
     }
 
+    // Every pack the app ships: 30 to 50 levels, none skipped, and each level's stored solution solves it.
+    public static TheoryData<string> ShippedPacks => [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Levels", "Shipped"), "*.skbn")
+        .Select(f => "Shipped/" + Path.GetFileName(f))];
+
+    [Theory]
+    [MemberData(nameof(ShippedPacks))]
+    public void Shipped_packs_parse_and_their_solutions_solve(string file) {
+        var errors = new List<string>();
+        var levels = TestLevels.Pack(file, errors);
+        Assert.Empty(errors);
+        Assert.InRange(levels.Count, 30, 50);
+        Assert.All(levels, level => {
+            Assert.NotNull(level.Solution);
+            var game = new GameState(level);
+            game.Replay(level.Solution!);
+            Assert.True(game.IsSolved, $"{file} {level.Title}");
+        });
+    }
+
+    [Fact]
+    public void Skbn_without_an_errors_list_throws_on_a_bad_level_number() {
+        Assert.Throws<FormatException>(() => LevelParser.ParseSkbn("x\nA\n\n#####\n#@$.#\n#####\n~~~~~~~~\n"));
+    }
+
+    [Fact]
+    public void Skbn_with_an_errors_list_skips_a_bad_level_number() {
+        var errors = new List<string>();
+        var levels = LevelParser.ParseSkbn("x\nA\n\n#####\n#@$.#\n#####\n~~~~~~~~\n2\nB\n\n#####\n#@$.#\n#####\n~~~~~~~~\n", errors);
+        Assert.Equal(2, Assert.Single(levels).Number);
+        Assert.Contains("not a number", Assert.Single(errors));
+    }
+
     [Fact]
     public void Skbn_reads_number_title_solution_and_map() {
         const string text = "7\nTiny\nrR\n#####\n#@$.#\n#####\n~~~~~~~~\n8\nTiny two\n\n#####\n#.$@#\n#####\n~~~~~~~~";

@@ -2,17 +2,18 @@ namespace Hakobu.Screens;
 
 using System.Diagnostics;
 using Hakobu.Animation;
+using Hakobu.Theming;
 
 // The gameplay screen. It owns the GameState and the MoveQueue: every input becomes a queued step
 // that changes the state through Hakobu.Core, then waits for the board's animation. Game rules never
 // live here.
 public partial class Play : ContentPage {
-    private static readonly string[] IconNames = ["ic_menu", "ic_undo", "ic_redo", "ic_restart", "ic_hint", "ic_x", "ic_warn", "ic_check", "ic_chev", "ic_star"];
-
     private enum ToastKind { Stuck, Hint, Solved, Info }
 
     private readonly MoveQueue _queue = new();
     private readonly Stopwatch _elapsed = new();
+    // Time played before this session (a resumed game); the clock shows it plus _elapsed.
+    private TimeSpan _timeBase;
     private IDispatcherTimer? _clockTimer;
     private IDispatcherTimer? _toastTimer;
 
@@ -24,18 +25,26 @@ public partial class Play : ContentPage {
     private Action? _toastAction;
     private ToastKind _toastKind;
     // True while the menu sheet is open: board input and (on Windows) game keys wait.
-    private bool _menuOpen;
 
     private PieceButton _undo = null!, _redo = null!, _restart = null!, _hint = null!, _menu = null!;
 
-    public Play() {
+    private readonly int _startIndex;
+    private readonly bool _startFresh;
+
+    // Opens level index of pack: the saved game when it is on that level (unless fresh), else a new game.
+    public Play(LevelPack pack, int index, bool fresh = false) {
+        _pack = pack;
+        _startIndex = index;
+        _startFresh = fresh;
         InitializeComponent();
         BuildButtons();
         BuildPad();
 
+        Board.Theme = pack.Theme;
         Board.Swiped += OnSwiped;
         Board.SwipeHeld += OnSwipeHeld;
         Board.TileTapped += OnTileTapped;
+        Sheet.Closed += OnSheetClosed;
         _queue.StepFailed += e => Debug.WriteLine($"Step failed: {e}");
         AppSettings.Changed += ApplySettings;
         if (Application.Current != null) {
@@ -54,17 +63,11 @@ public partial class Play : ContentPage {
             return;
         }
         _loaded = true;
-        await SvgCache.PreloadAsync(BoardView.ArtPaths().Concat(IconNames.Select(n => $"Art/icons/{n}.svg")));
-        foreach (var icon in this.GetVisualTreeDescendants().OfType<SvgIcon>()) {
-            icon.InvalidateSurface();
-        }
+        await Art.LoadAsync(_pack!.Theme.Id);
+        Art.Redraw(this);
 
-        _pack = await LevelLibrary.GetMicrobanAsync();
-        foreach (var error in _pack.Errors) {
-            Debug.WriteLine($"Microban: {error}");
-        }
         ApplySettings();
-        LoadLevel(Math.Clamp(AppSettings.LastLevelIndex(_pack.Id), 0, _pack.Levels.Count - 1));
+        LoadLevel(_startIndex, resume: !_startFresh);
 #if WINDOWS
         HookKeyboard();
 #endif
@@ -73,10 +76,11 @@ public partial class Play : ContentPage {
     protected override void OnDisappearing() {
         base.OnDisappearing();
         Board.Pause();
+        SaveGame();
     }
 
-    // Levels are numbered by their position in the pack file: Microban.skbn has two levels titled 27.
-    private void LoadLevel(int index) {
+    // Levels are numbered by their position in the pack file, not by the number written in it.
+    private void LoadLevel(int index, bool resume = false) {
         if (_pack == null) {
             return;
         }
@@ -84,10 +88,23 @@ public partial class Play : ContentPage {
         int count = _pack.Levels.Count;
         _index = (index % count + count) % count;
         AppSettings.SetLastLevelIndex(_pack.Id, _index);
+        AppSettings.LastPack = _pack.Id;
         var level = _pack.Levels[_index];
         _game = new GameState(level);
         _solving = false;
+        _solverSolution = null;
         _elapsed.Reset();
+        _timeBase = TimeSpan.Zero;
+        // Resume the saved game of this level: its moves are replayed (undo still works) and its time kept.
+        if (resume && Progress.Saved(_pack.Id) is { } saved && saved.Index == _index && saved.Moves.Length > 0) {
+            _game.Replay(saved.Moves);
+            _timeBase = saved.Time;
+            if (_game.IsSolved) {
+                _game.Restart();
+                _timeBase = TimeSpan.Zero;
+            }
+        }
+        SaveGame();
         PackLabel.Text = _pack.Name.ToUpperInvariant();
         LevelLabel.Text = string.Format(AppLanguages.Play_LevelFormat, _index + 1);
         SemanticProperties.SetDescription(LevelLabel, string.Format(AppLanguages.Play_LevelA11yFormat, _pack.Name, _index + 1, count));
@@ -111,7 +128,7 @@ public partial class Play : ContentPage {
         _undo.IsEnabled = _game.CanUndo && !_solving;
         _redo.IsEnabled = _game.CanRedo && !_solving;
         _restart.IsEnabled = _game.Moves > 0 && !_solving;
-        _hint.IsEnabled = _game.Level.Solution != null && !_game.IsSolved && !_solving;
+        _hint.IsEnabled = !_game.IsSolved && !_solving && !_hintBusy;
         SemanticProperties.SetDescription(CounterPanel, string.Format(AppLanguages.Counter_A11yFormat,
             _game.Moves, _game.Pushes, TimeValue.Text, _game.BoxesOnGoals, _game.Boxes.Count));
         // BoardDescriber (Hakobu.Core) speaks English only for now.
@@ -119,7 +136,7 @@ public partial class Play : ContentPage {
     }
 
     private void UpdateTime() {
-        var t = _elapsed.Elapsed;
+        var t = _timeBase + _elapsed.Elapsed;
         TimeValue.Text = t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : $"{(int)t.TotalMinutes}:{t.Seconds:00}";
     }
 
@@ -194,8 +211,16 @@ public partial class Play : ContentPage {
         }
     });
 
+    // The game in progress is saved after every step, so it can be resumed from Home or Level select.
+    private void SaveGame() {
+        if (_pack != null && _game != null && !_game.IsSolved) {
+            Progress.Save(_pack.Id, _index, _game.Lurd(), _timeBase + _elapsed.Elapsed);
+        }
+    }
+
     private void AfterStep(MoveResult r) {
         StartClock();
+        SaveGame();
         Board.SetHint(null, null);
         if (Toast.IsVisible && _toastKind != ToastKind.Solved) {
             HideToast();
@@ -220,11 +245,33 @@ public partial class Play : ContentPage {
         UpdateTime();
         _queue.Clear();
         Refresh();
-        SemanticScreenReader.Default.Announce(string.Format(AppLanguages.Play_SolvedAnnounceFormat, _game.Moves, _game.Pushes));
+        SemanticScreenReader.Default.Announce(string.Format(AppLanguages.Play_SolvedAnnounceFormat, Counts.Moves(_game.Moves), Counts.Pushes(_game.Pushes)));
+        RecordSolved();
         await Board.AnimateSolvedAsync();
-        ShowToast(ToastKind.Solved, string.Format(AppLanguages.Play_SolvedToastFormat, _game.Moves, _game.Pushes, TimeValue.Text), null, null);
+        ShowToast(ToastKind.Solved, string.Format(AppLanguages.Play_SolvedToastFormat, Counts.Moves(_game.Moves), Counts.Pushes(_game.Pushes), TimeValue.Text), null, null);
         await Task.Delay((int)HakobuDurations.SolvedNextLevelPause);
-        LoadLevel(_index + 1);
+        if (_index + 1 >= _pack!.Levels.Count) {
+            await GoToLevelsAsync();   // the last level: back to the pack
+            return;
+        }
+        LoadLevel(_index + 1, resume: true);
+    }
+
+    // Stores the result, and the fewest pushes for the stars when it isn't known yet (solved off the UI thread).
+    private void RecordSolved() {
+        var pack = _pack!;
+        int index = _index;
+        Progress.RecordSolved(pack.Id, index, _game!.Moves, _game.Pushes);
+        Progress.ClearSaved(pack.Id);
+        var level = pack.Levels[index];
+        if (Progress.FewestPushes(pack.Id, index) == null && level.BoxCount <= Progress.SolverMaxBoxes) {
+            _ = Task.Run(() => {
+                var pushes = Solver.SolvePushes(new GameState(level));
+                if (pushes != null) {
+                    MainThread.BeginInvokeOnMainThread(() => Progress.SetFewestPushes(pack.Id, index, pushes.Count));
+                }
+            });
+        }
     }
 
     private static void Haptic() {
@@ -240,7 +287,7 @@ public partial class Play : ContentPage {
     // ---------------------------------------------------------------------
 
     private void OnSwiped(Dir d) {
-        if (!AppSettings.Swipe || _menuOpen) {
+        if (!AppSettings.Swipe || Sheet.IsVisible) {
             return;
         }
         SetSelection(null);
@@ -255,7 +302,7 @@ public partial class Play : ContentPage {
     }
 
     private void OnTileTapped(Pos tile) {
-        if (_game == null || _solving || _game.IsSolved || _menuOpen) {
+        if (_game == null || _solving || _game.IsSolved || Sheet.IsVisible) {
             return;
         }
         int box = _game.BoxAt(tile);
@@ -337,16 +384,42 @@ public partial class Play : ContentPage {
     private void OnCancelSelection(object? sender, EventArgs e) => SetSelection(null);
 
     // The next push of the stored solution. No solution, or a position off its path: show nothing.
-    private void OnHint() {
-        if (_game == null) {
+    // A solution the solver found, from the start of the level (the moves made so far, then the rest).
+    // Hints follow it while the player stays on its path; when they leave it, the solver runs again.
+    private string? _solverSolution;
+    private bool _hintBusy;
+
+    private async void OnHint() {
+        if (_game == null || _game.IsSolved || _hintBusy) {
             return;
         }
-        var hint = Hints.NextPush(_game, _game.Level.Solution);
+        var game = _game;
+        var hint = Hints.NextPush(game, game.Level.Solution) ?? Hints.NextPush(game, _solverSolution);
+        if (hint == null) {
+            // Solve from here on a copy, off the UI thread; most levels take a few milliseconds.
+            _hintBusy = true;
+            _hint.IsEnabled = false;
+            string done = game.Lurd();
+            var copy = new GameState(game.Level);
+            copy.Replay(done);
+            using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            var rest = await Task.Run(() => Solver.Solve(copy, 400_000, cancel.Token));
+            _hintBusy = false;
+            if (_game != game) {
+                return; // another level was loaded meanwhile
+            }
+            Refresh();
+            if (rest != null) {
+                _solverSolution = done + rest;
+                hint = Hints.NextPush(game, _solverSolution);
+            }
+        }
         if (hint == null) {
             Board.SetHint(null, null);
+            ShowToast(ToastKind.Info, AppLanguages.Play_HintNone, null, null);
             return;
         }
-        var walk = _game.PathTo(hint.Stand);
+        var walk = game.PathTo(hint.Stand);
         Board.SetHint(hint, walk);
         var dir = hint.Dir switch {
             Dir.Up => AppLanguages.Dir_Up,
@@ -368,6 +441,8 @@ public partial class Play : ContentPage {
         _queue.Enqueue(() => {
             _game.Restart();
             _elapsed.Reset();
+            _timeBase = TimeSpan.Zero;
+            SaveGame();
             Board.Sync();
             HideToast();
             SetSelection(null);
@@ -463,7 +538,7 @@ public partial class Play : ContentPage {
         _menu = SecondaryButton("ic_menu", 48, 16, 2);
         _menu.Description = AppLanguages.Play_Menu;
         _menu.Hint = AppLanguages.Play_MenuA11yHint;
-        _menu.Activated += async (_, _) => await ShowMenuAsync();
+        _menu.Activated += async (_, _) => await ShowPauseAsync();
         MenuHost.Content = _menu;
 
         _restart = SecondaryButton("ic_restart", 56, 20, 3);
@@ -572,6 +647,9 @@ public partial class Play : ContentPage {
     // ---------------------------------------------------------------------
 
     private void ApplySettings() {
+        if (_pack != null && Board.Theme.Id != _pack.Theme.Id) {
+            _ = ApplyThemeAsync(_pack.Theme);
+        }
         Board.SwipeEnabled = AppSettings.Swipe;
         Board.ReduceMotion = AppSettings.ReduceMotion;
         bool large = DeviceInfo.Idiom == DeviceIdiom.Tablet || (DeviceInfo.Idiom == DeviceIdiom.Desktop && Width > 700);
@@ -588,6 +666,13 @@ public partial class Play : ContentPage {
         Board.InvalidateSurface();
     }
 
+    // A new board style (free packs): the board switches once that theme's tiles are loaded.
+    private async Task ApplyThemeAsync(PackTheme theme) {
+        await Art.LoadAsync(theme.Id);
+        Board.Theme = theme;
+        Board.InvalidateSurface();
+    }
+
     protected override void OnSizeAllocated(double width, double height) {
         base.OnSizeAllocated(width, height);
         if (_loaded) {
@@ -595,78 +680,69 @@ public partial class Play : ContentPage {
         }
     }
 
-    private async Task ShowMenuAsync() {
-        if (_pack == null) {
+    // ---------------------------------------------------------------------
+    // Pause card (Sheet): resume, restart, level select, settings, credits
+    // ---------------------------------------------------------------------
+
+    private bool _clockWasRunning;
+
+    private async Task ShowPauseAsync() {
+        if (_pack == null || _game == null || Sheet.IsVisible) {
             return;
         }
-        static string OnOff(bool value) => value ? AppLanguages.Menu_On : AppLanguages.Menu_Off;
-        string appearance = AppSettings.Appearance switch {
-            Appearance.Light => AppLanguages.Theme_Light,
-            Appearance.Dark => AppLanguages.Theme_Dark,
-            _ => AppLanguages.Theme_System,
-        };
-        string next = AppLanguages.Menu_Next;
-        string previous = AppLanguages.Menu_Previous;
-        string choose = AppLanguages.Menu_Choose;
-        string swipe = string.Format(AppLanguages.Menu_SwipeFormat, OnOff(AppSettings.Swipe));
-        string walk = string.Format(AppLanguages.Menu_TapToWalkFormat, OnOff(AppSettings.TapToWalk));
-        string push = string.Format(AppLanguages.Menu_TapToPushFormat, OnOff(AppSettings.TapToPush));
-        string arrows = string.Format(AppLanguages.Menu_ArrowsFormat, OnOff(AppSettings.Arrows));
-        string hand = string.Format(AppLanguages.Menu_LeftHandedFormat, OnOff(AppSettings.LeftHanded));
-        string motion = string.Format(AppLanguages.Menu_ReduceMotionFormat, OnOff(AppSettings.ReduceMotion));
-        string stuck = string.Format(AppLanguages.Menu_StuckWarningFormat, OnOff(AppSettings.StuckWarning));
-        string theme = string.Format(AppLanguages.Menu_ThemeFormat, appearance);
-        string credits = AppLanguages.Menu_Credits;
+        _clockWasRunning = _elapsed.IsRunning;
+        _elapsed.Stop();
+        SetSelection(null);
+        Sheet.ReduceMotion = AppSettings.ReduceMotion;
+        await Sheet.ShowAsync(PausePage());
+    }
 
-        var title = string.Format(AppLanguages.Menu_TitleFormat, _pack.Name, _index + 1, _pack.Levels.Count);
-        string? choice;
-        _menuOpen = true;
-        try {
-            choice = await DisplayActionSheetAsync(title, AppLanguages.Menu_Close, null,
-                next, previous, choose, swipe, walk, push, arrows, hand, motion, stuck, theme, credits);
-        } finally {
-            _menuOpen = false;
-        }
-
-        if (choice == next) {
-            LoadLevel(_index + 1);
-        } else if (choice == previous) {
-            LoadLevel(_index - 1);
-        } else if (choice == choose) {
-            var text = await DisplayPromptAsync(AppLanguages.Menu_ChooseTitle,
-                string.Format(AppLanguages.Menu_ChoosePromptFormat, _pack.Levels.Count),
-                AppLanguages.Common_Ok, AppLanguages.Menu_Close,
-                keyboard: Keyboard.Numeric, initialValue: (_index + 1).ToString(), maxLength: 3);
-            if (int.TryParse(text, out int n) && n >= 1 && n <= _pack.Levels.Count) {
-                LoadLevel(n - 1);
-            }
-        } else if (choice == swipe) {
-            Toggle(() => AppSettings.Swipe = !AppSettings.Swipe, () => AppSettings.Swipe);
-        } else if (choice == walk) {
-            Toggle(() => AppSettings.TapToWalk = !AppSettings.TapToWalk, () => AppSettings.TapToWalk);
-        } else if (choice == push) {
-            Toggle(() => AppSettings.TapToPush = !AppSettings.TapToPush, () => AppSettings.TapToPush);
-        } else if (choice == arrows) {
-            Toggle(() => AppSettings.Arrows = !AppSettings.Arrows, () => AppSettings.Arrows);
-        } else if (choice == hand) {
-            AppSettings.LeftHanded = !AppSettings.LeftHanded;
-        } else if (choice == motion) {
-            AppSettings.ReduceMotion = !AppSettings.ReduceMotion;
-        } else if (choice == stuck) {
-            AppSettings.StuckWarning = !AppSettings.StuckWarning;
-        } else if (choice == theme) {
-            AppSettings.Appearance = (Appearance)(((int)AppSettings.Appearance + 1) % 3);
-        } else if (choice == credits) {
-            await DisplayAlertAsync(AppLanguages.Menu_Credits, AppLanguages.Credits_Text, AppLanguages.Common_Ok);
+    private void OnSheetClosed(object? sender, EventArgs e) {
+        if (_clockWasRunning) {
+            _clockWasRunning = false;
+            StartClock();
         }
     }
 
-    private void Toggle(Action flip, Func<bool> read) {
-        bool before = read();
-        flip();
-        if (read() == before) {
-            ShowToast(ToastKind.Info, AppLanguages.Play_OneControlStaysOn, null, null);
+    // Android Back closes the card first.
+    protected override bool OnBackButtonPressed() {
+        if (Sheet.IsVisible) {
+            _ = Sheet.CloseAsync();
+            return true;
         }
+        return base.OnBackButtonPressed();
+    }
+
+    private View PausePage() {
+        UpdateTime();
+        var subtitle = string.Format(AppLanguages.Pause_SubtitleFormat, _pack!.Name, _index + 1, Counts.Moves(_game!.Moves), TimeValue.Text);
+        return Sheet.Page(
+            Sheet.Header(AppLanguages.Pause_Title, subtitle, mascot: true),
+            Sheet.PrimaryButton(AppLanguages.Pause_Resume, "ic_play", Sheet.CloseAsync),
+            Sheet.RowButton("ic_restart", AppLanguages.Pause_Restart, async () => {
+                _clockWasRunning = false;
+                await Sheet.CloseAsync();
+                OnRestart();
+            }),
+            Sheet.RowButton("ic_grid", AppLanguages.Pause_LevelSelect, async () => {
+                await Sheet.CloseAsync();
+                await GoToLevelsAsync();
+            }),
+            Sheet.RowButton("ic_gear", AppLanguages.Pause_Settings, () => Sheet.SwapAsync(SheetPages.Settings(Sheet, () => Sheet.SwapAsync(PausePage())))),
+            Sheet.RowButton("ic_home", AppLanguages.Pause_QuitHome, async () => {
+                await Sheet.CloseAsync();
+                await Navigation.PopToRootAsync();
+            }));
+    }
+
+    // Level select is the page under this one when the player came from it; otherwise it is put there.
+    private async Task GoToLevelsAsync() {
+        var stack = Navigation.NavigationStack;
+        int at = stack.ToList().IndexOf(this);
+        if (at < 1 || stack[at - 1] is not Levels) {
+            Navigation.InsertPageBefore(new Levels(_pack!), this);
+        }
+        await Navigation.PopAsync();
     }
 
     // ---------------------------------------------------------------------
@@ -695,8 +771,13 @@ public partial class Play : ContentPage {
     }
 
     private void OnKeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e) {
-        if (_menuOpen) {
-            return; // the menu sheet has the keys
+        if (Sheet.IsVisible) {
+            // The card has the keys; Esc closes it.
+            if (e.Key == Windows.System.VirtualKey.Escape) {
+                _ = Sheet.CloseAsync();
+                e.Handled = true;
+            }
+            return;
         }
         bool full = _queue.Count >= KeyQueueLimit;
         Dir? dir = e.Key switch {

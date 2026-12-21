@@ -24,7 +24,7 @@ public class SolutionTests(ITestOutputHelper output) {
         Assert.True(game.IsSolved);
     }
 
-    public static TheoryData<string> Packs => new() { "Microban.skbn", "MiniCosmos.skbn", "Chuchubi.skbn", "microban-005.xsb", "Shipped/Microban.skbn" };
+    public static TheoryData<string> Packs => new() { "Microban.skbn", "MiniCosmos.skbn", "Chuchubi.skbn", "microban-005.xsb", "MicrobanSolved.skbn" };
 
     // Every stored solution replays to a solved state. Levels without a solution are counted and reported.
     [Theory]
@@ -56,7 +56,7 @@ public class SolutionTests(ITestOutputHelper output) {
 
     [Fact]
     public void The_shipped_pack_has_the_microban_5_solution() {
-        var level = TestLevels.Pack("Shipped/Microban.skbn")[4];
+        var level = TestLevels.Pack("MicrobanSolved.skbn")[4];
         Assert.Equal(5, level.Number);
         Assert.Equal(TestLevels.Microban5Solution, level.Solution);
     }

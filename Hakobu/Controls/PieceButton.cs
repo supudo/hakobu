@@ -3,8 +3,9 @@ namespace Hakobu.Controls;
 using Hakobu.Animation;
 
 // A "pressable piece" button from the handoff: a face with a thin border sitting on a short solid bottom edge.
-// Pressing drops it 2 px onto its edge and scales it to 97% (120 ms). With HoldRepeat it fires
-// again while held (after RepeatDelay, then every RepeatEvery).
+// Pressing drops it 2 px onto its edge and scales it to 97% (120 ms). It fires on release, so a scroll
+// that starts on it does not press it. With HoldRepeat it fires on press instead, and again while held
+// (after RepeatDelay, then every RepeatEvery).
 // A real, invisible Button on top gives keyboard focus, screen reader activation and press events.
 public sealed class PieceButton : Grid {
     public event EventHandler? Activated;
@@ -78,10 +79,10 @@ public sealed class PieceButton : Grid {
     }
 
     private void OnPressed(object? sender, EventArgs e) {
-        _firedByPress = true;
         SetPressed(true);
-        Activated?.Invoke(this, EventArgs.Empty);
         if (HoldRepeat) {
+            _firedByPress = true;
+            Activated?.Invoke(this, EventArgs.Empty);
             _repeat ??= CreateRepeatTimer();
             _repeat.Interval = TimeSpan.FromMilliseconds(RepeatDelay);
             _repeat.Start();
@@ -104,7 +105,7 @@ public sealed class PieceButton : Grid {
     }
 
     private void OnClicked(object? sender, EventArgs e) {
-        // Clicks that come without a press (keyboard, screen reader) still activate the button once.
+        // A hold-to-repeat button already fired on press; every other click activates the button once.
         if (_firedByPress) { _firedByPress = false; return; }
         Activated?.Invoke(this, EventArgs.Empty);
     }

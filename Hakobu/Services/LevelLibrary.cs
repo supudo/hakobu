@@ -1,22 +1,46 @@
 namespace Hakobu.Services;
 
-// A level pack shipped as a raw asset. Errors lists the levels that failed to parse (skipped).
-public sealed record LevelPack(string Id, string Name, string Credit, IReadOnlyList<Level> Levels, IReadOnlyList<string> Errors);
+using Hakobu.Theming;
 
-// Loads the bundled level packs. Only Microban ships in this phase.
+// A loaded level pack. Errors lists the levels that failed to parse (skipped).
+public sealed record LevelPack(PackInfo Info, IReadOnlyList<Level> Levels, IReadOnlyList<string> Errors) {
+    public string Id => Info.Id;
+    public string Name => Info.Name;
+    public PackTheme Theme => Info.Theme;
+}
+
+// Loads the level packs shipped in Resources/Raw/Levels, once each.
+// A catalog pack whose file is not in the app yet loads empty, and GetAllAsync leaves it out.
 public static class LevelLibrary {
-    private static LevelPack? _microban;
+    private static readonly Dictionary<string, Task<LevelPack>> _packs = [];
 
-    public static async Task<LevelPack> GetMicrobanAsync() {
-        if (_microban != null) {
-            return _microban;
+    public static Task<LevelPack> GetAsync(PackInfo info) {
+        if (!_packs.TryGetValue(info.Id, out var task)) {
+            task = LoadAsync(info);
+            _packs[info.Id] = task;
         }
-        await using var stream = await FileSystem.OpenAppPackageFileAsync("Levels/Microban.skbn");
-        using var reader = new StreamReader(stream);
-        var text = await reader.ReadToEndAsync();
+        return task;
+    }
+
+    public static Task<LevelPack> GetAsync(string id) => GetAsync(PackCatalog.Get(id));
+
+    // The packs that have levels, in catalog order.
+    public static async Task<IReadOnlyList<LevelPack>> GetAllAsync() {
+        var packs = await Task.WhenAll(PackCatalog.All.Select(GetAsync));
+        return packs.Where(p => p.Levels.Count > 0).ToList();
+    }
+
+    private static async Task<LevelPack> LoadAsync(PackInfo info) {
+        string text;
+        try {
+            await using var stream = await FileSystem.OpenAppPackageFileAsync($"Levels/{info.File}");
+            using var reader = new StreamReader(stream);
+            text = await reader.ReadToEndAsync();
+        } catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) {
+            return new LevelPack(info, Array.Empty<Level>(), new[] { $"{info.File} is not in the app" });
+        }
         var errors = new List<string>();
-        var levels = LevelParser.ParseSkbn(text, errors);
-        _microban = new LevelPack("microban", "Microban", AppLanguages.Pack_MicrobanCredit, levels, errors);
-        return _microban;
+        var levels = await Task.Run(() => LevelParser.ParseSkbn(text, errors));
+        return new LevelPack(info, levels, errors);
     }
 }

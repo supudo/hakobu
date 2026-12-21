@@ -84,13 +84,10 @@
     <value>Hint</value>
   </data>
   <data name="Play_HintA11yHint" xml:space="preserve">
-    <value>Shows the next push of the solution</value>
+    <value>Shows the next push toward a solution</value>
   </data>
   <data name="Play_Menu" xml:space="preserve">
     <value>Menu</value>
-  </data>
-  <data name="Play_MenuA11yHint" xml:space="preserve">
-    <value>Level picker and control settings</value>
   </data>
   <data name="Play_TapWhereBoxGoes" xml:space="preserve">
     <value>Tap where this box should go</value>
@@ -108,13 +105,10 @@
     <value>Next push: push this box {0}.</value>
   </data>
   <data name="Play_SolvedToastFormat" xml:space="preserve">
-    <value>Solved! {0} moves, {1} pushes, {2}.</value>
+    <value>Solved! {0}, {1}, {2}.</value>
   </data>
   <data name="Play_SolvedAnnounceFormat" xml:space="preserve">
-    <value>Level solved in {0} moves and {1} pushes.</value>
-  </data>
-  <data name="Play_OneControlStaysOn" xml:space="preserve">
-    <value>At least one control stays on.</value>
+    <value>Level solved in {0} and {1}.</value>
   </data>
   <data name="Dir_Up" xml:space="preserve">
     <value>up</value>
@@ -140,77 +134,380 @@
   <data name="Pad_Right" xml:space="preserve">
     <value>Move right</value>
   </data>
-  <data name="Menu_TitleFormat" xml:space="preserve">
-    <value>{0} · level {1} of {2}</value>
-  </data>
-  <data name="Menu_Close" xml:space="preserve">
-    <value>Close</value>
-  </data>
-  <data name="Menu_Next" xml:space="preserve">
-    <value>Next level</value>
-  </data>
-  <data name="Menu_Previous" xml:space="preserve">
-    <value>Previous level</value>
-  </data>
-  <data name="Menu_Choose" xml:space="preserve">
-    <value>Choose level…</value>
-  </data>
-  <data name="Menu_ChooseTitle" xml:space="preserve">
-    <value>Choose level</value>
-  </data>
-  <data name="Menu_ChoosePromptFormat" xml:space="preserve">
-    <value>Level number (1–{0})</value>
-  </data>
-  <data name="Menu_SwipeFormat" xml:space="preserve">
-    <value>Swipe: {0}</value>
-  </data>
-  <data name="Menu_TapToWalkFormat" xml:space="preserve">
-    <value>Tap to walk: {0}</value>
-  </data>
-  <data name="Menu_TapToPushFormat" xml:space="preserve">
-    <value>Tap to push: {0}</value>
-  </data>
-  <data name="Menu_ArrowsFormat" xml:space="preserve">
-    <value>Arrows: {0}</value>
-  </data>
-  <data name="Menu_LeftHandedFormat" xml:space="preserve">
-    <value>Left-handed: {0}</value>
-  </data>
-  <data name="Menu_ReduceMotionFormat" xml:space="preserve">
-    <value>Reduce motion: {0}</value>
-  </data>
-  <data name="Menu_StuckWarningFormat" xml:space="preserve">
-    <value>Stuck box warning: {0}</value>
-  </data>
-  <data name="Menu_ThemeFormat" xml:space="preserve">
-    <value>Theme: {0}</value>
-  </data>
-  <data name="Menu_On" xml:space="preserve">
-    <value>on</value>
-  </data>
-  <data name="Menu_Off" xml:space="preserve">
-    <value>off</value>
-  </data>
-  <data name="Theme_System" xml:space="preserve">
-    <value>system</value>
-  </data>
-  <data name="Theme_Light" xml:space="preserve">
-    <value>light</value>
-  </data>
-  <data name="Theme_Dark" xml:space="preserve">
-    <value>dark</value>
-  </data>
   <data name="Menu_Credits" xml:space="preserve">
     <value>Credits</value>
   </data>
   <data name="Credits_Text" xml:space="preserve">
-    <value>Microban levels by David W. Skinner.
+    <value>All levels are made for Hakobu and checked with Hakobu's own solver.
 Fonts: M PLUS Rounded 1c and Atkinson Hyperlegible (SIL Open Font License).</value>
   </data>
   <data name="Common_Ok" xml:space="preserve">
     <value>OK</value>
   </data>
-  <data name="Pack_MicrobanCredit" xml:space="preserve">
-    <value>Levels by David W. Skinner</value>
+  <data name="Theme_System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Common_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Pause_Title" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="Pause_SubtitleFormat" xml:space="preserve">
+    <value>{0} · Level {1} · {2} · {3}</value>
+  </data>
+  <data name="Pause_Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Pause_Restart" xml:space="preserve">
+    <value>Restart level</value>
+  </data>
+  <data name="Pause_LevelSelect" xml:space="preserve">
+    <value>Level select</value>
+  </data>
+  <data name="Pause_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_Controls" xml:space="preserve">
+    <value>Controls</value>
+  </data>
+  <data name="Settings_Gameplay" xml:space="preserve">
+    <value>Gameplay</value>
+  </data>
+  <data name="Settings_Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Settings_Swipe" xml:space="preserve">
+    <value>Swipe</value>
+  </data>
+  <data name="Settings_SwipeDesc" xml:space="preserve">
+    <value>One swipe, one tile. Hold to keep walking.</value>
+  </data>
+  <data name="Settings_TapToWalk" xml:space="preserve">
+    <value>Tap to walk</value>
+  </data>
+  <data name="Settings_TapToWalkDesc" xml:space="preserve">
+    <value>Tap any tile you can reach.</value>
+  </data>
+  <data name="Settings_TapToPush" xml:space="preserve">
+    <value>Tap to push</value>
+  </data>
+  <data name="Settings_TapToPushDesc" xml:space="preserve">
+    <value>Tap a box, then where it should go.</value>
+  </data>
+  <data name="Settings_Arrows" xml:space="preserve">
+    <value>Arrow pad</value>
+  </data>
+  <data name="Settings_ArrowsDesc" xml:space="preserve">
+    <value>On-screen arrows. Hold to repeat.</value>
+  </data>
+  <data name="Settings_LeftHanded" xml:space="preserve">
+    <value>Left-handed layout</value>
+  </data>
+  <data name="Settings_LeftHandedDesc" xml:space="preserve">
+    <value>Mirrors the button row and arrow pad.</value>
+  </data>
+  <data name="Settings_ControlsNote" xml:space="preserve">
+    <value>At least one control has to stay on.</value>
+  </data>
+  <data name="Settings_Stuck" xml:space="preserve">
+    <value>Stuck-box warnings</value>
+  </data>
+  <data name="Settings_StuckDesc" xml:space="preserve">
+    <value>Flags a box that can no longer reach a goal.</value>
+  </data>
+  <data name="Settings_ReduceMotion" xml:space="preserve">
+    <value>Reduce motion</value>
+  </data>
+  <data name="Settings_ReduceMotionDesc" xml:space="preserve">
+    <value>Uses short fades instead of movement.</value>
+  </data>
+  <data name="Settings_LightOrDark" xml:space="preserve">
+    <value>Light or dark</value>
+  </data>
+  <data name="Settings_BoardStyle" xml:space="preserve">
+    <value>Board style</value>
+  </data>
+  <data name="Settings_BoardStyleDesc" xml:space="preserve">
+    <value>Tiles for the free levels. Paid packs keep their own art.</value>
+  </data>
+  <data name="Theme_Matcha" xml:space="preserve">
+    <value>Matcha</value>
+  </data>
+  <data name="Theme_Kami" xml:space="preserve">
+    <value>Kami</value>
+  </data>
+  <data name="Play_HintNone" xml:space="preserve">
+    <value>No solution from here. Undo a few moves and try again.</value>
+  </data>
+  <data name="Play_MenuA11yHint" xml:space="preserve">
+    <value>Pause, level select, settings and home</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Common_Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="Common_Replay" xml:space="preserve">
+    <value>Replay</value>
+  </data>
+  <data name="Pause_QuitHome" xml:space="preserve">
+    <value>Quit to home</value>
+  </data>
+  <data name="Home_Title" xml:space="preserve">
+    <value>Hakobu</value>
+  </data>
+  <data name="Home_SolvedFormat" xml:space="preserve">
+    <value>{0} of {1} levels solved</value>
+  </data>
+  <data name="Home_Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Home_ProgressFormat" xml:space="preserve">
+    <value>{0} · {1} of {2} boxes home</value>
+  </data>
+  <data name="Home_Levels" xml:space="preserve">
+    <value>Levels</value>
+  </data>
+  <data name="Home_LevelsSubFormat" xml:space="preserve">
+    <value>{0} · {1} of {2} solved</value>
+  </data>
+  <data name="Home_CreditsSub" xml:space="preserve">
+    <value>Levels, fonts, thanks</value>
+  </data>
+  <data name="Levels_Solved" xml:space="preserve">
+    <value>SOLVED</value>
+  </data>
+  <data name="Levels_Optimal" xml:space="preserve">
+    <value>OPTIMAL</value>
+  </data>
+  <data name="Levels_Stars" xml:space="preserve">
+    <value>STARS</value>
+  </data>
+  <data name="Levels_StatsA11yFormat" xml:space="preserve">
+    <value>{0} of {1} solved, {2} in the fewest pushes, {3} of {4} stars</value>
+  </data>
+  <data name="Levels_UnlockNote" xml:space="preserve">
+    <value>Solving a level unlocks the next three.</value>
+  </data>
+  <data name="Levels_PlayTag" xml:space="preserve">
+    <value>PLAY</value>
+  </data>
+  <data name="Levels_YourBest" xml:space="preserve">
+    <value>YOUR BEST</value>
+  </data>
+  <data name="Levels_Fewest" xml:space="preserve">
+    <value>FEWEST PUSHES</value>
+  </data>
+  <data name="Levels_InProgressFormat" xml:space="preserve">
+    <value>In progress · {0}</value>
+  </data>
+  <data name="Levels_StatusSolved" xml:space="preserve">
+    <value>Solved</value>
+  </data>
+  <data name="Levels_StatusNotSolved" xml:space="preserve">
+    <value>Not solved yet</value>
+  </data>
+  <data name="Levels_LockedAnnounce" xml:space="preserve">
+    <value>Locked. Solve one of the three levels before it.</value>
+  </data>
+  <data name="Levels_A11yLockedFormat" xml:space="preserve">
+    <value>Level {0}, locked</value>
+  </data>
+  <data name="Levels_A11ySolvedFormat" xml:space="preserve">
+    <value>Level {0}, solved, {1} of 2 stars</value>
+  </data>
+  <data name="Levels_A11yInProgressFormat" xml:space="preserve">
+    <value>Level {0}, play next</value>
+  </data>
+  <data name="Levels_A11yNotSolvedFormat" xml:space="preserve">
+    <value>Level {0}, not solved</value>
+  </data>
+  <data name="Count_MoveOne" xml:space="preserve">
+    <value>1 move</value>
+  </data>
+  <data name="Count_MovesFormat" xml:space="preserve">
+    <value>{0} moves</value>
+  </data>
+  <data name="Count_PushOne" xml:space="preserve">
+    <value>1 push</value>
+  </data>
+  <data name="Count_PushesFormat" xml:space="preserve">
+    <value>{0} pushes</value>
+  </data>
+  <data name="Difficulty_Beginner" xml:space="preserve">
+    <value>Beginner</value>
+  </data>
+  <data name="Difficulty_Easy" xml:space="preserve">
+    <value>Easy</value>
+  </data>
+  <data name="Difficulty_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="Difficulty_Hard" xml:space="preserve">
+    <value>Hard</value>
+  </data>
+  <data name="Difficulty_Expert" xml:space="preserve">
+    <value>Expert</value>
+  </data>
+  <data name="Pack_BylineFormat" xml:space="preserve">
+    <value>by {0} · {1}</value>
+  </data>
+  <data name="Home_Packs" xml:space="preserve">
+    <value>Packs</value>
+  </data>
+  <data name="Home_PacksSubFormat" xml:space="preserve">
+    <value>{0} of {1} unlocked</value>
+  </data>
+  <data name="Home_Store" xml:space="preserve">
+    <value>Store</value>
+  </data>
+  <data name="Home_StoreSub" xml:space="preserve">
+    <value>More level packs</value>
+  </data>
+  <data name="Packs_Title" xml:space="preserve">
+    <value>Packs</value>
+  </data>
+  <data name="Packs_FilterAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Packs_FilterFree" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="Packs_FilterOwned" xml:space="preserve">
+    <value>Mine</value>
+  </data>
+  <data name="Packs_FilterA11y" xml:space="preserve">
+    <value>Filter packs</value>
+  </data>
+  <data name="Packs_LevelsFormat" xml:space="preserve">
+    <value>{0} levels</value>
+  </data>
+  <data name="Packs_Complete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="Packs_TagFree" xml:space="preserve">
+    <value>FREE</value>
+  </data>
+  <data name="Packs_TagOwned" xml:space="preserve">
+    <value>OWNED</value>
+  </data>
+  <data name="Packs_OrAllPacks" xml:space="preserve">
+    <value>or in All packs</value>
+  </data>
+  <data name="Packs_A11ySolvedFormat" xml:space="preserve">
+    <value>{0}, {1} levels, {2}, {3} solved</value>
+  </data>
+  <data name="Packs_A11yLockedFormat" xml:space="preserve">
+    <value>{0}, {1} levels, {2}, locked, {3}</value>
+  </data>
+  <data name="Store_Title" xml:space="preserve">
+    <value>Store</value>
+  </data>
+  <data name="Store_Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Store_RestoreA11y" xml:space="preserve">
+    <value>Restore purchases</value>
+  </data>
+  <data name="Store_BestValue" xml:space="preserve">
+    <value>BEST VALUE</value>
+  </data>
+  <data name="Store_AllPacks" xml:space="preserve">
+    <value>All packs</value>
+  </data>
+  <data name="Store_AllPacksDescFormat" xml:space="preserve">
+    <value>Every pack in the store today, plus every pack we add later. {0} packs · {1} levels.</value>
+  </data>
+  <data name="Store_SeparatelyFormat" xml:space="preserve">
+    <value>{0} separately</value>
+  </data>
+  <data name="Store_SaveFormat" xml:space="preserve">
+    <value>Save {0}%</value>
+  </data>
+  <data name="Store_AllOwned" xml:space="preserve">
+    <value>You own every pack. Thank you!</value>
+  </data>
+  <data name="Store_LevelPacks" xml:space="preserve">
+    <value>Level packs</value>
+  </data>
+  <data name="Store_MetaFormat" xml:space="preserve">
+    <value>{0} levels · {1}</value>
+  </data>
+  <data name="Store_Owned" xml:space="preserve">
+    <value>Owned</value>
+  </data>
+  <data name="Store_Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="Store_BuyA11yFormat" xml:space="preserve">
+    <value>Buy {0} for {1}</value>
+  </data>
+  <data name="Store_LegalAndroid" xml:space="preserve">
+    <value>Purchases are one-time and tied to your Google account. Restore on a new device at any time. Prices include VAT.</value>
+  </data>
+  <data name="Store_LegalApple" xml:space="preserve">
+    <value>Purchases are one-time and sync with your Apple ID. Restore purchases on a new device at any time. Prices include VAT.</value>
+  </data>
+  <data name="Store_Restored" xml:space="preserve">
+    <value>Purchases restored.</value>
+  </data>
+  <data name="Purchase_OneTime" xml:space="preserve">
+    <value>One-time purchase</value>
+  </data>
+  <data name="Purchase_BuyFormat" xml:space="preserve">
+    <value>Buy for {0}</value>
+  </data>
+  <data name="Purchase_Busy" xml:space="preserve">
+    <value>Purchasing…</value>
+  </data>
+  <data name="Purchase_ConfirmAndroid" xml:space="preserve">
+    <value>Confirm in the Google Play sheet.</value>
+  </data>
+  <data name="Purchase_ConfirmApple" xml:space="preserve">
+    <value>Confirm in the App Store sheet.</value>
+  </data>
+  <data name="Purchase_Done" xml:space="preserve">
+    <value>It's yours. Thank you!</value>
+  </data>
+  <data name="Purchase_DoneLevelsFormat" xml:space="preserve">
+    <value>{0} levels are ready to play.</value>
+  </data>
+  <data name="Purchase_DoneAllPacks" xml:space="preserve">
+    <value>Every pack is unlocked.</value>
+  </data>
+  <data name="Purchase_PlayFormat" xml:space="preserve">
+    <value>Play {0}</value>
+  </data>
+  <data name="Purchase_SeePacks" xml:space="preserve">
+    <value>See my packs</value>
+  </data>
+  <data name="Purchase_FailedTitle" xml:space="preserve">
+    <value>Purchase didn't go through</value>
+  </data>
+  <data name="Purchase_FailedText" xml:space="preserve">
+    <value>You were not charged. Check your payment method, then try again.</value>
+  </data>
+  <data name="Purchase_OfflineTitle" xml:space="preserve">
+    <value>You're offline</value>
+  </data>
+  <data name="Purchase_OfflineText" xml:space="preserve">
+    <value>The store needs a connection to buy or restore. Your packs and progress still work offline.</value>
+  </data>
+  <data name="Common_TryAgain" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_Selected" xml:space="preserve">
+    <value>selected</value>
   </data>
 </root>
