@@ -1,0 +1,31 @@
+# Hakobu code style (same as the sister apps AlphaDraw, Mojiri and Pixelffector):
+# file-scoped namespaces with usings after the namespace, K&R braces, braces on every block.
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,xaml}]
+indent_size = 4
+
+[*.{csproj,props,targets,slnx,xml,resx}]
+indent_size = 2
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_using_directive_placement = inside_namespace:warning
+csharp_new_line_before_open_brace = none
+csharp_new_line_before_else = false
+csharp_new_line_before_catch = false
+csharp_new_line_before_finally = false
+csharp_prefer_braces = true:warning
+dotnet_style_require_accessibility_modifiers = always:warning
+dotnet_diagnostic.IDE0011.severity = warning
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_diagnostic.IDE0065.severity = warning
+
+[**/Resources/Languages/*.Designer.cs]
+generated_code = true

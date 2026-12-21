@@ -1,0 +1,933 @@
+namespace Hakobu.Rendering;
+
+using System.Diagnostics;
+using Hakobu.Animation;
+using Hakobu.Core;
+using Hakobu.Theming;
+using SkiaSharp;
+using SkiaSharp.Views.Maui;
+using SkiaSharp.Views.Maui.Controls;
+
+// The puzzle board, drawn with SkiaSharp in one canvas. Floor, goals and walls are drawn once into a cached
+// picture; boxes and the mascot are drawn on top each frame while an animation runs. Tile art comes from the
+// handoff SVGs, rasterised once per tile size. The view only shows the game: the page owns the
+// GameState and tells the view what each step did.
+public sealed class BoardView : SKCanvasView {
+    // ---- Input events (the page decides what they mean) ----
+    // A swipe passed the 20 px threshold in this direction.
+    public event Action<Dir>? Swiped;
+    // The finger is still down after a swipe, past the hold delay: the page may add one more step.
+    public event Action<Dir>? SwipeHeld;
+    // A tap (no swipe) on a board tile.
+    public event Action<Pos>? TileTapped;
+
+    // ---- Settings the page sets ----
+    public bool SwipeEnabled { get; set; } = true;
+    public bool ReduceMotion { get; set; }
+    public PackTheme Theme { get; set; } = PackThemes.Matcha;
+    // Maximum tile size in device-independent units (48 on a phone, 84 on a tablet).
+    public double MaxTile { get; set; } = 48;
+
+    // ---- Overlays the page sets ----
+    public int? SelectedBox { get => _selectedBox; set { _selectedBox = value; Redraw(); } }
+    public PushHint? Hint { get; private set; }
+    private IReadOnlyList<Pos> _hintDots = [];
+    public IReadOnlySet<int> StuckBoxes { get => _stuck; set { _stuck = value; Redraw(); } }
+
+    private GameState? _game;
+    private int? _selectedBox;
+    private IReadOnlySet<int> _stuck = new HashSet<int>();
+
+    // ---- Layout, in pixels ----
+    private float _tile;          // tile size in px
+    private float _ox, _oy;       // board origin in px
+    private float _density = 1;
+    private SKSize _lastSize;
+    private bool _lastDark;
+    private string _lastThemeId = "";
+    private SKPicture? _staticLayer;
+    private readonly Dictionary<string, SKImage> _images = [];
+
+    // ---- Clock and frame timer ----
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private double Now => _clock.Elapsed.TotalMilliseconds;
+    private IDispatcherTimer? _timer;
+    private bool _paused;
+
+    // ---- Player visual state ----
+    private enum PlayerMode { None, Walk, Push, Undo, Blocked, Fade }
+    private PlayerMode _pMode;
+    private Pos _pFrom, _pTo;
+    private double _pStart, _pDur;
+    private Dir _facing = Dir.Down;
+    private double _solvedAt = -1;
+    private double _idleEpoch;
+
+    // ---- Box visual state ----
+    private sealed class BoxVisual {
+        public Pos From, To;
+        public double MoveStart = -1, MoveDur;
+        public Easing MoveEase = HakobuEasing.BoxTravel;
+        public bool Fade;
+        public double SettleStart = -1, PressStart = -1, RingStart = -1, GoalFadeStart = -1, GlowStart = -1;
+        public bool OnGoal;
+        public bool GoalFadeIn;
+        public double GoalFadeDur = HakobuDurations.BoxOnGoal;
+    }
+    private BoxVisual[] _boxes = [];
+
+    // ---- Cues ----
+    private Pos _cuePos;
+    private double _cueStart = -1;
+    private double _cueDur;
+
+    // ---- Touch ----
+    private long _touchId = -1;
+    private SKPoint _touchStart, _anchor;
+    private bool _swiped;
+    private Dir _swipeDir;
+    private double _swipeAt;
+
+    public BoardView() {
+        EnableTouchEvents = true;
+        IgnorePixelScaling = false;
+        AutomationProperties.SetIsInAccessibleTree(this, true);
+        _idleEpoch = Now;
+    }
+
+    // =====================================================================
+    // Public API
+    // =====================================================================
+
+    // Shows a new game state, without animation (level loaded or restarted).
+    public void Load(GameState game) {
+        _game = game;
+        _staticLayer?.Dispose();
+        _staticLayer = null;
+        Sync();
+    }
+
+    // Snaps every visual to the game state and stops all animations.
+    public void Sync() {
+        if (_game == null) {
+            return;
+        }
+
+        _pMode = PlayerMode.None;
+        _pFrom = _pTo = _game.Player;
+        _facing = _game.Facing;
+        _solvedAt = -1;
+        _cueStart = -1;
+        _selectedBox = null;
+        Hint = null;
+        _hintDots = [];
+        _boxes = _game.Boxes.Select(b => new BoxVisual { From = b, To = b, OnGoal = _game.Level.IsGoal(b) }).ToArray();
+        _stuck = new HashSet<int>();
+        Redraw();
+    }
+
+    public void SetHint(PushHint? hint, IReadOnlyList<Dir>? walk) {
+        Hint = hint;
+        var dots = new List<Pos>();
+        if (hint != null && walk != null && _game != null) {
+            var p = _game.Player;
+            foreach (var d in walk) { p = p.Step(d); dots.Add(p); }
+        }
+        _hintDots = dots;
+        Redraw();
+    }
+
+    // Starts the animation for one step and returns when the step's main motion is done, so the
+    // next queued step can start. Settles, rings and colour changes keep playing on their own.
+    public Task AnimateAsync(MoveResult r) {
+        if (_game == null) {
+            return Task.CompletedTask;
+        }
+
+        double now = Now;
+        _facing = r.Dir;
+        _idleEpoch = now;
+        Hint = null;
+        _hintDots = [];
+
+        if (r.Kind == MoveKind.Blocked) {
+            if (ReduceMotion) { Redraw(); return Task.CompletedTask; }
+            StartPlayer(PlayerMode.Blocked, r.From, r.From, now, HakobuDurations.Blocked);
+            return Task.Delay((int)HakobuDurations.Blocked);
+        }
+
+        if (r.IsUndo) {
+            if (ReduceMotion) {
+                _pMode = PlayerMode.None;
+                _pFrom = _pTo = r.To;
+                if (r.BoxIndex is int ui) {
+                    SnapBox(ui, r.BoxTo!.Value);
+                }
+
+                Redraw();
+                return Task.CompletedTask;
+            }
+            StartPlayer(PlayerMode.Undo, r.From, r.To, now, HakobuDurations.Undo);
+            if (r.BoxIndex is int bi) {
+                var b = _boxes[bi];
+                b.From = r.BoxFrom!.Value; b.To = r.BoxTo!.Value;
+                b.MoveStart = now; b.MoveDur = HakobuDurations.Undo; b.MoveEase = HakobuEasing.EaseOut; b.Fade = false;
+                b.SettleStart = b.PressStart = b.RingStart = b.GlowStart = -1;
+                SetGoal(b, _game.Level.IsGoal(b.To), now, fadeMs: HakobuDurations.Undo);
+            }
+            return Task.Delay((int)HakobuDurations.Undo);
+        }
+
+        if (r.Kind == MoveKind.Walk) {
+            if (ReduceMotion) {
+                StartPlayer(PlayerMode.Fade, r.To, r.To, now, HakobuDurations.ReducedWalkFade);
+                return Task.Delay((int)HakobuDurations.ReducedWalkFade);
+            }
+            StartPlayer(PlayerMode.Walk, r.From, r.To, now, HakobuDurations.Walk);
+            return Task.Delay((int)HakobuDurations.Walk);
+        }
+
+        // Push
+        var box = _boxes[r.BoxIndex!.Value];
+        box.From = r.BoxFrom!.Value;
+        box.To = r.BoxTo!.Value;
+        box.SettleStart = box.PressStart = box.RingStart = box.GlowStart = -1;
+        bool onGoal = _game.Level.IsGoal(box.To);
+        if (ReduceMotion) {
+            StartPlayer(PlayerMode.Fade, r.To, r.To, now, HakobuDurations.ReducedPushFade);
+            box.From = box.To;
+            box.MoveStart = now; box.MoveDur = HakobuDurations.ReducedPushFade; box.Fade = true;
+            box.OnGoal = onGoal; box.GoalFadeStart = -1;   // colour change only
+            return Task.Delay((int)HakobuDurations.ReducedPushFade);
+        }
+        StartPlayer(PlayerMode.Push, r.From, r.To, now, HakobuDurations.Push);
+        box.MoveStart = now + HakobuDurations.BoxDelay;
+        box.MoveDur = HakobuDurations.Push;
+        box.MoveEase = HakobuEasing.BoxTravel;
+        box.Fade = false;
+        if (r.BoxLandedOnGoal) {
+            box.PressStart = now + HakobuDurations.GoalPressDelay;
+            box.RingStart = now + HakobuDurations.GoalRingDelay;
+            SetGoal(box, true, now + HakobuDurations.GoalPressDelay, HakobuDurations.BoxOnGoal);
+        } else {
+            box.SettleStart = now + 170;
+            SetGoal(box, onGoal, now + HakobuDurations.BoxDelay, fadeMs: 150);
+        }
+        return Task.Delay((int)(HakobuDurations.BoxDelay + HakobuDurations.Push));
+    }
+
+    // Plays the level-solved moment (boxes glow in turn, the mascot hops) and returns when the
+    // results would appear (≈1.2 s).
+    public Task AnimateSolvedAsync() {
+        double now = Now;
+        _solvedAt = now;
+        for (int i = 0; i < _boxes.Length; i++) {
+            _boxes[i].GlowStart = ReduceMotion ? now : now + HakobuDurations.SolvedGlowDelay + HakobuDurations.SolvedGlowStagger * i;
+        }
+
+        Redraw();
+        return Task.Delay((int)HakobuDurations.ResultsAfter);
+    }
+
+    // The small X on a tile the player cannot reach (700 ms; 300 ms with reduce motion).
+    public void ShowCantGo(Pos p) {
+        _cuePos = p;
+        _cueStart = Now;
+        _cueDur = ReduceMotion ? HakobuDurations.ReducedCantGoCue : HakobuDurations.CantGoCue;
+        Redraw();
+    }
+
+    public void Pause() { _paused = true; _timer?.Stop(); }
+    public void Resume() { _paused = false; _idleEpoch = Now; Redraw(); }
+
+    // The tile under a point given in device-independent units, or null outside the board.
+    public Pos? TileAt(Point p) => TileAtPx(new SKPoint((float)(p.X * _density), (float)(p.Y * _density)));
+
+    // =====================================================================
+    // Animation bookkeeping
+    // =====================================================================
+
+    private void StartPlayer(PlayerMode mode, Pos from, Pos to, double now, double dur) {
+        _pMode = mode;
+        _pFrom = from;
+        _pTo = to;
+        _pStart = now;
+        _pDur = dur;
+        Redraw();
+    }
+
+    private void SnapBox(int i, Pos p) {
+        var b = _boxes[i];
+        b.From = b.To = p;
+        b.MoveStart = -1;
+        b.SettleStart = b.PressStart = b.RingStart = b.GoalFadeStart = b.GlowStart = -1;
+        b.OnGoal = _game!.Level.IsGoal(p);
+    }
+
+    private static void SetGoal(BoxVisual b, bool onGoal, double start, double fadeMs) {
+        if (b.OnGoal == onGoal) {
+            return;
+        }
+
+        b.OnGoal = onGoal;
+        b.GoalFadeIn = onGoal;
+        b.GoalFadeStart = start;
+        b.GoalFadeDur = fadeMs;
+    }
+
+    private bool IsAnimating(double now) {
+        if (_pMode != PlayerMode.None && now < _pStart + _pDur) {
+            return true;
+        }
+
+        if (_cueStart >= 0 && now < _cueStart + _cueDur) {
+            return true;
+        }
+
+        if (_solvedAt >= 0 && now < _solvedAt + HakobuDurations.SolvedHopDelay + HakobuDurations.SolvedHop + 200) {
+            return true;
+        }
+
+        foreach (var b in _boxes) {
+            if (b.MoveStart >= 0 && now < b.MoveStart + b.MoveDur) {
+                return true;
+            }
+
+            if (b.SettleStart >= 0 && now < b.SettleStart + HakobuDurations.BoxSettle) {
+                return true;
+            }
+
+            if (b.PressStart >= 0 && now < b.PressStart + HakobuDurations.BoxOnGoal) {
+                return true;
+            }
+
+            if (b.RingStart >= 0 && now < b.RingStart + HakobuDurations.GoalRing) {
+                return true;
+            }
+
+            if (b.GoalFadeStart >= 0 && now < b.GoalFadeStart + b.GoalFadeDur) {
+                return true;
+            }
+
+            if (b.GlowStart >= 0 && now < b.GlowStart + HakobuDurations.SolvedGlow) {
+                return true;
+            }
+        }
+        return _touchId >= 0 && _swiped;   // the swipe-hold clock needs ticks
+    }
+
+    private bool IdleRunning => !ReduceMotion && _game != null && _solvedAt < 0;
+
+    // Asks for a frame, and keeps the frame timer running while anything moves.
+    private void Redraw() {
+        InvalidateSurface();
+        if (_paused) {
+            return;
+        }
+
+        if (_timer == null) {
+            if (Dispatcher == null) {
+                return;
+            }
+
+            _timer = Dispatcher.CreateTimer();
+            _timer.Interval = TimeSpan.FromMilliseconds(16);
+            _timer.Tick += OnTick;
+        }
+        _timer.Interval = TimeSpan.FromMilliseconds(16);
+        if (!_timer.IsRunning) {
+            _timer.Start();
+        }
+    }
+
+    private void OnTick(object? sender, EventArgs e) {
+        double now = Now;
+        if (_touchId >= 0 && _swiped && now - _swipeAt >= HakobuDurations.SwipeRepeatDelay) {
+            SwipeHeld?.Invoke(_swipeDir);
+        }
+
+        if (IsAnimating(now)) {
+            _timer!.Interval = TimeSpan.FromMilliseconds(16);
+            InvalidateSurface();
+        } else if (IdleRunning) {
+            // Idle breathing and blink are slow: 30 frames a second is plenty.
+            _timer!.Interval = TimeSpan.FromMilliseconds(33);
+            InvalidateSurface();
+        } else {
+            _timer!.Stop();
+        }
+    }
+
+    // =====================================================================
+    // Drawing
+    // =====================================================================
+
+    private bool Dark => (Application.Current?.RequestedTheme ?? AppTheme.Light) == AppTheme.Dark;
+    private string Mode => Dark ? "dark" : "light";
+
+    protected override void OnPaintSurface(SKPaintSurfaceEventArgs e) {
+        base.OnPaintSurface(e);
+        var canvas = e.Surface.Canvas;
+        canvas.Clear(SKColors.Transparent);
+        if (_game == null) {
+            return;
+        }
+
+        _density = Width > 0 ? (float)(e.Info.Width / Width) : 1;
+        Layout(e.Info.Size);
+        if (_tile <= 0) {
+            return;
+        }
+
+        double now = Now;
+        _staticLayer ??= BuildStaticLayer();
+        canvas.DrawPicture(_staticLayer);
+
+        DrawHintBelow(canvas);
+        DrawBoxes(canvas, now);
+        DrawPlayer(canvas, now);
+        DrawHintAbove(canvas);
+        DrawCue(canvas, now);
+    }
+
+    private void Layout(SKSize size) {
+        bool dark = Dark;
+        if (size == _lastSize && dark == _lastDark && Theme.Id == _lastThemeId && _tile > 0) {
+            return;
+        }
+
+        _lastSize = size;
+        _lastDark = dark;
+        _lastThemeId = Theme.Id;
+
+        var level = _game!.Level;
+        float padX = 16 * _density, padY = 8 * _density;
+        float fit = Math.Min((size.Width - 2 * padX) / level.Cols, (size.Height - 2 * padY) / level.Rows);
+        float max = (float)(MaxTile * _density);
+        float tile = MathF.Floor(Math.Min(fit, max));
+        if (tile < 4) { _tile = 0; return; }
+        if (tile != _tile) {
+            ClearImages();
+        }
+
+        _tile = tile;
+        _ox = MathF.Round((size.Width - tile * level.Cols) / 2);
+        _oy = MathF.Round((size.Height - tile * level.Rows) / 2);
+        _staticLayer?.Dispose();
+        _staticLayer = null;
+    }
+
+    private void ClearImages() {
+        foreach (var img in _images.Values) {
+            img.Dispose();
+        }
+
+        _images.Clear();
+    }
+
+    private SKImage? Img(string path, int px, string variant = "", Func<string, string>? transform = null) {
+        var key = $"{path}|{variant}|{px}";
+        if (_images.TryGetValue(key, out var img)) {
+            return img;
+        }
+
+        img = SvgCache.Render(path, px, variant, transform);
+        if (img != null) {
+            _images[key] = img;
+        }
+
+        return img;
+    }
+
+    private string TilePath(string name) => $"Art/tiles/{Theme.Id}_{Mode}_{name}.svg";
+    private string MascotPath(string pose, Dir d) => $"Art/mascot/mascot_{pose}_{d.ToString().ToLowerInvariant()}_{Mode}.svg";
+
+    // All the SVG files the board can draw, for SvgCache.PreloadAsync.
+    public static IEnumerable<string> ArtPaths() {
+        foreach (var theme in new[] { "matcha" }) {
+            foreach (var mode in new[] { "light", "dark" }) {
+                foreach (var name in new[] { "floor_a", "floor_b", "wall", "goal", "box", "box_on_goal" }) {
+                    yield return $"Art/tiles/{theme}_{mode}_{name}.svg";
+                }
+            }
+        }
+
+        foreach (var mode in new[] { "light", "dark" }) {
+            foreach (var pose in new[] { "idle", "walk", "push" }) {
+                foreach (var d in new[] { "up", "down", "left", "right" }) {
+                    yield return $"Art/mascot/mascot_{pose}_{d}_{mode}.svg";
+                }
+            }
+
+            yield return $"Art/mascot/mascot_happy_down_{mode}.svg";
+        }
+        yield return "Art/icons/ic_x.svg";
+    }
+
+    private SKRect TileRect(float col, float row) => new(_ox + col * _tile, _oy + row * _tile, _ox + (col + 1) * _tile, _oy + (row + 1) * _tile);
+
+    private SKPicture BuildStaticLayer() {
+        var level = _game!.Level;
+        using var rec = new SKPictureRecorder();
+        var canvas = rec.BeginRecording(new SKRect(0, 0, _lastSize.Width, _lastSize.Height));
+        int px = (int)_tile;
+        var floorA = Img(TilePath("floor_a"), px);
+        var floorB = Img(TilePath("floor_b"), px);
+        var goal = Img(TilePath("goal"), px);
+        var wall = Img(TilePath("wall"), px);
+
+        // The board casts one soft shadow (drop-shadow 0 .22em .3em).
+        using var layerPaint = new SKPaint {
+            ImageFilter = SKImageFilter.CreateDropShadow(0, 0.22f * _tile, 0.15f * _tile, 0.15f * _tile,
+                new SKColor(30, 40, 20, (byte)(Dark ? 90 : 41))),
+        };
+        var sampling = new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None);
+        canvas.SaveLayer(layerPaint);
+        foreach (var p in level.Floor) {
+            var img = (p.R + p.C) % 2 == 0 ? floorA : floorB;
+            if (img != null) {
+                canvas.DrawImage(img, TileRect(p.C, p.R), sampling);
+            }
+        }
+        foreach (var p in level.Walls) {
+            if (wall != null) {
+                canvas.DrawImage(wall, TileRect(p.C, p.R), sampling);
+            }
+        }
+
+        canvas.Restore();
+
+        // Goal rings sit on the floor, under the boxes.
+        foreach (var p in level.Goals) {
+            if (goal != null) {
+                canvas.DrawImage(goal, TileRect(p.C, p.R), sampling);
+            }
+        }
+
+        return rec.EndRecording();
+    }
+
+    private void DrawBoxes(SKCanvas canvas, double now) {
+        int px = (int)_tile;
+        var boxImg = Img(TilePath("box"), px);
+        var goalImg = Img(TilePath("box_on_goal"), px);
+        var pal = Theme.For(Dark ? AppTheme.Dark : AppTheme.Light);
+        var goalColor = pal.Goal.ToSKColor();
+        float u = _density;
+
+        for (int i = 0; i < _boxes.Length; i++) {
+            var b = _boxes[i];
+            float col = b.To.C, row = b.To.R;
+            var tf = ActorTransform.Identity;
+            if (b.MoveStart >= 0 && !b.Fade) {
+                double t = b.MoveEase.Ease(Motion.Progress(now, b.MoveStart, b.MoveDur));
+                col = Motion.Lerp(b.From.C, b.To.C, t);
+                row = Motion.Lerp(b.From.R, b.To.R, t);
+            }
+            if (b.Fade && b.MoveStart >= 0) {
+                tf = tf with { Alpha = Motion.Lerp(.3f, 1, Motion.Progress(now, b.MoveStart, b.MoveDur)) };
+            }
+
+            if (Motion.Running(now, b.SettleStart, HakobuDurations.BoxSettle)) {
+                double t = Motion.Progress(now, b.SettleStart, HakobuDurations.BoxSettle);
+                float k = Motion.Key(t, HakobuEasing.Settle, (0, 0), (.4, 1), (1, 0));
+                tf = tf.Then(new(Ty: 1 * u * k, Sx: 1 + .03f * k, Sy: 1 - .06f * k));
+            }
+            if (Motion.Running(now, b.PressStart, HakobuDurations.BoxOnGoal)) {
+                double t = Motion.Progress(now, b.PressStart, HakobuDurations.BoxOnGoal);
+                float ty = Motion.Key(t, HakobuEasing.Settle, (0, 0), (.35, 2), (.75, 0), (1, 0));
+                float sx = Motion.Key(t, HakobuEasing.Settle, (0, 1), (.35, 1.05f), (.75, .99f), (1, 1));
+                float sy = Motion.Key(t, HakobuEasing.Settle, (0, 1), (.35, .86f), (.75, 1.01f), (1, 1));
+                tf = tf.Then(new(Ty: ty * u, Sx: sx, Sy: sy));
+            }
+            if (b.GlowStart >= 0 && now >= b.GlowStart) {
+                double t = Motion.Progress(now, b.GlowStart, HakobuDurations.SolvedGlow);
+                float k = Motion.Key(t, HakobuEasing.Settle, (0, 0), (.35, 1), (1, 0));
+                tf = ReduceMotion
+                    ? tf.Then(new(Brightness: 1 + .25f * k))
+                    : tf.Then(new(Ty: -4 * u * k, Sx: 1 + .07f * k, Sy: 1 + .07f * k, Brightness: 1 + .25f * k));
+            }
+
+            // Wood → shu red cross-fade when the box lands on (or leaves) a goal.
+            float mix = b.OnGoal ? 1 : 0;
+            if (b.GoalFadeStart >= 0 && now < b.GoalFadeStart + b.GoalFadeDur) {
+                double t = HakobuEasing.Settle.Ease(Motion.Progress(now, b.GoalFadeStart, b.GoalFadeDur));
+                mix = b.GoalFadeIn ? (float)t : 1 - (float)t;
+            }
+
+            var rect = TileRect(col, row);
+            // Box art: transform origin at the bottom centre (50% 100%).
+            var origin = new SKPoint(rect.MidX, rect.Top + rect.Height * (59.5f / 64f));
+            using (Apply(canvas, tf, origin, out var paint)) {
+                if (mix < 1 && boxImg != null) {
+                    DrawImage(canvas, boxImg, rect, paint, tf.Alpha * (1 - mix));
+                }
+
+                if (mix > 0 && goalImg != null) {
+                    DrawImage(canvas, goalImg, rect, paint, tf.Alpha * mix);
+                }
+
+                if (_stuck.Contains(i)) {
+                    DrawHatch(canvas, rect);
+                }
+            }
+
+            // One ring spreads from a box that lands on a goal (and from each box when the level is solved).
+            if (Motion.Running(now, b.RingStart, HakobuDurations.GoalRing)) {
+                DrawRing(canvas, rect, Motion.Progress(now, b.RingStart, HakobuDurations.GoalRing), goalColor, 1.85f, .85f);
+            }
+
+            if (!ReduceMotion && b.GlowStart >= 0 && Motion.Running(now, b.GlowStart, HakobuDurations.SolvedGlow)) {
+                DrawRing(canvas, rect, Motion.Progress(now, b.GlowStart, HakobuDurations.SolvedGlow), goalColor, 2.1f, .9f);
+            }
+
+            if (_selectedBox == i) {
+                DrawSelection(canvas, rect, pal.Accent.ToSKColor(), dashed: false);
+            }
+        }
+    }
+
+    private static void DrawImage(SKCanvas canvas, SKImage img, SKRect rect, SKPaint paint, float alpha) {
+        paint.Color = SKColors.White.WithAlpha((byte)Math.Clamp(alpha * 255, 0, 255));
+        canvas.DrawImage(img, rect, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), paint);
+    }
+
+    private void DrawRing(SKCanvas canvas, SKRect rect, double t, SKColor color, float to, float fromAlpha) {
+        double e = HakobuEasing.Settle.Ease(t);
+        float scale = Motion.Lerp(.62f, to, e);
+        float alpha = Motion.Lerp(fromAlpha, 0, t);
+        float r = .4f * _tile * scale;
+        using var paint = new SKPaint {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = .055f * _tile,
+            Color = color.WithAlpha((byte)(alpha * 255)),
+        };
+        canvas.DrawCircle(rect.MidX, rect.MidY, r - paint.StrokeWidth / 2, paint);
+    }
+
+    private void DrawHatch(SKCanvas canvas, SKRect rect) {
+        var warn = (Dark ? Color.FromArgb("#FFF0B95A") : Color.FromArgb("#FF9A5B0E")).ToSKColor();
+        var inner = new SKRect(rect.Left + rect.Width * 4.3f / 64, rect.Top + rect.Height * 4.3f / 64,
+            rect.Right - rect.Width * 4.3f / 64, rect.Top + rect.Height * 59.7f / 64);
+        canvas.Save();
+        canvas.ClipRoundRect(new SKRoundRect(inner, rect.Width * 12.8f / 64), antialias: true);
+        using var paint = new SKPaint { IsAntialias = true, StrokeWidth = Math.Max(1.5f, _tile * .06f), Color = warn.WithAlpha(150) };
+        float step = _tile * .2f;
+        for (float x = inner.Left - inner.Height; x < inner.Right; x += step) {
+            canvas.DrawLine(x, inner.Bottom, x + inner.Height, inner.Top, paint);
+        }
+
+        paint.Style = SKPaintStyle.Stroke;
+        paint.StrokeWidth = Math.Max(2, _tile * .05f);
+        paint.Color = warn;
+        canvas.DrawRoundRect(new SKRoundRect(inner, rect.Width * 12.8f / 64), paint);
+        canvas.Restore();
+    }
+
+    private void DrawSelection(SKCanvas canvas, SKRect rect, SKColor accent, bool dashed) {
+        var r = SKRect.Inflate(rect, -_tile * .02f, -_tile * .02f);
+        using var paint = new SKPaint {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = Math.Max(2, _tile * .055f),
+            Color = accent,
+        };
+        if (dashed) {
+            paint.PathEffect = SKPathEffect.CreateDash([_tile * .12f, _tile * .08f], 0);
+        } else {
+            using var glow = new SKPaint {
+                IsAntialias = true,
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = _tile * .16f,
+                Color = accent.WithAlpha(50),
+            };
+            canvas.DrawRoundRect(r, _tile * .2f, _tile * .2f, glow);
+        }
+        canvas.DrawRoundRect(r, _tile * .2f, _tile * .2f, paint);
+    }
+
+    private void DrawPlayer(SKCanvas canvas, double now) {
+        float u = _density;
+        bool moving = _pMode != PlayerMode.None && now < _pStart + _pDur;
+        double t = moving ? Motion.Progress(now, _pStart, _pDur) : 1;
+        float col = _pTo.C, row = _pTo.R;
+        var tf = ActorTransform.Identity;
+        var (fdr, fdc) = _facing.Delta();
+        float dx = fdc, dy = fdr;
+        string pose = "idle";
+        Dir dir = _facing;
+
+        if (moving) {
+            switch (_pMode) {
+                case PlayerMode.Walk: {
+                        double e = HakobuEasing.Step.Ease(t);
+                        col = Motion.Lerp(_pFrom.C, _pTo.C, e);
+                        row = Motion.Lerp(_pFrom.R, _pTo.R, e);
+                        float k = Motion.Key(t, Motion.CssEase, (0, 0), (.45, 1), (1, 0));
+                        tf = new(Ty: -3 * u * k, Sx: 1 - .02f * k, Sy: 1 + .03f * k);
+                        pose = "walk";
+                        break;
+                    }
+                case PlayerMode.Push: {
+                        double e = HakobuEasing.Weight.Ease(t);
+                        col = Motion.Lerp(_pFrom.C, _pTo.C, e);
+                        row = Motion.Lerp(_pFrom.R, _pTo.R, e);
+                        float k = Motion.Key(t, Motion.CssEase, (0, 0), (.35, 1), (1, 0));
+                        tf = new(Tx: dx * 3 * u * k, Ty: dy * 3 * u * k, Rotate: dx * 10 * k, Sy: 1 - Math.Abs(dy) * .07f * k);
+                        pose = "push";
+                        break;
+                    }
+                case PlayerMode.Undo: {
+                        double e = HakobuEasing.EaseOut.Ease(t);
+                        col = Motion.Lerp(_pFrom.C, _pTo.C, e);
+                        row = Motion.Lerp(_pFrom.R, _pTo.R, e);
+                        pose = "walk";
+                        break;
+                    }
+                case PlayerMode.Blocked: {
+                        float k = Motion.Key(t, HakobuEasing.EaseOut, (0, 0), (.4, 1), (1, 0));
+                        tf = new(Tx: dx * 5 * u * k, Ty: dy * 5 * u * k, Sx: 1 - .03f * k, Sy: 1 - .03f * k);
+                        break;
+                    }
+                case PlayerMode.Fade:
+                    tf = new(Alpha: Motion.Lerp(.3f, 1, t));
+                    break;
+            }
+        }
+
+        bool blink = false;
+        if (_solvedAt >= 0) {
+            pose = "happy";
+            dir = Dir.Down;
+            if (!ReduceMotion) {
+                double ht = Motion.Progress(now, _solvedAt + HakobuDurations.SolvedHopDelay, HakobuDurations.SolvedHop);
+                if (ht > 0 && ht < 1) {
+                    var ease = Motion.CssEase;
+                    float ty = Motion.Key(ht, ease, (0, 0), (.14, 2), (.32, -13), (.5, 1), (.66, -7), (.84, 0), (1, 0));
+                    float sx = Motion.Key(ht, ease, (0, 1), (.14, 1.07f), (.32, .95f), (.5, 1.06f), (.66, .98f), (.84, 1.03f), (1, 1));
+                    float sy = Motion.Key(ht, ease, (0, 1), (.14, .9f), (.32, 1.06f), (.5, .92f), (.66, 1.03f), (.84, .97f), (1, 1));
+                    tf = tf.Then(new(Ty: ty * u, Sx: sx, Sy: sy));
+                }
+            }
+        } else if (!moving && !ReduceMotion) {
+            // Idle: breathing (2.5% squash, 3.4 s) and a blink every 4.8 s.
+            double idle = now - _idleEpoch;
+            double bt = idle % HakobuDurations.IdleBreath / HakobuDurations.IdleBreath;
+            float k = Motion.Key(bt, HakobuEasing.EaseInOut, (0, 0), (.5, 1), (1, 0));
+            tf = tf.Then(new(Sx: 1 + .025f * k, Sy: 1 - .025f * k));
+            double kt = idle % HakobuDurations.IdleBlink / HakobuDurations.IdleBlink;
+            blink = kt > .94 && kt < .97 && dir != Dir.Up;
+        }
+
+        var rect = TileRect(col, row);
+        // The mascot is 41/45 of a tile, centred; its SVG already shifts the face toward the facing direction.
+        float size = _tile * 41f / 45f;
+        var mrect = SKRect.Create(rect.MidX - size / 2, rect.MidY - size / 2, size, size);
+        var path = MascotPath(pose, dir);
+        var img = blink
+            ? Img(path, (int)size, "blink", CloseEyes)
+            : Img(path, (int)size);
+        if (img == null) {
+            return;
+        }
+
+        var origin = new SKPoint(rect.MidX, rect.Top + rect.Height * .85f);
+        using (Apply(canvas, tf, origin, out var paint)) {
+            DrawImage(canvas, img, mrect, paint, tf.Alpha);
+        }
+    }
+
+    // A blink variant of a mascot SVG: the eyes become thin lids.
+    private static string CloseEyes(string svg) => svg
+        .Replace("rx=\"2\" ry=\"2.7\"", "rx=\"2.1\" ry=\".45\"")
+        .Replace("r=\".75\" fill=\"#fff\"", "r=\"0\" fill=\"#fff\"");
+
+    private void DrawHintBelow(SKCanvas canvas) {
+        if (Hint == null) {
+            return;
+        }
+
+        var accent = Theme.For(Dark ? AppTheme.Dark : AppTheme.Light).Accent.ToSKColor();
+        using var dot = new SKPaint { IsAntialias = true, Color = accent.WithAlpha(150) };
+        foreach (var p in _hintDots) {
+            var r = TileRect(p.C, p.R);
+            canvas.DrawCircle(r.MidX, r.MidY, _tile * .07f, dot);
+        }
+        // The dashed square shows where the box ends up.
+        DrawSelection(canvas, TileRect(Hint.Target.C, Hint.Target.R), accent, dashed: true);
+    }
+
+    private void DrawHintAbove(SKCanvas canvas) {
+        if (Hint == null) {
+            return;
+        }
+
+        var accent = Theme.For(Dark ? AppTheme.Dark : AppTheme.Light).Accent.ToSKColor();
+        var box = TileRect(Hint.Box.C, Hint.Box.R);
+        DrawSelection(canvas, box, accent, dashed: false);
+        // Arrow from the box edge toward the target.
+        var (dr, dc) = Hint.Dir.Delta();
+        var c = new SKPoint(box.MidX + dc * _tile * .5f, box.MidY + dr * _tile * .5f);
+        var tip = new SKPoint(c.X + dc * _tile * .22f, c.Y + dr * _tile * .22f);
+        var tail = new SKPoint(c.X - dc * _tile * .12f, c.Y - dr * _tile * .12f);
+        using var paint = new SKPaint {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = Math.Max(2, _tile * .06f),
+            StrokeCap = SKStrokeCap.Round,
+            StrokeJoin = SKStrokeJoin.Round,
+            Color = accent,
+        };
+        canvas.DrawLine(tail, tip, paint);
+        float h = _tile * .12f;
+        using var builder = new SKPathBuilder();
+        builder.MoveTo(tip.X - dc * h + dr * h, tip.Y - dr * h + dc * h);
+        builder.LineTo(tip);
+        builder.LineTo(tip.X - dc * h - dr * h, tip.Y - dr * h - dc * h);
+        using var head = builder.Detach();
+        canvas.DrawPath(head, paint);
+    }
+
+    private void DrawCue(SKCanvas canvas, double now) {
+        if (_cueStart < 0 || now >= _cueStart + _cueDur) {
+            return;
+        }
+
+        double t = Motion.Progress(now, _cueStart, _cueDur);
+        float alpha, scale;
+        if (ReduceMotion) { alpha = 1 - (float)t; scale = 1; } else {
+            alpha = Motion.Key(t, HakobuEasing.EaseOut, (0, 0), (.25, 1), (1, 0));
+            scale = Motion.Key(t, HakobuEasing.EaseOut, (0, .6f), (.25, 1), (1, 1.1f));
+        }
+        var rect = TileRect(_cuePos.C, _cuePos.R);
+        float size = _tile * .5f * scale;
+        var color = (Dark ? Color.FromArgb("#FFEEF0E6") : Color.FromArgb("#FF232A24")).ToSKColor();
+        var img = SvgCache.Image("Art/icons/ic_x.svg", Math.Max(8, (int)(_tile * .55f)), color.ToString(), SvgCache.Tint(color));
+        if (img == null) {
+            return;
+        }
+
+        using var bg = new SKPaint { IsAntialias = true, Color = (Dark ? SKColors.Black : SKColors.White).WithAlpha((byte)(170 * alpha)) };
+        canvas.DrawCircle(rect.MidX, rect.MidY, size * .75f, bg);
+        using var paint = new SKPaint { Color = SKColors.White.WithAlpha((byte)(255 * alpha)) };
+        canvas.DrawImage(img, SKRect.Create(rect.MidX - size / 2, rect.MidY - size / 2, size, size),
+            new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), paint);
+    }
+
+    // Applies an actor transform about an origin. Dispose the result to restore the canvas.
+    private static IDisposable Apply(SKCanvas canvas, ActorTransform tf, SKPoint origin, out SKPaint paint) {
+        int save = canvas.Save();
+        canvas.Translate(origin.X + tf.Tx, origin.Y + tf.Ty);
+        if (tf.Rotate != 0) {
+            canvas.RotateDegrees(tf.Rotate);
+        }
+
+        if (tf.Sx != 1 || tf.Sy != 1) {
+            canvas.Scale(tf.Sx, tf.Sy);
+        }
+
+        canvas.Translate(-origin.X, -origin.Y);
+        paint = new SKPaint { IsAntialias = true };
+        if (tf.Brightness != 1) {
+            float b = tf.Brightness;
+            paint.ColorFilter = SKColorFilter.CreateColorMatrix([
+                b, 0, 0, 0, 0,
+                0, b, 0, 0, 0,
+                0, 0, b, 0, 0,
+                0, 0, 0, 1, 0,
+            ]);
+        }
+        return new Restore(canvas, save, paint);
+    }
+
+    private sealed class Restore(SKCanvas canvas, int save, SKPaint paint) : IDisposable {
+        public void Dispose() {
+            canvas.RestoreToCount(save);
+            paint.Dispose();
+        }
+    }
+
+    // =====================================================================
+    // Touch: swipe (moves after 20 px of travel, holding keeps walking) and tap
+    // =====================================================================
+
+    private Pos? TileAtPx(SKPoint p) {
+        if (_game == null || _tile <= 0) {
+            return null;
+        }
+
+        int c = (int)MathF.Floor((p.X - _ox) / _tile);
+        int r = (int)MathF.Floor((p.Y - _oy) / _tile);
+        if (r < 0 || c < 0 || r >= _game.Level.Rows || c >= _game.Level.Cols) {
+            return null;
+        }
+
+        return new Pos(r, c);
+    }
+
+    protected override void OnTouch(SKTouchEventArgs e) {
+        switch (e.ActionType) {
+            case SKTouchAction.Pressed:
+                if (_touchId >= 0 && e.Id != _touchId) {
+                    break;
+                }
+
+                _touchId = e.Id;
+                _touchStart = _anchor = e.Location;
+                _swiped = false;
+                break;
+
+            case SKTouchAction.Moved:
+                if (e.Id != _touchId || !e.InContact) {
+                    break;
+                }
+
+                if (!SwipeEnabled) {
+                    break;
+                }
+
+                var delta = e.Location - _anchor;
+                float threshold = (float)(HakobuDurations.SwipeThreshold * _density);
+                if (Math.Abs(delta.X) < threshold && Math.Abs(delta.Y) < threshold) {
+                    break;
+                }
+
+                var dir = Math.Abs(delta.X) > Math.Abs(delta.Y)
+                    ? (delta.X > 0 ? Dir.Right : Dir.Left)
+                    : (delta.Y > 0 ? Dir.Down : Dir.Up);
+                // A new swipe, or the finger turned: move one tile now (not on release).
+                if (!_swiped || dir != _swipeDir) {
+                    _swiped = true;
+                    _swipeDir = dir;
+                    _swipeAt = Now;
+                    Swiped?.Invoke(dir);
+                    Redraw();
+                }
+                _anchor = e.Location;
+                break;
+
+            case SKTouchAction.Released:
+                if (e.Id != _touchId) {
+                    break;
+                }
+
+                if (!_swiped) {
+                    var travel = e.Location - _touchStart;
+                    float slop = (float)(HakobuDurations.SwipeThreshold * _density);
+                    if (Math.Abs(travel.X) < slop && Math.Abs(travel.Y) < slop && TileAtPx(e.Location) is Pos tile) {
+                        TileTapped?.Invoke(tile);
+                    }
+                }
+                _touchId = -1;
+                _swiped = false;
+                break;
+
+            case SKTouchAction.Cancelled:
+                _touchId = -1;
+                _swiped = false;
+                break;
+        }
+        e.Handled = true;
+    }
+}

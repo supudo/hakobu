@@ -1,0 +1,16 @@
+; Tutorial step 1: move. Walk to the footprints at row 2, column 6 (1-based).
+#######
+#@    #
+#######
+
+; Tutorial step 2: push. Done after the first push.
+########
+#@ $   #
+########
+
+; Tutorial step 3: solve. Push the box onto the ring.
+ #####
+##   #
+#@$ .#
+##   #
+ #####

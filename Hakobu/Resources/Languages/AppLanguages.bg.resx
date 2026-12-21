@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Counter_Moves" xml:space="preserve">
+    <value>ХОДОВЕ</value>
+  </data>
+  <data name="Counter_Pushes" xml:space="preserve">
+    <value>БУТАНИЯ</value>
+  </data>
+  <data name="Counter_Time" xml:space="preserve">
+    <value>ВРЕМЕ</value>
+  </data>
+  <data name="Counter_OnGoal" xml:space="preserve">
+    <value>НА МЯСТО</value>
+  </data>
+  <data name="Counter_A11yFormat" xml:space="preserve">
+    <value>Ходове {0}, бутания {1}, време {2}, {3} от {4} кутии на място</value>
+  </data>
+  <data name="Play_LevelFormat" xml:space="preserve">
+    <value>Ниво {0}</value>
+  </data>
+  <data name="Play_LevelA11yFormat" xml:space="preserve">
+    <value>{0}, ниво {1} от {2}</value>
+  </data>
+  <data name="Play_BoardA11yFormat" xml:space="preserve">
+    <value>Игрално поле. {0} Плъзнете, докоснете поле или използвайте стрелките.</value>
+  </data>
+  <data name="Play_Restart" xml:space="preserve">
+    <value>Отначало</value>
+  </data>
+  <data name="Play_RestartA11y" xml:space="preserve">
+    <value>Започни нивото отначало</value>
+  </data>
+  <data name="Play_Undo" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Play_UndoA11yHint" xml:space="preserve">
+    <value>Задръжте, за да връщате ход след ход</value>
+  </data>
+  <data name="Play_Redo" xml:space="preserve">
+    <value>Напред</value>
+  </data>
+  <data name="Play_Hint" xml:space="preserve">
+    <value>Подсказка</value>
+  </data>
+  <data name="Play_HintA11yHint" xml:space="preserve">
+    <value>Показва следващото бутане от решението</value>
+  </data>
+  <data name="Play_Menu" xml:space="preserve">
+    <value>Меню</value>
+  </data>
+  <data name="Play_MenuA11yHint" xml:space="preserve">
+    <value>Избор на ниво и настройки на управлението</value>
+  </data>
+  <data name="Play_TapWhereBoxGoes" xml:space="preserve">
+    <value>Докоснете къде да отиде кутията</value>
+  </data>
+  <data name="Play_CancelTapToPush" xml:space="preserve">
+    <value>Отказ от бутане с докосване</value>
+  </data>
+  <data name="Play_StuckToast" xml:space="preserve">
+    <value>Тази кутия заседна. В ъгъла е и не може да стигне до място.</value>
+  </data>
+  <data name="Play_HintWalkFormat" xml:space="preserve">
+    <value>Следващо бутане: следвайте точките, после бутнете кутията {0}. Пунктираният квадрат показва къде ще спре.</value>
+  </data>
+  <data name="Play_HintPushFormat" xml:space="preserve">
+    <value>Следващо бутане: бутнете кутията {0}.</value>
+  </data>
+  <data name="Play_SolvedToastFormat" xml:space="preserve">
+    <value>Решено! {0} хода, {1} бутания, {2}.</value>
+  </data>
+  <data name="Play_SolvedAnnounceFormat" xml:space="preserve">
+    <value>Нивото е решено с {0} хода и {1} бутания.</value>
+  </data>
+  <data name="Play_OneControlStaysOn" xml:space="preserve">
+    <value>Поне един начин на управление остава включен.</value>
+  </data>
+  <data name="Dir_Up" xml:space="preserve">
+    <value>нагоре</value>
+  </data>
+  <data name="Dir_Down" xml:space="preserve">
+    <value>надолу</value>
+  </data>
+  <data name="Dir_Left" xml:space="preserve">
+    <value>наляво</value>
+  </data>
+  <data name="Dir_Right" xml:space="preserve">
+    <value>надясно</value>
+  </data>
+  <data name="Pad_Up" xml:space="preserve">
+    <value>Ход нагоре</value>
+  </data>
+  <data name="Pad_Down" xml:space="preserve">
+    <value>Ход надолу</value>
+  </data>
+  <data name="Pad_Left" xml:space="preserve">
+    <value>Ход наляво</value>
+  </data>
+  <data name="Pad_Right" xml:space="preserve">
+    <value>Ход надясно</value>
+  </data>
+  <data name="Menu_TitleFormat" xml:space="preserve">
+    <value>{0} · ниво {1} от {2}</value>
+  </data>
+  <data name="Menu_Close" xml:space="preserve">
+    <value>Затвори</value>
+  </data>
+  <data name="Menu_Next" xml:space="preserve">
+    <value>Следващо ниво</value>
+  </data>
+  <data name="Menu_Previous" xml:space="preserve">
+    <value>Предишно ниво</value>
+  </data>
+  <data name="Menu_Choose" xml:space="preserve">
+    <value>Избери ниво…</value>
+  </data>
+  <data name="Menu_ChooseTitle" xml:space="preserve">
+    <value>Избор на ниво</value>
+  </data>
+  <data name="Menu_ChoosePromptFormat" xml:space="preserve">
+    <value>Номер на ниво (1–{0})</value>
+  </data>
+  <data name="Menu_SwipeFormat" xml:space="preserve">
+    <value>Плъзгане: {0}</value>
+  </data>
+  <data name="Menu_TapToWalkFormat" xml:space="preserve">
+    <value>Ходене с докосване: {0}</value>
+  </data>
+  <data name="Menu_TapToPushFormat" xml:space="preserve">
+    <value>Бутане с докосване: {0}</value>
+  </data>
+  <data name="Menu_ArrowsFormat" xml:space="preserve">
+    <value>Стрелки: {0}</value>
+  </data>
+  <data name="Menu_LeftHandedFormat" xml:space="preserve">
+    <value>За левичари: {0}</value>
+  </data>
+  <data name="Menu_ReduceMotionFormat" xml:space="preserve">
+    <value>Намалено движение: {0}</value>
+  </data>
+  <data name="Menu_StuckWarningFormat" xml:space="preserve">
+    <value>Предупреждение за заседнала кутия: {0}</value>
+  </data>
+  <data name="Menu_ThemeFormat" xml:space="preserve">
+    <value>Тема: {0}</value>
+  </data>
+  <data name="Menu_On" xml:space="preserve">
+    <value>вкл.</value>
+  </data>
+  <data name="Menu_Off" xml:space="preserve">
+    <value>изкл.</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>системна</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>светла</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>тъмна</value>
+  </data>
+  <data name="Menu_Credits" xml:space="preserve">
+    <value>Автори</value>
+  </data>
+  <data name="Credits_Text" xml:space="preserve">
+    <value>Нивата Microban са от David W. Skinner.
+Шрифтове: M PLUS Rounded 1c и Atkinson Hyperlegible (SIL Open Font License).</value>
+  </data>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Pack_MicrobanCredit" xml:space="preserve">
+    <value>Нива от David W. Skinner</value>
+  </data>
+</root>

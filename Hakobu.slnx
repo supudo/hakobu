@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Hakobu.Core.Tests/Hakobu.Core.Tests.csproj" />
+  <Project Path="Hakobu.Core/Hakobu.Core.csproj" />
+  <Project Path="Hakobu/Hakobu.csproj" />
+</Solution>

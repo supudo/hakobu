@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Counter_Moves" xml:space="preserve">
+    <value>MOVES</value>
+  </data>
+  <data name="Counter_Pushes" xml:space="preserve">
+    <value>PUSHES</value>
+  </data>
+  <data name="Counter_Time" xml:space="preserve">
+    <value>TIME</value>
+  </data>
+  <data name="Counter_OnGoal" xml:space="preserve">
+    <value>ON GOAL</value>
+  </data>
+  <data name="Counter_A11yFormat" xml:space="preserve">
+    <value>Moves {0}, pushes {1}, time {2}, {3} of {4} boxes on goals</value>
+  </data>
+  <data name="Play_LevelFormat" xml:space="preserve">
+    <value>Level {0}</value>
+  </data>
+  <data name="Play_LevelA11yFormat" xml:space="preserve">
+    <value>{0}, level {1} of {2}</value>
+  </data>
+  <data name="Play_BoardA11yFormat" xml:space="preserve">
+    <value>Puzzle board. {0} Swipe, tap a tile, or use the arrow keys.</value>
+  </data>
+  <data name="Play_Restart" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="Play_RestartA11y" xml:space="preserve">
+    <value>Restart level</value>
+  </data>
+  <data name="Play_Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Play_UndoA11yHint" xml:space="preserve">
+    <value>Hold to undo repeatedly</value>
+  </data>
+  <data name="Play_Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="Play_Hint" xml:space="preserve">
+    <value>Hint</value>
+  </data>
+  <data name="Play_HintA11yHint" xml:space="preserve">
+    <value>Shows the next push of the solution</value>
+  </data>
+  <data name="Play_Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="Play_MenuA11yHint" xml:space="preserve">
+    <value>Level picker and control settings</value>
+  </data>
+  <data name="Play_TapWhereBoxGoes" xml:space="preserve">
+    <value>Tap where this box should go</value>
+  </data>
+  <data name="Play_CancelTapToPush" xml:space="preserve">
+    <value>Cancel tap to push</value>
+  </data>
+  <data name="Play_StuckToast" xml:space="preserve">
+    <value>This box is stuck. It's in a corner and can't reach a goal.</value>
+  </data>
+  <data name="Play_HintWalkFormat" xml:space="preserve">
+    <value>Next push: follow the dots, then push this box {0}. The dashed square shows where it ends up.</value>
+  </data>
+  <data name="Play_HintPushFormat" xml:space="preserve">
+    <value>Next push: push this box {0}.</value>
+  </data>
+  <data name="Play_SolvedToastFormat" xml:space="preserve">
+    <value>Solved! {0} moves, {1} pushes, {2}.</value>
+  </data>
+  <data name="Play_SolvedAnnounceFormat" xml:space="preserve">
+    <value>Level solved in {0} moves and {1} pushes.</value>
+  </data>
+  <data name="Play_OneControlStaysOn" xml:space="preserve">
+    <value>At least one control stays on.</value>
+  </data>
+  <data name="Dir_Up" xml:space="preserve">
+    <value>up</value>
+  </data>
+  <data name="Dir_Down" xml:space="preserve">
+    <value>down</value>
+  </data>
+  <data name="Dir_Left" xml:space="preserve">
+    <value>left</value>
+  </data>
+  <data name="Dir_Right" xml:space="preserve">
+    <value>right</value>
+  </data>
+  <data name="Pad_Up" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Pad_Down" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Pad_Left" xml:space="preserve">
+    <value>Move left</value>
+  </data>
+  <data name="Pad_Right" xml:space="preserve">
+    <value>Move right</value>
+  </data>
+  <data name="Menu_TitleFormat" xml:space="preserve">
+    <value>{0} · level {1} of {2}</value>
+  </data>
+  <data name="Menu_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Menu_Next" xml:space="preserve">
+    <value>Next level</value>
+  </data>
+  <data name="Menu_Previous" xml:space="preserve">
+    <value>Previous level</value>
+  </data>
+  <data name="Menu_Choose" xml:space="preserve">
+    <value>Choose level…</value>
+  </data>
+  <data name="Menu_ChooseTitle" xml:space="preserve">
+    <value>Choose level</value>
+  </data>
+  <data name="Menu_ChoosePromptFormat" xml:space="preserve">
+    <value>Level number (1–{0})</value>
+  </data>
+  <data name="Menu_SwipeFormat" xml:space="preserve">
+    <value>Swipe: {0}</value>
+  </data>
+  <data name="Menu_TapToWalkFormat" xml:space="preserve">
+    <value>Tap to walk: {0}</value>
+  </data>
+  <data name="Menu_TapToPushFormat" xml:space="preserve">
+    <value>Tap to push: {0}</value>
+  </data>
+  <data name="Menu_ArrowsFormat" xml:space="preserve">
+    <value>Arrows: {0}</value>
+  </data>
+  <data name="Menu_LeftHandedFormat" xml:space="preserve">
+    <value>Left-handed: {0}</value>
+  </data>
+  <data name="Menu_ReduceMotionFormat" xml:space="preserve">
+    <value>Reduce motion: {0}</value>
+  </data>
+  <data name="Menu_StuckWarningFormat" xml:space="preserve">
+    <value>Stuck box warning: {0}</value>
+  </data>
+  <data name="Menu_ThemeFormat" xml:space="preserve">
+    <value>Theme: {0}</value>
+  </data>
+  <data name="Menu_On" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="Menu_Off" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>system</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>light</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>dark</value>
+  </data>
+  <data name="Menu_Credits" xml:space="preserve">
+    <value>Credits</value>
+  </data>
+  <data name="Credits_Text" xml:space="preserve">
+    <value>Microban levels by David W. Skinner.
+Fonts: M PLUS Rounded 1c and Atkinson Hyperlegible (SIL Open Font License).</value>
+  </data>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Pack_MicrobanCredit" xml:space="preserve">
+    <value>Levels by David W. Skinner</value>
+  </data>
+</root>

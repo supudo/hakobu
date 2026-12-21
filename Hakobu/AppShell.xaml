@@ -1,0 +1,8 @@
+<Shell
+    x:Class="Hakobu.AppShell"
+    xmlns:local="clr-namespace:Hakobu"
+    Title="Hakobu"
+    Shell.NavBarIsVisible="False"
+    Shell.FlyoutBehavior="Disabled"
+    BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+</Shell>

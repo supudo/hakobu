@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Hakobu · Matcha & Shu chrome. Use with AppThemeBinding, e.g.
+         BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}" -->
+    <Color x:Key="BackgroundLight">#FFCCD5BA</Color>
+    <Color x:Key="BackgroundDark">#FF121713</Color>
+    <Color x:Key="SurfaceLight">#FFF8F9F2</Color>
+    <Color x:Key="SurfaceDark">#FF222622</Color>
+    <Color x:Key="SurfaceInsetLight">#FFEEF0E4</Color>
+    <Color x:Key="SurfaceInsetDark">#FF1A1E1A</Color>
+    <Color x:Key="TextLight">#FF232A24</Color>
+    <Color x:Key="TextDark">#FFEEF0E6</Color>
+    <Color x:Key="TextMutedLight">#FF4D5A4B</Color>
+    <Color x:Key="TextMutedDark">#FFA3A99F</Color>
+    <Color x:Key="CounterPanelLight">#FF3E5640</Color>
+    <Color x:Key="CounterPanelDark">#FF26352B</Color>
+    <Color x:Key="CounterPanelTextLight">#FFF3EFE2</Color>
+    <Color x:Key="CounterPanelTextDark">#FFEEF0E6</Color>
+    <Color x:Key="CounterPanelLabelLight">#FFCBD5BF</Color>
+    <Color x:Key="CounterPanelLabelDark">#FFB0BDAB</Color>
+    <Color x:Key="SecondaryButtonLight">#FFF4F1E6</Color>
+    <Color x:Key="SecondaryButtonDark">#FF1F2822</Color>
+    <Color x:Key="SecondaryButtonIconLight">#FF3E5640</Color>
+    <Color x:Key="SecondaryButtonIconDark">#FFB9D3A8</Color>
+    <Color x:Key="ButtonEdgeLight">#383E5640</Color>
+    <Color x:Key="ButtonEdgeDark">#2EB9D3A8</Color>
+    <Color x:Key="UndoLight">#FFB5473A</Color>
+    <Color x:Key="UndoDark">#FFC4503F</Color>
+    <Color x:Key="UndoTextLight">#FFFCF5EC</Color>
+    <Color x:Key="UndoTextDark">#FFFFF4EC</Color>
+    <Color x:Key="PrimaryActionLight">#FFA83F33</Color>
+    <Color x:Key="PrimaryActionDark">#FFA83F33</Color>
+    <Color x:Key="HairlineLight">#1F232A24</Color>
+    <Color x:Key="HairlineDark">#1FEEF0E6</Color>
+    <Color x:Key="ShadowLight">#3328321E</Color>
+    <Color x:Key="ShadowDark">#80000000</Color>
+    <Color x:Key="TrackLight">#29232A24</Color>
+    <Color x:Key="TrackDark">#2EEEF0E6</Color>
+    <Color x:Key="PipEmptyLight">#4CF3EFE2</Color>
+    <Color x:Key="PipEmptyDark">#38EEF0E6</Color>
+    <Color x:Key="DeskLight">#FFBCC6A8</Color>
+    <Color x:Key="DeskDark">#FF0B0E0C</Color>
+    <Color x:Key="MascotBodyLight">#FF3D5A8A</Color>
+    <Color x:Key="MascotBodyDark">#FF6F8FC4</Color>
+    <Color x:Key="MascotFeetLight">#FF2A4166</Color>
+    <Color x:Key="MascotFeetDark">#FF4A689A</Color>
+    <Color x:Key="MascotFaceLight">#FFF4EADB</Color>
+    <Color x:Key="MascotFaceDark">#FFF4EADB</Color>
+    <Color x:Key="WarningLight">#FF9A5B0E</Color>
+    <Color x:Key="WarningDark">#FFF0B95A</Color>
+    <Color x:Key="WarningBackgroundLight">#FFF6E7C9</Color>
+    <Color x:Key="WarningBackgroundDark">#FF3A2E17</Color>
+    <Color x:Key="PositiveLight">#FF3E5640</Color>
+    <Color x:Key="PositiveDark">#FFB9D3A8</Color>
+    <Color x:Key="ScrimLight">#73121713</Color>
+    <Color x:Key="ScrimDark">#99000000</Color>
+
+    <!-- Board, default theme (Matcha & Shu). Other pack themes: see PackThemes.cs -->
+    <Color x:Key="FloorLight">#FFE4E4CB</Color>
+    <Color x:Key="FloorDark">#FF272C27</Color>
+    <Color x:Key="FloorAltLight">#FFDBDCBF</Color>
+    <Color x:Key="FloorAltDark">#FF232822</Color>
+    <Color x:Key="WallLight">#FF3F4A44</Color>
+    <Color x:Key="WallDark">#FF4E5B54</Color>
+    <Color x:Key="BoxLight">#FFC9A46A</Color>
+    <Color x:Key="BoxDark">#FFD2AE73</Color>
+    <Color x:Key="BoxEdgeLight">#FF977643</Color>
+    <Color x:Key="BoxEdgeDark">#FF9A7944</Color>
+    <Color x:Key="CordLight">#FF2B3A55</Color>
+    <Color x:Key="CordDark">#FF263552</Color>
+    <Color x:Key="GoalLight">#FFB5473A</Color>
+    <Color x:Key="GoalDark">#FFDA6352</Color>
+    <Color x:Key="GoalEdgeLight">#FF86342A</Color>
+    <Color x:Key="GoalEdgeDark">#FFA6463A</Color>
+    <Color x:Key="SealLight">#FFF7F0E4</Color>
+    <Color x:Key="SealDark">#FFF7F0E4</Color>
+</ResourceDictionary>

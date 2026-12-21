@@ -1,0 +1,92 @@
+namespace Hakobu.Services;
+
+// Small persisted settings (Preferences). Each control has its own switch and at least one of
+// swipe, tap to walk, tap to push and arrows stays on: turning off the last one is refused.
+// A settings screen comes later; for now the Play screen's menu toggles these.
+public static class AppSettings {
+    private const string SwipeKey = "swipe";
+    private const string TapToWalkKey = "tap_to_walk";
+    private const string TapToPushKey = "tap_to_push";
+    private const string ArrowsKey = "arrows";
+    private const string LeftHandedKey = "left_handed";
+    private const string ReduceMotionKey = "reduce_motion";
+    private const string StuckWarningKey = "stuck_warning";
+    private const string AppearanceKey = "appearance";
+    private const string LastLevelKeyPrefix = "last_level_";
+
+    // Raised after any setting changes, so the open screen can re-apply them.
+    public static event Action? Changed;
+
+    public static bool Swipe {
+        get => Preferences.Default.Get(SwipeKey, true);
+        set => SetControl(SwipeKey, value);
+    }
+
+    public static bool TapToWalk {
+        get => Preferences.Default.Get(TapToWalkKey, true);
+        set => SetControl(TapToWalkKey, value);
+    }
+
+    public static bool TapToPush {
+        get => Preferences.Default.Get(TapToPushKey, false);
+        set => SetControl(TapToPushKey, value);
+    }
+
+    public static bool Arrows {
+        get => Preferences.Default.Get(ArrowsKey, false);
+        set => SetControl(ArrowsKey, value);
+    }
+
+    // Arrow pad on the left and the button row mirrored.
+    public static bool LeftHanded {
+        get => Preferences.Default.Get(LeftHandedKey, false);
+        set => Set(LeftHandedKey, value);
+    }
+
+    // Fades instead of slides. Off by default: MAUI has no portable API for the system setting yet.
+    public static bool ReduceMotion {
+        get => Preferences.Default.Get(ReduceMotionKey, false);
+        set => Set(ReduceMotionKey, value);
+    }
+
+    // Warns when a box is pushed into a corner away from a goal.
+    public static bool StuckWarning {
+        get => Preferences.Default.Get(StuckWarningKey, true);
+        set => Set(StuckWarningKey, value);
+    }
+
+    public static Appearance Appearance {
+        get => (Appearance)Preferences.Default.Get(AppearanceKey, (int)Appearance.System);
+        set {
+            Preferences.Default.Set(AppearanceKey, (int)value);
+            Changed?.Invoke();
+        }
+    }
+
+    // Index (in file order) of the last level played in a pack.
+    public static int LastLevelIndex(string packId) => Preferences.Default.Get(LastLevelKeyPrefix + packId, 0);
+
+    public static void SetLastLevelIndex(string packId, int index) => Preferences.Default.Set(LastLevelKeyPrefix + packId, index);
+
+    private static void Set(string key, bool value) {
+        Preferences.Default.Set(key, value);
+        Changed?.Invoke();
+    }
+
+    private static void SetControl(string key, bool value) {
+        if (!value && Preferences.Default.Get(key, false)) {
+            int on = (Swipe ? 1 : 0) + (TapToWalk ? 1 : 0) + (TapToPush ? 1 : 0) + (Arrows ? 1 : 0);
+            if (on <= 1) {
+                return;
+            }
+        }
+        Set(key, value);
+    }
+}
+
+// Stored as an int: append only.
+public enum Appearance {
+    System,
+    Light,
+    Dark,
+}
