@@ -120,6 +120,9 @@
         <Grid Grid.Row="4" x:Name="ButtonRow" Padding="16,0" ColumnDefinitions="56,*,56,56" ColumnSpacing="12" />
     </Grid>
 
+    <!-- Achievement unlocked: springs up from the bottom, above the button row -->
+    <controls:AchievementToast x:Name="UnlockToast" BottomInset="104" />
+
     <!-- Pause, settings, level select and credits: the in-app dialog over the whole screen -->
     <controls:Sheet x:Name="Sheet" />
     </Grid>

@@ -231,6 +231,60 @@ Fonts: M PLUS Rounded 1c and Atkinson Hyperlegible (SIL Open Font License).</val
   <data name="Settings_LightOrDark" xml:space="preserve">
     <value>Light or dark</value>
   </data>
+  <data name="Achievements_Title" xml:space="preserve">
+    <value>Achievements</value>
+  </data>
+  <data name="Achievements_Overline" xml:space="preserve">
+    <value>ACHIEVEMENT UNLOCKED</value>
+  </data>
+  <data name="Achievements_CountFormat" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Achievements_UnlockedWord" xml:space="preserve">
+    <value>unlocked</value>
+  </data>
+  <data name="Achievements_General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Achievements_ToastHint" xml:space="preserve">
+    <value>Opens your achievements</value>
+  </data>
+  <data name="Achievements_UnlockedA11yFormat" xml:space="preserve">
+    <value>Achievement unlocked: {0}. {1}.</value>
+  </data>
+  <data name="Achievements_ShareTitleFormat" xml:space="preserve">
+    <value>I earned “{0}” in Hakobu</value>
+  </data>
+  <data name="Achievements_ShareA11yFormat" xml:space="preserve">
+    <value>Share {0}</value>
+  </data>
+  <data name="Achievements_EarnedA11yFormat" xml:space="preserve">
+    <value>{0}. {1}. Earned {2}.</value>
+  </data>
+  <data name="Achievements_LockedA11yFormat" xml:space="preserve">
+    <value>{0}. {1}. {2} of {3}.</value>
+  </data>
+  <data name="Achievements_SyncedFormat" xml:space="preserve">
+    <value>synced with {0}</value>
+  </data>
+  <data name="Achievements_Leaderboards" xml:space="preserve">
+    <value>Leaderboards</value>
+  </data>
+  <data name="Achievements_OpenServiceFormat" xml:space="preserve">
+    <value>Open {0}</value>
+  </data>
+  <data name="Achievements_SignInFormat" xml:space="preserve">
+    <value>Sign in to {0}</value>
+  </data>
+  <data name="Home_Achievements" xml:space="preserve">
+    <value>Achievements</value>
+  </data>
+  <data name="Home_AchievementsSubFormat" xml:space="preserve">
+    <value>{0} of {1} unlocked</value>
+  </data>
+  <data name="Settings_About" xml:space="preserve">
+    <value>About</value>
+  </data>
   <data name="Settings_BoardStyle" xml:space="preserve">
     <value>Board style</value>
   </data>
@@ -278,9 +332,6 @@ Fonts: M PLUS Rounded 1c and Atkinson Hyperlegible (SIL Open Font License).</val
   </data>
   <data name="Home_LevelsSubFormat" xml:space="preserve">
     <value>{0} · {1} of {2} solved</value>
-  </data>
-  <data name="Home_CreditsSub" xml:space="preserve">
-    <value>Levels, fonts, thanks</value>
   </data>
   <data name="Levels_Solved" xml:space="preserve">
     <value>SOLVED</value>

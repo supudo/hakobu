@@ -624,6 +624,168 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Achievements.
+        /// </summary>
+        internal static string Achievements_Title {
+            get {
+                return ResourceManager.GetString("Achievements_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ACHIEVEMENT UNLOCKED.
+        /// </summary>
+        internal static string Achievements_Overline {
+            get {
+                return ResourceManager.GetString("Achievements_Overline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1}.
+        /// </summary>
+        internal static string Achievements_CountFormat {
+            get {
+                return ResourceManager.GetString("Achievements_CountFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to unlocked.
+        /// </summary>
+        internal static string Achievements_UnlockedWord {
+            get {
+                return ResourceManager.GetString("Achievements_UnlockedWord", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to General.
+        /// </summary>
+        internal static string Achievements_General {
+            get {
+                return ResourceManager.GetString("Achievements_General", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens your achievements.
+        /// </summary>
+        internal static string Achievements_ToastHint {
+            get {
+                return ResourceManager.GetString("Achievements_ToastHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Achievement unlocked: {0}. {1}..
+        /// </summary>
+        internal static string Achievements_UnlockedA11yFormat {
+            get {
+                return ResourceManager.GetString("Achievements_UnlockedA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I earned “{0}” in Hakobu.
+        /// </summary>
+        internal static string Achievements_ShareTitleFormat {
+            get {
+                return ResourceManager.GetString("Achievements_ShareTitleFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share {0}.
+        /// </summary>
+        internal static string Achievements_ShareA11yFormat {
+            get {
+                return ResourceManager.GetString("Achievements_ShareA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}. {1}. Earned {2}..
+        /// </summary>
+        internal static string Achievements_EarnedA11yFormat {
+            get {
+                return ResourceManager.GetString("Achievements_EarnedA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}. {1}. {2} of {3}..
+        /// </summary>
+        internal static string Achievements_LockedA11yFormat {
+            get {
+                return ResourceManager.GetString("Achievements_LockedA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to synced with {0}.
+        /// </summary>
+        internal static string Achievements_SyncedFormat {
+            get {
+                return ResourceManager.GetString("Achievements_SyncedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leaderboards.
+        /// </summary>
+        internal static string Achievements_Leaderboards {
+            get {
+                return ResourceManager.GetString("Achievements_Leaderboards", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open {0}.
+        /// </summary>
+        internal static string Achievements_OpenServiceFormat {
+            get {
+                return ResourceManager.GetString("Achievements_OpenServiceFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign in to {0}.
+        /// </summary>
+        internal static string Achievements_SignInFormat {
+            get {
+                return ResourceManager.GetString("Achievements_SignInFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Achievements.
+        /// </summary>
+        internal static string Home_Achievements {
+            get {
+                return ResourceManager.GetString("Home_Achievements", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} unlocked.
+        /// </summary>
+        internal static string Home_AchievementsSubFormat {
+            get {
+                return ResourceManager.GetString("Home_AchievementsSubFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About.
+        /// </summary>
+        internal static string Settings_About {
+            get {
+                return ResourceManager.GetString("Settings_About", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Board style.
         /// </summary>
         internal static string Settings_BoardStyle {
@@ -764,15 +926,6 @@ namespace Hakobu.Resources.Languages {
         internal static string Home_LevelsSubFormat {
             get {
                 return ResourceManager.GetString("Home_LevelsSubFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Levels, fonts, thanks.
-        /// </summary>
-        internal static string Home_CreditsSub {
-            get {
-                return ResourceManager.GetString("Home_CreditsSub", resourceCulture);
             }
         }
         

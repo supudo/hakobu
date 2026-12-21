@@ -10,6 +10,7 @@ public partial class Home : ContentPage {
     private bool _loaded;
     private Label? _levelsSub;
     private Label? _packsSub;
+    private Label? _achievementsSub;
 
     public Home() {
         InitializeComponent();
@@ -43,6 +44,7 @@ public partial class Home : ContentPage {
             await Art.LoadAsync();
             Art.Redraw(this);
             BuildTiles();
+            _ = StartGameServicesAsync();
         }
         _all = await LevelLibrary.GetAllAsync();
         var last = PackCatalog.Get(AppSettings.LastPack);
@@ -118,6 +120,22 @@ public partial class Home : ContentPage {
         if (_packsSub != null) {
             _packsSub.Text = string.Format(AppLanguages.Home_PacksSubFormat, owned.Count, _all.Count);
         }
+        _ = UpdateAchievementsAsync();
+    }
+
+    // Game Center / Play Games sign-in once per launch, after the first, quiet achievement check.
+    private static async Task StartGameServicesAsync() {
+        await AchievementBook.EnsureReadyAsync();
+        await GameServices.StartAsync();
+    }
+
+    // The tile's "3 of 18 unlocked". New unlocks are stored and shown by Play; Home only runs the first, quiet check.
+    private async Task UpdateAchievementsAsync() {
+        await AchievementBook.EnsureReadyAsync();
+        var states = await AchievementBook.GetAsync();
+        if (_achievementsSub != null) {
+            _achievementsSub.Text = string.Format(AppLanguages.Home_AchievementsSubFormat, states.Count(s => s.IsEarned), states.Count);
+        }
     }
 
     private void OnTrackSized(object? sender, EventArgs e) {
@@ -136,7 +154,8 @@ public partial class Home : ContentPage {
         await Sheet.ShowAsync(page);
     }
 
-    // Levels (the current pack's level select) in the panel green; Packs, Store and Credits on the surface colour.
+    // Levels (the current pack's level select) in the panel green; Packs, Store and Achievements on the surface colour.
+    // Credits are in Settings.
     private void BuildTiles() {
         var levels = Tile("ic_box", AppLanguages.Home_Levels, "", panel: true, out _levelsSub);
         levels.Activated += async (_, _) => await Navigation.PushAsync(new Levels(_pack!));
@@ -144,13 +163,13 @@ public partial class Home : ContentPage {
         packs.Activated += async (_, _) => await Navigation.PushAsync(new Packs());
         var store = Tile("ic_bag", AppLanguages.Home_Store, AppLanguages.Home_StoreSub, panel: false, out _);
         store.Activated += async (_, _) => await Navigation.PushAsync(new Store());
-        var credits = Tile("ic_heart", AppLanguages.Menu_Credits, AppLanguages.Home_CreditsSub, panel: false, out _);
-        credits.Activated += async (_, _) => await OpenSheetAsync(SheetPages.Credits(Sheet, Sheet.CloseAsync, close: true));
+        var achievements = Tile("ic_trophy", AppLanguages.Home_Achievements, "", panel: false, out _achievementsSub);
+        achievements.Activated += async (_, _) => await Navigation.PushAsync(new Achievements());
         Tiles.RowDefinitions = new RowDefinitionCollection(new(GridLength.Auto), new(GridLength.Auto));
         Tiles.Add(levels, 0, 0);
         Tiles.Add(packs, 1, 0);
         Tiles.Add(store, 0, 1);
-        Tiles.Add(credits, 1, 1);
+        Tiles.Add(achievements, 1, 1);
         Art.Redraw(Tiles);
     }
 

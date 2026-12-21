@@ -39,6 +39,8 @@ public partial class Play : ContentPage {
         InitializeComponent();
         BuildButtons();
         BuildPad();
+        UnlockToast.Opened += async (_, a) => await Navigation.PushAsync(new Achievements(a.Id));
+        UnlockToast.BottomInsetSource = () => Height - TopOf(PadRow.IsVisible ? PadRow : ButtonRow) + 12;
 
         Board.Theme = pack.Theme;
         Board.Swiped += OnSwiped;
@@ -77,6 +79,8 @@ public partial class Play : ContentPage {
         base.OnDisappearing();
         Board.Pause();
         SaveGame();
+        AchievementBook.Flush();
+        UnlockToast.Clear();
     }
 
     // Levels are numbered by their position in the pack file, not by the number written in it.
@@ -91,6 +95,7 @@ public partial class Play : ContentPage {
         AppSettings.LastPack = _pack.Id;
         var level = _pack.Levels[_index];
         _game = new GameState(level);
+        _usedUndo = _usedHint = false;
         _solving = false;
         _solverSolution = null;
         _elapsed.Reset();
@@ -219,6 +224,12 @@ public partial class Play : ContentPage {
     }
 
     private void AfterStep(MoveResult r) {
+        if (r.IsUndo) {
+            _usedUndo = true;
+            AchievementBook.AddUndo();
+        } else if (r.Kind == MoveKind.Push) {
+            AchievementBook.AddPush();
+        }
         StartClock();
         SaveGame();
         Board.SetHint(null, null);
@@ -247,6 +258,7 @@ public partial class Play : ContentPage {
         Refresh();
         SemanticScreenReader.Default.Announce(string.Format(AppLanguages.Play_SolvedAnnounceFormat, Counts.Moves(_game.Moves), Counts.Pushes(_game.Pushes)));
         RecordSolved();
+        _ = CheckAchievementsAsync();
         await Board.AnimateSolvedAsync();
         ShowToast(ToastKind.Solved, string.Format(AppLanguages.Play_SolvedToastFormat, Counts.Moves(_game.Moves), Counts.Pushes(_game.Pushes), TimeValue.Text), null, null);
         await Task.Delay((int)HakobuDurations.SolvedNextLevelPause);
@@ -257,18 +269,44 @@ public partial class Play : ContentPage {
         LoadLevel(_index + 1, resume: true);
     }
 
+    // A view's top edge in page coordinates.
+    private static double TopOf(VisualElement view) {
+        double y = 0;
+        for (Element? e = view; e is VisualElement v and not Page; e = e.Parent) {
+            y += v.Y + v.TranslationY;
+        }
+        return y;
+    }
+
+    // Undo or a hint used in this attempt (achievements: "Clean hands", "On your own").
+    private bool _usedUndo, _usedHint;
+
+    // New achievements pop up from the bottom; they stay on screen over the next level.
+    private async Task CheckAchievementsAsync() {
+        var fresh = await AchievementBook.CheckAsync();
+        _ = GameServices.SyncAsync();   // unlocks, steps and the leaderboard totals
+        if (fresh.Count > 0) {
+            UnlockToast.ReduceMotion = AppSettings.ReduceMotion;
+            UnlockToast.Show(fresh);
+        }
+    }
+
     // Stores the result, and the fewest pushes for the stars when it isn't known yet (solved off the UI thread).
     private void RecordSolved() {
         var pack = _pack!;
         int index = _index;
         Progress.RecordSolved(pack.Id, index, _game!.Moves, _game.Pushes);
+        AchievementBook.RecordSolve(_usedUndo, _usedHint);
         Progress.ClearSaved(pack.Id);
         var level = pack.Levels[index];
         if (Progress.FewestPushes(pack.Id, index) == null && level.BoxCount <= Progress.SolverMaxBoxes) {
             _ = Task.Run(() => {
                 var pushes = Solver.SolvePushes(new GameState(level));
                 if (pushes != null) {
-                    MainThread.BeginInvokeOnMainThread(() => Progress.SetFewestPushes(pack.Id, index, pushes.Count));
+                    MainThread.BeginInvokeOnMainThread(() => {
+                        Progress.SetFewestPushes(pack.Id, index, pushes.Count);
+                        _ = CheckAchievementsAsync();   // the stars may complete one
+                    });
                 }
             });
         }
@@ -419,6 +457,7 @@ public partial class Play : ContentPage {
             ShowToast(ToastKind.Info, AppLanguages.Play_HintNone, null, null);
             return;
         }
+        _usedHint = true;
         var walk = game.PathTo(hint.Stand);
         Board.SetHint(hint, walk);
         var dir = hint.Dir switch {
@@ -440,6 +479,7 @@ public partial class Play : ContentPage {
         _queue.Clear();
         _queue.Enqueue(() => {
             _game.Restart();
+            _usedUndo = _usedHint = false;
             _elapsed.Reset();
             _timeBase = TimeSpan.Zero;
             SaveGame();

@@ -231,6 +231,60 @@
   <data name="Settings_LightOrDark" xml:space="preserve">
     <value>Светла или тъмна</value>
   </data>
+  <data name="Achievements_Title" xml:space="preserve">
+    <value>Постижения</value>
+  </data>
+  <data name="Achievements_Overline" xml:space="preserve">
+    <value>ОТКЛЮЧЕНО ПОСТИЖЕНИЕ</value>
+  </data>
+  <data name="Achievements_CountFormat" xml:space="preserve">
+    <value>{0} от {1}</value>
+  </data>
+  <data name="Achievements_UnlockedWord" xml:space="preserve">
+    <value>отключени</value>
+  </data>
+  <data name="Achievements_General" xml:space="preserve">
+    <value>Общи</value>
+  </data>
+  <data name="Achievements_ToastHint" xml:space="preserve">
+    <value>Отваря постиженията</value>
+  </data>
+  <data name="Achievements_UnlockedA11yFormat" xml:space="preserve">
+    <value>Отключено постижение: {0}. {1}.</value>
+  </data>
+  <data name="Achievements_ShareTitleFormat" xml:space="preserve">
+    <value>Спечелих „{0}“ в Hakobu</value>
+  </data>
+  <data name="Achievements_ShareA11yFormat" xml:space="preserve">
+    <value>Сподели {0}</value>
+  </data>
+  <data name="Achievements_EarnedA11yFormat" xml:space="preserve">
+    <value>{0}. {1}. Спечелено на {2}.</value>
+  </data>
+  <data name="Achievements_LockedA11yFormat" xml:space="preserve">
+    <value>{0}. {1}. {2} от {3}.</value>
+  </data>
+  <data name="Achievements_SyncedFormat" xml:space="preserve">
+    <value>синхронизирани с {0}</value>
+  </data>
+  <data name="Achievements_Leaderboards" xml:space="preserve">
+    <value>Класации</value>
+  </data>
+  <data name="Achievements_OpenServiceFormat" xml:space="preserve">
+    <value>Отвори {0}</value>
+  </data>
+  <data name="Achievements_SignInFormat" xml:space="preserve">
+    <value>Вход в {0}</value>
+  </data>
+  <data name="Home_Achievements" xml:space="preserve">
+    <value>Постижения</value>
+  </data>
+  <data name="Home_AchievementsSubFormat" xml:space="preserve">
+    <value>{0} от {1} отключени</value>
+  </data>
+  <data name="Settings_About" xml:space="preserve">
+    <value>За играта</value>
+  </data>
   <data name="Settings_BoardStyle" xml:space="preserve">
     <value>Стил на полето</value>
   </data>
@@ -278,9 +332,6 @@
   </data>
   <data name="Home_LevelsSubFormat" xml:space="preserve">
     <value>{0} · {1} от {2} решени</value>
-  </data>
-  <data name="Home_CreditsSub" xml:space="preserve">
-    <value>Нива, шрифтове, благодарности</value>
   </data>
   <data name="Levels_Solved" xml:space="preserve">
     <value>РЕШЕНИ</value>

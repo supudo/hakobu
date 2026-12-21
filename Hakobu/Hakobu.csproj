@@ -57,6 +57,19 @@
 		<PackageReference Include="Svg.Skia" Version="6.0.0" />
 	</ItemGroup>
 
+	<!-- Game Center needs its entitlement on iOS -->
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<CodesignEntitlements>Platforms\iOS\Entitlements.plist</CodesignEntitlements>
+	</PropertyGroup>
+
+	<!-- Google Play Games Services v2 (achievements, leaderboards): Android only -->
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<PackageReference Include="Xamarin.GooglePlayServices.Games.V2" Version="122.1.0.2" />
+		<!-- Its older AndroidX -ktx packages clash with the newer AndroidX that MAUI brings (classes defined twice) -->
+		<PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.1" />
+		<PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.7.0" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<Compile Update="Resources\Languages\AppLanguages.Designer.cs">
 			<DesignTime>True</DesignTime>

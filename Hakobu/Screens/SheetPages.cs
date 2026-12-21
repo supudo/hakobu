@@ -60,7 +60,11 @@ public static class SheetPages {
                         1 => Appearance.Dark,
                         _ => Appearance.System,
                     }),
-                BoardStyleRow()));
+                BoardStyleRow()),
+            // From Home (close) the sheet has no other way to the credits.
+            close ? Sheet.Caption(AppLanguages.Settings_About) : new ContentView { IsVisible = false },
+            close ? Sheet.Group(Sheet.RowButton("ic_heart", AppLanguages.Menu_Credits,
+                () => sheet.SwapAsync(Credits(sheet, () => sheet.SwapAsync(Settings(sheet, back, close)))))) : new ContentView { IsVisible = false });
     }
 
     // The board style of the free packs, each choice shown as a small board in that style.
