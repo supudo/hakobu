@@ -61,6 +61,8 @@ public static class HakobuEasing {
     /// <summary>Seal, rings, stamps.</summary>
     public static readonly Easing Settle = CubicBezier.Create(.2, .8, .3, 1);
     public static readonly Easing EaseOut = CubicBezier.Create(0, 0, .58, 1);
+    /// <summary>Exits (the achievement pop-up leaving): Step mirrored. The board writes (.64, .39, .78, 0); the mirror of Step is this.</summary>
+    public static readonly Easing EaseIn = CubicBezier.Create(.64, 0, .78, .39);
     /// <summary>Idle breathing and blink.</summary>
     public static readonly Easing EaseInOut = CubicBezier.Create(.42, 0, .58, 1);
 }
@@ -104,6 +106,15 @@ public static class HakobuDurations {
     public const uint SolvedGlowDelay = 340;
     public const uint SolvedNextLevelPause = 700; // after the solve animation, before the next level loads
     public const uint Toast = 2600;
+    public const uint AchArrive = 420;        // achievement pop-up: +124 → −8 (230 ms) → 0, Settle; opacity in 150 ms
+    public const uint AchBadgePopDelay = 180; // badge 60 % → 112 % → 100 % over 320 ms; haptic here
+    public const uint AchBadgePop = 320;
+    public const uint AchSparksDelay = 260;   // six sparks fly 30–36 pt out over 520 ms, Ease-out
+    public const uint AchSparks = 520;
+    public const uint AchHold = 3000;
+    public const uint AchLeave = 240;         // +124, Ease-in; fades over the last 120 ms
+    public const uint AchQueueGap = 160;      // the next card arrives 160 ms after the last leaves
+    public const uint AchReducedFade = 200;   // Reduce motion: fade in 200, hold 3 s, fade out 200
     public const uint TilePulse = 2000;       // current level tile: a goal-red ring grows 6 px and fades, then returns
     public const double TilePulseSpread = 6;
 }

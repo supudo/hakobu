@@ -70,6 +70,15 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Solved a level without using undo.
+        /// </summary>
+        internal static string Ach_CleanHands_Shared {
+            get {
+                return ResourceManager.GetString("Ach_CleanHands_Shared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Clean hands.
         /// </summary>
         internal static string Ach_CleanHands_Title {
@@ -88,7 +97,16 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Pack finished.
+        ///   Looks up a localized string similar to Solved every level in a pack.
+        /// </summary>
+        internal static string Ach_FirstPack_Shared {
+            get {
+                return ResourceManager.GetString("Ach_FirstPack_Shared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Full set.
         /// </summary>
         internal static string Ach_FirstPack_Title {
             get {
@@ -102,6 +120,15 @@ namespace Hakobu.Resources.Languages {
         internal static string Ach_FirstSolve_Desc {
             get {
                 return ResourceManager.GetString("Ach_FirstSolve_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved my first level.
+        /// </summary>
+        internal static string Ach_FirstSolve_Shared {
+            get {
+                return ResourceManager.GetString("Ach_FirstSolve_Shared", resourceCulture);
             }
         }
         
@@ -394,6 +421,15 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Solved a level after midnight.
+        /// </summary>
+        internal static string Ach_NightOwl_Shared {
+            get {
+                return ResourceManager.GetString("Ach_NightOwl_Shared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Night owl.
         /// </summary>
         internal static string Ach_NightOwl_Title {
@@ -453,6 +489,15 @@ namespace Hakobu.Resources.Languages {
         internal static string Ach_NoHint10_Desc {
             get {
                 return ResourceManager.GetString("Ach_NoHint10_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved 10 levels without a hint.
+        /// </summary>
+        internal static string Ach_NoHint10_Shared {
+            get {
+                return ResourceManager.GetString("Ach_NoHint10_Shared", resourceCulture);
             }
         }
         
@@ -565,11 +610,29 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Solved every level in {0}.
+        /// </summary>
+        internal static string Ach_PackDone_SharedFormat {
+            get {
+                return ResourceManager.GetString("Ach_PackDone_SharedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Solve a level in {0}.
         /// </summary>
         internal static string Ach_PackFirst_DescFormat {
             get {
                 return ResourceManager.GetString("Ach_PackFirst_DescFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved a level in {0}.
+        /// </summary>
+        internal static string Ach_PackFirst_SharedFormat {
+            get {
+                return ResourceManager.GetString("Ach_PackFirst_SharedFormat", resourceCulture);
             }
         }
         
@@ -583,11 +646,29 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Solved {0} levels in {1}.
+        /// </summary>
+        internal static string Ach_PackHalf_SharedFormat {
+            get {
+                return ResourceManager.GetString("Ach_PackHalf_SharedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Solve every level in {0} in its fewest pushes.
         /// </summary>
         internal static string Ach_PackPerfect_DescFormat {
             get {
                 return ResourceManager.GetString("Ach_PackPerfect_DescFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved every level in {0} in its fewest pushes.
+        /// </summary>
+        internal static string Ach_PackPerfect_SharedFormat {
+            get {
+                return ResourceManager.GetString("Ach_PackPerfect_SharedFormat", resourceCulture);
             }
         }
         
@@ -601,11 +682,29 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Solved the last level of {0}.
+        /// </summary>
+        internal static string Ach_PackSummit_SharedFormat {
+            get {
+                return ResourceManager.GetString("Ach_PackSummit_SharedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Match the fewest pushes 10 times.
         /// </summary>
         internal static string Ach_Perfect10_Desc {
             get {
                 return ResourceManager.GetString("Ach_Perfect10_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Matched the fewest pushes 10 times.
+        /// </summary>
+        internal static string Ach_Perfect10_Shared {
+            get {
+                return ResourceManager.GetString("Ach_Perfect10_Shared", resourceCulture);
             }
         }
         
@@ -628,7 +727,16 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Heavy lifter.
+        ///   Looks up a localized string similar to Pushed 1,000 boxes.
+        /// </summary>
+        internal static string Ach_Pushes1000_Shared {
+            get {
+                return ResourceManager.GetString("Ach_Pushes1000_Shared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Strong arms.
         /// </summary>
         internal static string Ach_Pushes1000_Title {
             get {
@@ -646,7 +754,16 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Getting the hang.
+        ///   Looks up a localized string similar to Solved 10 levels.
+        /// </summary>
+        internal static string Ach_Solved10_Shared {
+            get {
+                return ResourceManager.GetString("Ach_Solved10_Shared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ten down.
         /// </summary>
         internal static string Ach_Solved10_Title {
             get {
@@ -664,7 +781,16 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Head mover.
+        ///   Looks up a localized string similar to Solved 100 levels.
+        /// </summary>
+        internal static string Ach_Solved100_Shared {
+            get {
+                return ResourceManager.GetString("Ach_Solved100_Shared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A hundred homes.
         /// </summary>
         internal static string Ach_Solved100_Title {
             get {
@@ -682,7 +808,16 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Hakobu master.
+        ///   Looks up a localized string similar to Solved 250 levels.
+        /// </summary>
+        internal static string Ach_Solved250_Shared {
+            get {
+                return ResourceManager.GetString("Ach_Solved250_Shared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Long road.
         /// </summary>
         internal static string Ach_Solved250_Title {
             get {
@@ -700,11 +835,74 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Warehouse hand.
+        ///   Looks up a localized string similar to Solved 50 levels.
+        /// </summary>
+        internal static string Ach_Solved50_Shared {
+            get {
+                return ResourceManager.GetString("Ach_Solved50_Shared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fifty carried.
         /// </summary>
         internal static string Ach_Solved50_Title {
             get {
                 return ResourceManager.GetString("Ach_Solved50_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve 500 levels.
+        /// </summary>
+        internal static string Ach_Solved500_Desc {
+            get {
+                return ResourceManager.GetString("Ach_Solved500_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved 500 levels.
+        /// </summary>
+        internal static string Ach_Solved500_Shared {
+            get {
+                return ResourceManager.GetString("Ach_Solved500_Shared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The long haul.
+        /// </summary>
+        internal static string Ach_Solved500_Title {
+            get {
+                return ResourceManager.GetString("Ach_Solved500_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve all {0} levels in Hakobu.
+        /// </summary>
+        internal static string Ach_SolvedAll_DescFormat {
+            get {
+                return ResourceManager.GetString("Ach_SolvedAll_DescFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved all {0} levels in Hakobu.
+        /// </summary>
+        internal static string Ach_SolvedAll_Shared {
+            get {
+                return ResourceManager.GetString("Ach_SolvedAll_Shared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Every box home.
+        /// </summary>
+        internal static string Ach_SolvedAll_Title {
+            get {
+                return ResourceManager.GetString("Ach_SolvedAll_Title", resourceCulture);
             }
         }
         
@@ -714,6 +912,15 @@ namespace Hakobu.Resources.Languages {
         internal static string Ach_Streak7_Desc {
             get {
                 return ResourceManager.GetString("Ach_Streak7_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kept a 7-day streak.
+        /// </summary>
+        internal static string Ach_Streak7_Shared {
+            get {
+                return ResourceManager.GetString("Ach_Streak7_Shared", resourceCulture);
             }
         }
         
@@ -777,6 +984,15 @@ namespace Hakobu.Resources.Languages {
         internal static string Ach_Undos1000_Desc {
             get {
                 return ResourceManager.GetString("Ach_Undos1000_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Undid 1,000 moves.
+        /// </summary>
+        internal static string Ach_Undos1000_Shared {
+            get {
+                return ResourceManager.GetString("Ach_Undos1000_Shared", resourceCulture);
             }
         }
         
@@ -880,6 +1096,15 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Opens the details.
+        /// </summary>
+        internal static string Achievements_CardHint {
+            get {
+                return ResourceManager.GetString("Achievements_CardHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} of {1}.
         /// </summary>
         internal static string Achievements_CountFormat {
@@ -894,6 +1119,15 @@ namespace Hakobu.Resources.Languages {
         internal static string Achievements_EarnedA11yFormat {
             get {
                 return ResourceManager.GetString("Achievements_EarnedA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Earned {0}.
+        /// </summary>
+        internal static string Achievements_EarnedDateFormat {
+            get {
+                return ResourceManager.GetString("Achievements_EarnedDateFormat", resourceCulture);
             }
         }
         
@@ -916,11 +1150,74 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Locked.
+        /// </summary>
+        internal static string Achievements_Locked {
+            get {
+                return ResourceManager.GetString("Achievements_Locked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0}. {1}. {2} of {3}..
         /// </summary>
         internal static string Achievements_LockedA11yFormat {
             get {
                 return ResourceManager.GetString("Achievements_LockedA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Locked achievements can&apos;t be shared yet..
+        /// </summary>
+        internal static string Achievements_LockedNote {
+            get {
+                return ResourceManager.GetString("Achievements_LockedNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} more achievements unlocked..
+        /// </summary>
+        internal static string Achievements_MoreA11yFormat {
+            get {
+                return ResourceManager.GetString("Achievements_MoreA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See them all in Achievements.
+        /// </summary>
+        internal static string Achievements_MoreDesc {
+            get {
+                return ResourceManager.GetString("Achievements_MoreDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to +{0} more achievements.
+        /// </summary>
+        internal static string Achievements_MoreFormat {
+            get {
+                return ResourceManager.GetString("Achievements_MoreFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ACHIEVEMENTS UNLOCKED.
+        /// </summary>
+        internal static string Achievements_MoreOverline {
+            get {
+                return ResourceManager.GetString("Achievements_MoreOverline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not earned yet.
+        /// </summary>
+        internal static string Achievements_NotEarned {
+            get {
+                return ResourceManager.GetString("Achievements_NotEarned", resourceCulture);
             }
         }
         
@@ -943,6 +1240,42 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} pack.
+        /// </summary>
+        internal static string Achievements_PackChipFormat {
+            get {
+                return ResourceManager.GetString("Achievements_PackChipFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Progress.
+        /// </summary>
+        internal static string Achievements_Progress {
+            get {
+                return ResourceManager.GetString("Achievements_Progress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1} of {2} unlocked.
+        /// </summary>
+        internal static string Achievements_SectionA11yFormat {
+            get {
+                return ResourceManager.GetString("Achievements_SectionA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share.
+        /// </summary>
+        internal static string Achievements_Share {
+            get {
+                return ResourceManager.GetString("Achievements_Share", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Share {0}.
         /// </summary>
         internal static string Achievements_ShareA11yFormat {
@@ -952,11 +1285,101 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Share as.
+        /// </summary>
+        internal static string Achievements_ShareAsTitle {
+            get {
+                return ResourceManager.GetString("Achievements_ShareAsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Square.
+        /// </summary>
+        internal static string Achievements_ShareSquare {
+            get {
+                return ResourceManager.GetString("Achievements_ShareSquare", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1080 × 1080, for posts and chats.
+        /// </summary>
+        internal static string Achievements_ShareSquareDesc {
+            get {
+                return ResourceManager.GetString("Achievements_ShareSquareDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Story.
+        /// </summary>
+        internal static string Achievements_ShareStory {
+            get {
+                return ResourceManager.GetString("Achievements_ShareStory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1080 × 1920, for stories.
+        /// </summary>
+        internal static string Achievements_ShareStoryDesc {
+            get {
+                return ResourceManager.GetString("Achievements_ShareStoryDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 運ぶ · a calm box-pushing puzzle.
+        /// </summary>
+        internal static string Achievements_ShareTagline {
+            get {
+                return ResourceManager.GetString("Achievements_ShareTagline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to I earned “{0}” in Hakobu.
         /// </summary>
         internal static string Achievements_ShareTitleFormat {
             get {
                 return ResourceManager.GetString("Achievements_ShareTitleFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Achievement. {0}. {1}. Earned {2}..
+        /// </summary>
+        internal static string Achievements_SheetEarnedA11yFormat {
+            get {
+                return ResourceManager.GetString("Achievements_SheetEarnedA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Locked. {0}. {1}. Progress {2} of {3}..
+        /// </summary>
+        internal static string Achievements_SheetLockedA11yFormat {
+            get {
+                return ResourceManager.GetString("Achievements_SheetLockedA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to LOCKED.
+        /// </summary>
+        internal static string Achievements_SheetLockedOverline {
+            get {
+                return ResourceManager.GetString("Achievements_SheetLockedOverline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ACHIEVEMENT.
+        /// </summary>
+        internal static string Achievements_SheetOverline {
+            get {
+                return ResourceManager.GetString("Achievements_SheetOverline", resourceCulture);
             }
         }
         

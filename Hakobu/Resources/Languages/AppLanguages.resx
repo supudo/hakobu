@@ -833,25 +833,25 @@ In Settings you can move the arrows and buttons for the left hand, use short fad
     <value>Solve your first level</value>
   </data>
   <data name="Ach_Solved10_Title" xml:space="preserve">
-    <value>Getting the hang</value>
+    <value>Ten down</value>
   </data>
   <data name="Ach_Solved10_Desc" xml:space="preserve">
     <value>Solve 10 levels</value>
   </data>
   <data name="Ach_Solved50_Title" xml:space="preserve">
-    <value>Warehouse hand</value>
+    <value>Fifty carried</value>
   </data>
   <data name="Ach_Solved50_Desc" xml:space="preserve">
     <value>Solve 50 levels</value>
   </data>
   <data name="Ach_Solved100_Title" xml:space="preserve">
-    <value>Head mover</value>
+    <value>A hundred homes</value>
   </data>
   <data name="Ach_Solved100_Desc" xml:space="preserve">
     <value>Solve 100 levels</value>
   </data>
   <data name="Ach_Solved250_Title" xml:space="preserve">
-    <value>Hakobu master</value>
+    <value>Long road</value>
   </data>
   <data name="Ach_Solved250_Desc" xml:space="preserve">
     <value>Solve 250 levels</value>
@@ -887,7 +887,7 @@ In Settings you can move the arrows and buttons for the left hand, use short fad
     <value>Keep a 7-day streak</value>
   </data>
   <data name="Ach_Pushes1000_Title" xml:space="preserve">
-    <value>Heavy lifter</value>
+    <value>Strong arms</value>
   </data>
   <data name="Ach_Pushes1000_Desc" xml:space="preserve">
     <value>Push 1,000 boxes</value>
@@ -899,7 +899,7 @@ In Settings you can move the arrows and buttons for the left hand, use short fad
     <value>Undo 1,000 moves</value>
   </data>
   <data name="Ach_FirstPack_Title" xml:space="preserve">
-    <value>Pack finished</value>
+    <value>Full set</value>
   </data>
   <data name="Ach_FirstPack_Desc" xml:space="preserve">
     <value>Solve every level in a pack</value>
@@ -1104,5 +1104,146 @@ In Settings you can move the arrows and buttons for the left hand, use short fad
   </data>
   <data name="Store_MetaTaglineFormat" xml:space="preserve">
     <value>{0} · {1}</value>
+  </data>
+  <data name="Ach_Solved500_Title" xml:space="preserve">
+    <value>The long haul</value>
+  </data>
+  <data name="Ach_Solved500_Desc" xml:space="preserve">
+    <value>Solve 500 levels</value>
+  </data>
+  <data name="Ach_SolvedAll_Title" xml:space="preserve">
+    <value>Every box home</value>
+  </data>
+  <data name="Ach_SolvedAll_DescFormat" xml:space="preserve">
+    <value>Solve all {0} levels in Hakobu</value>
+  </data>
+  <data name="Ach_FirstSolve_Shared" xml:space="preserve">
+    <value>Solved my first level</value>
+  </data>
+  <data name="Ach_Solved10_Shared" xml:space="preserve">
+    <value>Solved 10 levels</value>
+  </data>
+  <data name="Ach_Solved50_Shared" xml:space="preserve">
+    <value>Solved 50 levels</value>
+  </data>
+  <data name="Ach_Solved100_Shared" xml:space="preserve">
+    <value>Solved 100 levels</value>
+  </data>
+  <data name="Ach_Solved250_Shared" xml:space="preserve">
+    <value>Solved 250 levels</value>
+  </data>
+  <data name="Ach_Solved500_Shared" xml:space="preserve">
+    <value>Solved 500 levels</value>
+  </data>
+  <data name="Ach_SolvedAll_Shared" xml:space="preserve">
+    <value>Solved all {0} levels in Hakobu</value>
+  </data>
+  <data name="Ach_CleanHands_Shared" xml:space="preserve">
+    <value>Solved a level without using undo</value>
+  </data>
+  <data name="Ach_NoHint10_Shared" xml:space="preserve">
+    <value>Solved 10 levels without a hint</value>
+  </data>
+  <data name="Ach_Perfect10_Shared" xml:space="preserve">
+    <value>Matched the fewest pushes 10 times</value>
+  </data>
+  <data name="Ach_NightOwl_Shared" xml:space="preserve">
+    <value>Solved a level after midnight</value>
+  </data>
+  <data name="Ach_Streak7_Shared" xml:space="preserve">
+    <value>Kept a 7-day streak</value>
+  </data>
+  <data name="Ach_Pushes1000_Shared" xml:space="preserve">
+    <value>Pushed 1,000 boxes</value>
+  </data>
+  <data name="Ach_Undos1000_Shared" xml:space="preserve">
+    <value>Undid 1,000 moves</value>
+  </data>
+  <data name="Ach_FirstPack_Shared" xml:space="preserve">
+    <value>Solved every level in a pack</value>
+  </data>
+  <data name="Ach_PackFirst_SharedFormat" xml:space="preserve">
+    <value>Solved a level in {0}</value>
+  </data>
+  <data name="Ach_PackHalf_SharedFormat" xml:space="preserve">
+    <value>Solved {0} levels in {1}</value>
+  </data>
+  <data name="Ach_PackDone_SharedFormat" xml:space="preserve">
+    <value>Solved every level in {0}</value>
+  </data>
+  <data name="Ach_PackPerfect_SharedFormat" xml:space="preserve">
+    <value>Solved every level in {0} in its fewest pushes</value>
+  </data>
+  <data name="Ach_PackSummit_SharedFormat" xml:space="preserve">
+    <value>Solved the last level of {0}</value>
+  </data>
+  <data name="Achievements_Locked" xml:space="preserve">
+    <value>Locked</value>
+  </data>
+  <data name="Achievements_SheetOverline" xml:space="preserve">
+    <value>ACHIEVEMENT</value>
+  </data>
+  <data name="Achievements_SheetLockedOverline" xml:space="preserve">
+    <value>LOCKED</value>
+  </data>
+  <data name="Achievements_EarnedDateFormat" xml:space="preserve">
+    <value>Earned {0}</value>
+  </data>
+  <data name="Achievements_NotEarned" xml:space="preserve">
+    <value>Not earned yet</value>
+  </data>
+  <data name="Achievements_Progress" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="Achievements_LockedNote" xml:space="preserve">
+    <value>Locked achievements can't be shared yet.</value>
+  </data>
+  <data name="Achievements_Share" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="Achievements_ShareAsTitle" xml:space="preserve">
+    <value>Share as</value>
+  </data>
+  <data name="Achievements_ShareSquare" xml:space="preserve">
+    <value>Square</value>
+  </data>
+  <data name="Achievements_ShareSquareDesc" xml:space="preserve">
+    <value>1080 × 1080, for posts and chats</value>
+  </data>
+  <data name="Achievements_ShareStory" xml:space="preserve">
+    <value>Story</value>
+  </data>
+  <data name="Achievements_ShareStoryDesc" xml:space="preserve">
+    <value>1080 × 1920, for stories</value>
+  </data>
+  <data name="Achievements_PackChipFormat" xml:space="preserve">
+    <value>{0} pack</value>
+  </data>
+  <data name="Achievements_ShareTagline" xml:space="preserve">
+    <value>運ぶ · a calm box-pushing puzzle</value>
+  </data>
+  <data name="Achievements_MoreOverline" xml:space="preserve">
+    <value>ACHIEVEMENTS UNLOCKED</value>
+  </data>
+  <data name="Achievements_MoreFormat" xml:space="preserve">
+    <value>+{0} more achievements</value>
+  </data>
+  <data name="Achievements_MoreDesc" xml:space="preserve">
+    <value>See them all in Achievements</value>
+  </data>
+  <data name="Achievements_MoreA11yFormat" xml:space="preserve">
+    <value>{0} more achievements unlocked.</value>
+  </data>
+  <data name="Achievements_CardHint" xml:space="preserve">
+    <value>Opens the details</value>
+  </data>
+  <data name="Achievements_SectionA11yFormat" xml:space="preserve">
+    <value>{0}, {1} of {2} unlocked</value>
+  </data>
+  <data name="Achievements_SheetEarnedA11yFormat" xml:space="preserve">
+    <value>Achievement. {0}. {1}. Earned {2}.</value>
+  </data>
+  <data name="Achievements_SheetLockedA11yFormat" xml:space="preserve">
+    <value>Locked. {0}. {1}. Progress {2} of {3}.</value>
   </data>
 </root>

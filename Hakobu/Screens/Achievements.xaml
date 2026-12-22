@@ -7,7 +7,7 @@
              SafeAreaEdges="None"
              BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
 
-    <!-- Achievements.dc.html: header, the unlocked count, then one card per achievement (general, then each owned pack) -->
+    <!-- Achievements.dc.html: header, the unlocked count, then a section per group (General, then each owned pack), one card per achievement -->
     <Grid SafeAreaEdges="None">
         <Grid SafeAreaEdges="Container" RowDefinitions="Auto,*">
             <Grid Grid.Row="0" Padding="16,8,16,8" ColumnDefinitions="48,*" ColumnSpacing="12">
@@ -23,5 +23,7 @@
             <!-- The count and the first cards while the list is built (Controls/Skeleton) -->
             <controls:Skeleton x:Name="ListSkeleton" Grid.Row="1" />
         </Grid>
+        <!-- An achievement's details (earned or locked), and the share size -->
+        <controls:Sheet x:Name="Sheet" />
     </Grid>
 </ContentPage>

@@ -95,20 +95,25 @@ public static class AchievementBook {
     // The catalog
     // ---------------------------------------------------------------------
 
+    // Catalog order (the design's): the level counts climb from 1 to every level, then the habits.
+    // Icons from design/achievements/icons (07_badge_icons).
     public static IReadOnlyList<Achievement> General { get; } = new Achievement[] {
-        new("first_solve", "ic_box", AppLanguages.Ach_FirstSolve_Title, AppLanguages.Ach_FirstSolve_Desc, 1, null),
-        new("solved_10", "ic_grid", AppLanguages.Ach_Solved10_Title, AppLanguages.Ach_Solved10_Desc, 10, null),
-        new("solved_50", "ic_grid", AppLanguages.Ach_Solved50_Title, AppLanguages.Ach_Solved50_Desc, 50, null),
-        new("solved_100", "ic_medal", AppLanguages.Ach_Solved100_Title, AppLanguages.Ach_Solved100_Desc, 100, null),
-        new("solved_250", "ic_cup", AppLanguages.Ach_Solved250_Title, AppLanguages.Ach_Solved250_Desc, 250, null),
+        new("first_solve", "ic_ach_flag", AppLanguages.Ach_FirstSolve_Title, AppLanguages.Ach_FirstSolve_Desc, 1, null),
+        new("solved_10", "ic_box", AppLanguages.Ach_Solved10_Title, AppLanguages.Ach_Solved10_Desc, 10, null),
+        new("solved_50", "ic_ach_two_crates", AppLanguages.Ach_Solved50_Title, AppLanguages.Ach_Solved50_Desc, 50, null),
+        new("solved_100", "ic_ach_three_crates", AppLanguages.Ach_Solved100_Title, AppLanguages.Ach_Solved100_Desc, 100, null),
+        new("solved_250", "ic_grid", AppLanguages.Ach_Solved250_Title, AppLanguages.Ach_Solved250_Desc, 250, null),
+        new("solved_500", "ic_ach_five_hundred", AppLanguages.Ach_Solved500_Title, AppLanguages.Ach_Solved500_Desc, 500, null),
+        new("solved_all", "ic_ach_all_levels", AppLanguages.Ach_SolvedAll_Title,
+            Format(AppLanguages.Ach_SolvedAll_DescFormat, PackCatalog.TotalLevels), PackCatalog.TotalLevels, null),
         new("clean_hands", "ic_hand", AppLanguages.Ach_CleanHands_Title, AppLanguages.Ach_CleanHands_Desc, 1, null),
-        new("no_hint_10", "ic_eye", AppLanguages.Ach_NoHint10_Title, AppLanguages.Ach_NoHint10_Desc, 10, null),
-        new("perfect_10", "ic_star", AppLanguages.Ach_Perfect10_Title, AppLanguages.Ach_Perfect10_Desc, 10, null),
-        new("night_owl", "ic_moon", AppLanguages.Ach_NightOwl_Title, AppLanguages.Ach_NightOwl_Desc, 1, null),
-        new("streak_7", "ic_streak", AppLanguages.Ach_Streak7_Title, AppLanguages.Ach_Streak7_Desc, 7, null),
-        new("pushes_1000", "ic_dpad", AppLanguages.Ach_Pushes1000_Title, AppLanguages.Ach_Pushes1000_Desc, 1000, null),
-        new("undos_1000", "ic_undo", AppLanguages.Ach_Undos1000_Title, AppLanguages.Ach_Undos1000_Desc, 1000, null),
-        new("first_pack", "ic_check", AppLanguages.Ach_FirstPack_Title, AppLanguages.Ach_FirstPack_Desc, 1, null),
+        new("no_hint_10", "ic_ach_nohint", AppLanguages.Ach_NoHint10_Title, AppLanguages.Ach_NoHint10_Desc, 10, null),
+        new("perfect_10", "ic_ach_fewest", AppLanguages.Ach_Perfect10_Title, AppLanguages.Ach_Perfect10_Desc, 10, null),
+        new("night_owl", "ic_ach_night", AppLanguages.Ach_NightOwl_Title, AppLanguages.Ach_NightOwl_Desc, 1, null),
+        new("streak_7", "ic_ach_streak", AppLanguages.Ach_Streak7_Title, AppLanguages.Ach_Streak7_Desc, 7, null),
+        new("pushes_1000", "ic_ach_push", AppLanguages.Ach_Pushes1000_Title, AppLanguages.Ach_Pushes1000_Desc, 1000, null),
+        new("undos_1000", "ic_ach_undo", AppLanguages.Ach_Undos1000_Title, AppLanguages.Ach_Undos1000_Desc, 1000, null),
+        new("first_pack", "ic_ach_complete", AppLanguages.Ach_FirstPack_Title, AppLanguages.Ach_FirstPack_Desc, 1, null),
     };
 
     // A pack's five, the same ids, goals and descriptions in every pack; the titles are the pack's own
@@ -118,12 +123,24 @@ public static class AchievementBook {
         string name = info.Name;
         int count = pack.Levels.Count;
         return new Achievement[] {
-            new($"{info.Id}_first", "ic_play", PackTitle(info, "First"), Format(AppLanguages.Ach_PackFirst_DescFormat, name), 1, info),
-            new($"{info.Id}_half", "ic_sun", PackTitle(info, "Half"), Format(AppLanguages.Ach_PackHalf_DescFormat, count / 2, name), count / 2, info),
-            new($"{info.Id}_done", "ic_check", PackTitle(info, "Done"), Format(AppLanguages.Ach_PackDone_DescFormat, name), count, info),
-            new($"{info.Id}_perfect", "ic_star", PackTitle(info, "Perfect"), Format(AppLanguages.Ach_PackPerfect_DescFormat, name), count, info),
-            new($"{info.Id}_summit", "ic_shield", PackTitle(info, "Summit"), Format(AppLanguages.Ach_PackSummit_DescFormat, name), 1, info),
+            new($"{info.Id}_first", "ic_ach_pack_start", PackTitle(info, "First"), Format(AppLanguages.Ach_PackFirst_DescFormat, name), 1, info),
+            new($"{info.Id}_half", "ic_ach_half", PackTitle(info, "Half"), Format(AppLanguages.Ach_PackHalf_DescFormat, count / 2, name), count / 2, info),
+            new($"{info.Id}_done", "ic_ach_complete", PackTitle(info, "Done"), Format(AppLanguages.Ach_PackDone_DescFormat, name), count, info),
+            new($"{info.Id}_perfect", "ic_ach_perfect", PackTitle(info, "Perfect"), Format(AppLanguages.Ach_PackPerfect_DescFormat, name), count, info),
+            new($"{info.Id}_summit", "ic_ach_summit", PackTitle(info, "Summit"), Format(AppLanguages.Ach_PackSummit_DescFormat, name), 1, info),
         };
+    }
+
+    // What the share card says: the description in the past tense ("Solved a level after midnight").
+    public static string SharedLine(Achievement a) {
+        if (a.Pack is { } pack) {
+            string type = a.Id[(pack.Id.Length + 1)..];
+            string? format = AppLanguages.ResourceManager.GetString($"Ach_Pack{char.ToUpperInvariant(type[0])}{type[1..]}_SharedFormat", AppLanguages.Culture);
+            return format == null ? a.Description : type == "half" ? Format(format, a.Target, pack.Name) : Format(format, pack.Name);
+        }
+        string key = "Ach_" + string.Concat(a.Id.Split('_').Select(p => char.ToUpperInvariant(p[0]) + p[1..])) + "_Shared";
+        string? line = AppLanguages.ResourceManager.GetString(key, AppLanguages.Culture);
+        return line == null ? a.Description : a.Id == "solved_all" ? Format(line, a.Target) : line;
     }
 
     // A pack without its own titles in the resx files shows its name.

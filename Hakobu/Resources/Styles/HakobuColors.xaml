@@ -21,6 +21,9 @@
     <Color x:Key="CounterPanelTextDark">#FFEEF0E6</Color>
     <Color x:Key="CounterPanelLabelLight">#FFCBD5BF</Color>
     <Color x:Key="CounterPanelLabelDark">#FFB0BDAB</Color>
+    <!-- The "ACHIEVEMENT UNLOCKED" line and sparks on the counter panel (achievements design, 06) -->
+    <Color x:Key="AchGoldLight">#FFE3C48F</Color>
+    <Color x:Key="AchGoldDark">#FFD9B87E</Color>
     <Color x:Key="SecondaryButtonLight">#FFF4F1E6</Color>
     <Color x:Key="SecondaryButtonDark">#FF1F2822</Color>
     <Color x:Key="SecondaryButtonIconLight">#FF3E5640</Color>

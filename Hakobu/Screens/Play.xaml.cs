@@ -42,7 +42,8 @@ public partial class Play : ContentPage {
         InitializeComponent();
         BuildButtons();
         BuildPad();
-        UnlockToast.Opened += async (_, a) => await Navigation.PushAsync(PageCache.AchievementsPage(Navigation, a.Id));
+        UnlockToast.Opened += async (_, a) => await Navigation.PushAsync(PageCache.AchievementsPage(Navigation, a?.Id));
+        UnlockToast.Blocked = () => Toast.IsVisible;
         UnlockToast.BottomInsetSource = () => Height - TopOf(PadRow.IsVisible ? PadRow : ButtonRow) + 12;
 
         Board.Theme = pack.Theme;

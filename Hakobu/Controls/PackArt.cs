@@ -60,4 +60,30 @@ public static class PackArt {
         board.Load(new GameState(Mini.Value));
         return board;
     }
+
+    // A small crate in a theme's colours (the Achievements section headers, the pack chip): the box with its
+    // darker edge below and the cord across it.
+    public static View Crate(PackTheme theme, double size) {
+        double radius = Math.Round(size * .22);
+        double cord = Math.Max(1.5, Math.Round(size / 10 * 2) / 2);
+        var edge = new Border { StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = radius }, TranslationY = Math.Max(1.5, size / 12) };
+        edge.SetAppThemeColor(VisualElement.BackgroundColorProperty, theme.Light.BoxEdge, theme.Dark.BoxEdge);
+        var face = new Border { StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = radius } };
+        face.SetAppThemeColor(VisualElement.BackgroundColorProperty, theme.Light.Box, theme.Dark.Box);
+        var across = new BoxView { HeightRequest = cord, VerticalOptions = LayoutOptions.Center };
+        var down = new BoxView { WidthRequest = cord, HorizontalOptions = LayoutOptions.Center };
+        foreach (var line in new[] { across, down }) {
+            line.SetAppThemeColor(BoxView.ColorProperty, theme.Light.Cord, theme.Dark.Cord);
+        }
+        face.Content = new Grid { Children = { across, down } };
+        var crate = new Grid {
+            WidthRequest = size,
+            HeightRequest = size,
+            InputTransparent = true,
+            VerticalOptions = LayoutOptions.Center,
+            Children = { edge, face },
+        };
+        AutomationProperties.SetIsInAccessibleTree(crate, false);
+        return crate;
+    }
 }

@@ -14,7 +14,8 @@ public sealed record PackInfo(
     string ThemeId,
     string Icon,
     string? ProductId,    // null for a free pack
-    string Price) {       // shown until the store's localized price is known
+    string Price,         // shown until the store's localized price is known
+    int LevelCount) {     // the planned number of levels (documentation/iap.md), also before the file ships
     public bool IsFree => ProductId == null;
 
     // A free pack takes the board style picked in Settings; a paid pack has its own look.
@@ -30,19 +31,22 @@ public static class PackCatalog {
     public const string AllPacksPrice = "€9.99";
 
     public static readonly IReadOnlyList<PackInfo> All = new PackInfo[] {
-        new("hajime", "Hajime.skbn", "Hajime", "", 1, "matcha", "ic_play", null, ""),
-        new("ocha", "Ocha.skbn", "Ocha", "", 2, "matcha", "ic_cup", null, ""),
-        new("niwa", "Niwa.skbn", "Niwa", "", 2, "niwa", "ic_leaf", "pack_niwa", "€1.99"),
-        new("minato", "Minato.skbn", "Minato", "", 2, "matcha", "ic_globe", "pack_minato", "€1.99"),
-        new("yuki", "Yuki.skbn", "Yuki", "", 3, "kami", "ic_sun", "pack_yuki", "€1.99"),
-        new("hoshi", "Hoshi.skbn", "Hoshi", "", 3, "hoshi", "ic_star", "pack_hoshi", "€1.99"),
-        new("mori", "Mori.skbn", "Mori", "", 3, "niwa", "ic_shield", "pack_mori", "€1.99"),
-        new("kura", "Kura.skbn", "Kura", "", 4, "kami", "ic_box", "pack_kura", "€1.99"),
-        new("tsuki", "Tsuki.skbn", "Tsuki", "", 4, "hoshi", "ic_moon", "pack_tsuki", "€1.99"),
-        new("yoru", "Yoru.skbn", "Yoru", "", 4, "yoru", "ic_streak", "pack_yoru", "€1.99"),
-        new("kaze", "Kaze.skbn", "Kaze", "", 5, "hoshi", "ic_swipe", "pack_kaze", "€1.99"),
-        new("oni", "Oni.skbn", "Oni", "", 5, "yoru", "ic_medal", "pack_oni", "€1.99"),
+        new("hajime", "Hajime.skbn", "Hajime", "", 1, "matcha", "ic_play", null, "", 40),
+        new("ocha", "Ocha.skbn", "Ocha", "", 2, "matcha", "ic_cup", null, "", 60),
+        new("niwa", "Niwa.skbn", "Niwa", "", 2, "niwa", "ic_leaf", "pack_niwa", "€1.99", 80),
+        new("minato", "Minato.skbn", "Minato", "", 2, "matcha", "ic_globe", "pack_minato", "€1.99", 80),
+        new("yuki", "Yuki.skbn", "Yuki", "", 3, "kami", "ic_sun", "pack_yuki", "€1.99", 80),
+        new("hoshi", "Hoshi.skbn", "Hoshi", "", 3, "hoshi", "ic_star", "pack_hoshi", "€1.99", 80),
+        new("mori", "Mori.skbn", "Mori", "", 3, "niwa", "ic_shield", "pack_mori", "€1.99", 80),
+        new("kura", "Kura.skbn", "Kura", "", 4, "kami", "ic_box", "pack_kura", "€1.99", 80),
+        new("tsuki", "Tsuki.skbn", "Tsuki", "", 4, "hoshi", "ic_moon", "pack_tsuki", "€1.99", 80),
+        new("yoru", "Yoru.skbn", "Yoru", "", 4, "yoru", "ic_streak", "pack_yoru", "€1.99", 80),
+        new("kaze", "Kaze.skbn", "Kaze", "", 5, "hoshi", "ic_swipe", "pack_kaze", "€1.99", 80),
+        new("oni", "Oni.skbn", "Oni", "", 5, "yoru", "ic_medal", "pack_oni", "€1.99", 80),
     };
+
+    // Every level in the catalog, owned or not, shipped or not (the "Every box home" achievement).
+    public static int TotalLevels => All.Sum(p => p.LevelCount);
 
     public static IEnumerable<PackInfo> Paid => All.Where(p => !p.IsFree);
 
