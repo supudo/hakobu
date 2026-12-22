@@ -101,7 +101,7 @@ raise those together with the csproj for every release.
 
 ## Developer portal (once)
 
-The steps are in `documentation/app-store-connect.md` ("Developer portal"):
+The steps are in `documentation/stores/app-store-connect.md` ("Developer portal"):
 
 1. **App Groups on the app's App ID** `com.supudo.net.apps.Hakobu`: enable it and register
    `group.com.supudo.net.apps.Hakobu`.

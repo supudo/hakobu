@@ -3,7 +3,7 @@ namespace Hakobu.Services;
 using System.Globalization;
 
 // One achievement. Pack is null for a general one. Titles and descriptions come from the resx files (Ach_*);
-// each pack's five titles are its own (documentation/iap.md, section 5).
+// each pack's five titles are its own (documentation/stores/iap.md, section 5).
 public sealed record Achievement(string Id, string Icon, string Title, string Description, int Target, PackInfo? Pack);
 
 // An achievement with the player's progress toward it and the time it was earned (null while locked).

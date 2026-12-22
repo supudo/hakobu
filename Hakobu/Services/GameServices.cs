@@ -9,7 +9,7 @@ namespace Hakobu.Services;
 // Ids: Apple ids are ours, chosen when the achievement or leaderboard is made in App Store Connect:
 // "hakobu.ach.<achievement id>" and "hakobu.lb.<board>". Google generates its ids in Play Console; they go into
 // Platforms/Android/Resources/values/games-ids.xml as "achievement_<achievement id>" and "leaderboard_<board>"
-// (see documentation/game-services-setup.md). An achievement without an id on that platform is skipped.
+// (see documentation/stores/game-services-setup.md). An achievement without an id on that platform is skipped.
 public static partial class GameServices {
     public const string StarsBoard = "stars";     // total stars in every owned pack
     public const string SolvedBoard = "solved";   // total levels solved

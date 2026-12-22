@@ -15,14 +15,14 @@ public sealed record PackInfo(
     string Icon,
     string? ProductId,    // null for a free pack
     string Price,         // shown until the store's localized price is known
-    int LevelCount) {     // the planned number of levels (documentation/iap.md), also before the file ships
+    int LevelCount) {     // the planned number of levels (documentation/stores/iap.md), also before the file ships
     public bool IsFree => ProductId == null;
 
     // A free pack takes the board style picked in Settings; a paid pack has its own look.
     public PackTheme Theme => PackThemes.Get(IsFree ? AppSettings.BoardStyle : ThemeId);
 }
 
-// Every pack is Hakobu's own, made by Hakobu.LevelGen, easiest first (documentation/iap.md): two free packs,
+// Every pack is Hakobu's own, made by Hakobu.LevelGen, easiest first (documentation/stores/iap.md): two free packs,
 // Hajime (40 levels: 20 easy, 10 medium, 10 hard) and Ocha (60 levels), then the ten paid ones (80 levels each).
 // A pack shows up in the app once its file is in Resources/Raw/Levels.
 // Every level is solvable by Solver within its normal budget, so hints and stars work everywhere.

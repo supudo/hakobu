@@ -11,7 +11,7 @@ using System.Diagnostics;
 // Only the time of the last request is stored. The stores apply their own limits: Play shows the card only for an app
 // installed from Play and within its quota; iOS at most three times a year and never in TestFlight. Hakobu sends nothing.
 public static partial class StoreReview {
-    // The App Store id (Apple ID of the App Store Connect record, documentation/app-store-connect.md). While it is empty,
+    // The App Store id (Apple ID of the App Store Connect record, documentation/stores/app-store-connect.md). While it is empty,
     // iOS hides the Rate Hakobu row.
     public const string AppStoreId = "6850254114";
     private const string PlayId = "com.supudo.net.apps.Hakobu";

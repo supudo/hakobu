@@ -12,7 +12,7 @@ public enum PurchaseResult {
     Unavailable,  // no store connection
 }
 
-// In-app purchases of level packs (documentation/iap.md): one non-consumable product per paid pack, pack_<id>, and the
+// In-app purchases of level packs (documentation/stores/iap.md): one non-consumable product per paid pack, pack_<id>, and the
 // All packs bundle, pack_all, which owns every paid pack, also packs added later.
 //
 // Ownership is local and offline-first: owned product ids are kept in their own preferences file (StoreFile,

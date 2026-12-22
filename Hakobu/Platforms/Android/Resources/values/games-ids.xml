@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Google Play Games Services ids, from Play Console (Play Games Services > Setup and management > Configuration,
      then "Get resources"). Paste the project id and rename each achievement and leaderboard string to
-     achievement_<Hakobu achievement id> / leaderboard_<board> (documentation/game-services-setup.md).
+     achievement_<Hakobu achievement id> / leaderboard_<board> (documentation/stores/game-services-setup.md).
      While game_services_project_id is empty, the app does not use Play Games Services. -->
 <resources>
     <string name="game_services_project_id" translatable="false"></string>
