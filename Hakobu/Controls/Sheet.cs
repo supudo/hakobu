@@ -16,6 +16,9 @@ public sealed class Sheet : Grid {
     private bool _closing;
 
     public bool IsOpen => IsVisible && !_closing;
+
+    // The page the open card shows, or null when it is closed or closing.
+    public View? Shown => IsOpen ? _scroll.Content : null;
     public bool ReduceMotion { get; set; }
 
     // While set, the scrim, Back and CloseAsync leave the card open (a purchase in progress).

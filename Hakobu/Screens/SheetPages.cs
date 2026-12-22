@@ -114,6 +114,15 @@ public static class SheetPages {
             }
         }));
         rows.Add(Sheet.LinkRow("ic_bag", "Own every pack", "Debug only", Purchases.GrantAllForTesting));
+        // The purchase sheet's states and the Store's offline state, without a store or a lost network.
+        rows.Add(Sheet.LinkRow("ic_bag", "Purchase states", "Debug only", async () => {
+            await Art.LoadAsync(PackCatalog.Get("yoru").Theme.Id);   // the pack picture's tiles
+            await sheet.SwapAsync(PurchaseSheet.DebugStates(sheet, reopen));
+        }));
+        rows.Add(Sheet.LinkRow("ic_cloud_off", "Store: offline", $"Debug only · {(Purchases.DebugOffline ? "on" : "off")}", () => {
+            Purchases.DebugOffline = !Purchases.DebugOffline;
+            return reopen();   // the row shows the new value
+        }));
 #if ANDROID
         rows.Add(Sheet.LinkRow("ic_plus", "Widget: add 2 × 2 to home screen", "Debug only", () => Hakobu.Widgets.DailyWidgets.RequestPinAsync(wide: false)));
         rows.Add(Sheet.LinkRow("ic_plus", "Widget: add 4 × 2 to home screen", "Debug only", () => Hakobu.Widgets.DailyWidgets.RequestPinAsync(wide: true)));

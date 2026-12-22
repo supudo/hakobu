@@ -87,6 +87,8 @@ public partial class Home : ContentPage {
             AppShortcuts.Attach();
             // The daily puzzle widget, kept up to date from now on (Services/WidgetPublisher).
             WidgetPublisher.Attach();
+            // Store prices and owned products, a few seconds from now (Services/Purchases).
+            Purchases.Attach();
             // iOS: an app icon choice restored from a backup is put back (Android does it when the app is left).
             if (DeviceInfo.Platform == DevicePlatform.iOS) {
                 _ = AppIcons.ApplyAsync();

@@ -6,7 +6,8 @@ using Microsoft.Maui.Controls.Shapes;
 public sealed record PurchaseItem(string ProductId, string Title, string Subtitle, string Price, PackInfo Art, string After, string Go, Func<Task> GoAction);
 
 // The purchase dialog (Store.dc.html sheet, PurchaseStates.dc.html), one state at a time in the in-app
-// Sheet: confirm, purchasing, done, failed, offline. The sheet stays open while the store works.
+// Sheet: confirm, purchasing, done, pending, already owned, failed, offline. While the store works the sheet can be hidden (Hide, the
+// scrim, Back): the purchase goes on, and the pack unlocks through Purchases.Changed without a sheet.
 public static class PurchaseSheet {
     public static Task OpenAsync(Sheet sheet, PurchaseItem item) {
         sheet.ReduceMotion = AppSettings.ReduceMotion;
@@ -29,18 +30,35 @@ public static class PurchaseSheet {
     }
 
     private static async Task BuyAsync(Sheet sheet, PurchaseItem item) {
+        var busy = Busy(sheet, item);
+        // Locked only while the page changes, so a tap can't close the card half way.
         sheet.Locked = true;
-        PurchaseResult result;
         try {
-            await sheet.SwapAsync(Busy(item));
-            result = await Purchases.BuyAsync(item.ProductId);
+            await sheet.SwapAsync(busy);
         } finally {
             sheet.Locked = false;
         }
+        var result = await Purchases.BuyAsync(item.ProductId);
+        if (sheet.Shown != busy) {
+            // Hidden while the store worked (or the card now shows something else): nothing more to show.
+            return;
+        }
+        await ShowResultAsync(sheet, item, result);
+    }
+
+    private static async Task ShowResultAsync(Sheet sheet, PurchaseItem item, PurchaseResult result) {
         switch (result) {
             case PurchaseResult.Bought:
                 await sheet.SwapAsync(Done(sheet, item));
                 SemanticScreenReader.Default.Announce(AppLanguages.Purchase_Done);
+                break;
+            case PurchaseResult.Pending:
+                await sheet.SwapAsync(Pending(sheet, item));
+                SemanticScreenReader.Default.Announce($"{AppLanguages.Purchase_PendingTitle}. {AppLanguages.Purchase_PendingText}");
+                break;
+            case PurchaseResult.AlreadyOwned:
+                await sheet.SwapAsync(Owned(sheet, item));
+                SemanticScreenReader.Default.Announce(string.Format(AppLanguages.Purchase_OwnedTitleFormat, item.Title));
                 break;
             case PurchaseResult.Cancelled:
                 await sheet.CloseAsync();
@@ -56,7 +74,7 @@ public static class PurchaseSheet {
         }
     }
 
-    private static View Busy(PurchaseItem item) {
+    private static View Busy(Sheet sheet, PurchaseItem item) {
         var spinner = new ActivityIndicator { IsRunning = true, WidthRequest = 24, HeightRequest = 24, VerticalOptions = LayoutOptions.Center };
         Sheet.Themed(spinner, ActivityIndicator.ColorProperty, "PrimaryAction");
         var title = new Label { Text = AppLanguages.Purchase_Busy, FontFamily = "AtkinsonBold", FontSize = 15 };
@@ -71,7 +89,7 @@ public static class PurchaseSheet {
         row.Add(spinner, 0);
         row.Add(new VerticalStackLayout { Spacing = 2, Children = { title, note } }, 1);
         SemanticProperties.SetDescription(row, $"{AppLanguages.Purchase_Busy} {note.Text}");
-        return Sheet.Page(Top(item), Inset(row, new Thickness(16)));
+        return Sheet.Page(Top(item), Inset(row, new Thickness(16)), Secondary(AppLanguages.Purchase_Hide, sheet.CloseAsync));
     }
 
     private static View Done(Sheet sheet, PurchaseItem item) {
@@ -88,7 +106,70 @@ public static class PurchaseSheet {
             }));
     }
 
-    private static View Problem(Sheet sheet, PurchaseItem item, string icon, bool warning, string title, string text, string dismiss) {
+    // The store waits for the money (Android cash or bank payments, iOS Ask to Buy): the pack unlocks once it is paid,
+    // through Purchases.Changed, while the app runs or at a later start.
+    private static View Pending(Sheet sheet, PurchaseItem item) {
+        var glyph = new SvgIcon { Source = "ic_clock", WidthRequest = 22, HeightRequest = 22, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+        Sheet.Themed(glyph, SvgIcon.ColorProperty, "Warning");
+        var well = Circle(glyph);
+        Sheet.Themed(well, Border.BackgroundColorProperty, "WarningBackground");
+        return Sheet.Page(
+            Top(item),
+            Inset(Row(well, Message(AppLanguages.Purchase_PendingTitle, AppLanguages.Purchase_PendingText)), new Thickness(14)),
+            Secondary(AppLanguages.Common_Ok, sheet.CloseAsync));
+    }
+
+    // The account bought it before (Google Play's "already owned"): nothing to pay, Restore unlocks it here.
+    private static View Owned(Sheet sheet, PurchaseItem item) {
+        var glyph = new SvgIcon { Source = "ic_refresh", WidthRequest = 22, HeightRequest = 22, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+        Sheet.Themed(glyph, SvgIcon.ColorProperty, "TextMuted");
+        var well = Circle(glyph);
+        Sheet.Themed(well, Border.BackgroundColorProperty, "SurfaceInset");
+        return Sheet.Page(
+            Top(item),
+            Inset(Row(well, Message(string.Format(AppLanguages.Purchase_OwnedTitleFormat, item.Title), AppLanguages.Purchase_OwnedText)), new Thickness(14)),
+            Sheet.PrimaryButton(AppLanguages.Store_Restore, null, () => RestoreAsync(sheet, item)),
+            Secondary(AppLanguages.Common_Close, sheet.CloseAsync));
+    }
+
+    // Restore from the already-owned state: done once the item is owned here; otherwise not found (the store answered
+    // without it: another account, or the payment still pending) or offline, both with Try again restoring again.
+    private static async Task RestoreAsync(Sheet sheet, PurchaseItem item) {
+        sheet.Locked = true;
+        PurchaseResult result;
+        try {
+            await sheet.SwapAsync(Waiting(item, AppLanguages.Purchase_Restoring));
+            result = await Purchases.RestoreAsync();
+        } finally {
+            sheet.Locked = false;
+        }
+        if (result == PurchaseResult.Bought && Purchases.OwnsProduct(item.ProductId)) {
+            await ShowResultAsync(sheet, item, PurchaseResult.Bought);
+        } else if (result == PurchaseResult.Cancelled) {
+            await ShowResultAsync(sheet, item, PurchaseResult.AlreadyOwned);
+        } else if (result == PurchaseResult.Bought) {
+            await sheet.SwapAsync(Problem(sheet, item, "ic_warn", warning: true,
+                AppLanguages.Purchase_NotFoundTitle, AppLanguages.Purchase_NotFoundText, AppLanguages.Common_Close, () => RestoreAsync(sheet, item)));
+        } else {
+            await sheet.SwapAsync(Problem(sheet, item, "ic_cloud_off", warning: false,
+                AppLanguages.Purchase_OfflineTitle, AppLanguages.Purchase_OfflineText, AppLanguages.Common_Close, () => RestoreAsync(sheet, item)));
+        }
+    }
+
+    private static View Waiting(PurchaseItem item, string text) {
+        var spinner = new ActivityIndicator { IsRunning = true, WidthRequest = 24, HeightRequest = 24, VerticalOptions = LayoutOptions.Center };
+        Sheet.Themed(spinner, ActivityIndicator.ColorProperty, "PrimaryAction");
+        var title = new Label { Text = text, FontFamily = "AtkinsonBold", FontSize = 15, VerticalOptions = LayoutOptions.Center };
+        Sheet.Themed(title, Label.TextColorProperty, "Text");
+        var row = new Grid { ColumnSpacing = 12, ColumnDefinitions = new ColumnDefinitionCollection(new(GridLength.Auto), new(GridLength.Star)) };
+        row.Add(spinner, 0);
+        row.Add(title, 1);
+        SemanticProperties.SetDescription(row, text);
+        return Sheet.Page(Top(item), Inset(row, new Thickness(16)));
+    }
+
+    // retry: Try again (buying again unless given).
+    private static View Problem(Sheet sheet, PurchaseItem item, string icon, bool warning, string title, string text, string dismiss, Func<Task>? retry = null) {
         var glyph = new SvgIcon { Source = icon, WidthRequest = 22, HeightRequest = 22, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
         Sheet.Themed(glyph, SvgIcon.ColorProperty, warning ? "Warning" : "TextMuted");
         var well = Circle(glyph);
@@ -96,9 +177,36 @@ public static class PurchaseSheet {
         return Sheet.Page(
             Top(item),
             Inset(Row(well, Message(title, text)), new Thickness(14)),
-            Sheet.PrimaryButton(AppLanguages.Common_TryAgain, null, () => BuyAsync(sheet, item)),
+            Sheet.PrimaryButton(AppLanguages.Common_TryAgain, null, retry ?? (() => BuyAsync(sheet, item))),
             Secondary(dismiss, sheet.CloseAsync));
     }
+
+#if DEBUG
+    // Settings › About "Purchase states" (Debug only): each state of the sheet for the Yoru pack, without a store, to
+    // check against the design's purchase-states board.
+    public static View DebugStates(Sheet sheet, Func<Task> back) {
+        var info = PackCatalog.Get("yoru");
+        var item = new PurchaseItem(
+            info.ProductId!,
+            info.Name,
+            string.Format(AppLanguages.Store_MetaFormat, info.LevelCount, PackCatalog.DifficultyName(info.Difficulty)),
+            Purchases.Price(info),
+            info,
+            string.Format(AppLanguages.Purchase_DoneLevelsFormat, info.LevelCount),
+            string.Format(AppLanguages.Purchase_PlayFormat, info.Name),
+            () => Task.CompletedTask);
+        return Sheet.Page(
+            Sheet.BackHeader("Purchase states", AppLanguages.Common_Back, back),
+            Sheet.Group(
+                Sheet.LinkRow("ic_bag", "Confirm", "Debug only", () => sheet.SwapAsync(Confirm(sheet, item))),
+                Sheet.LinkRow("ic_refresh", "Purchasing", "Debug only", () => sheet.SwapAsync(Busy(sheet, item))),
+                Sheet.LinkRow("ic_clock", "Pending", "Debug only", () => ShowResultAsync(sheet, item, PurchaseResult.Pending)),
+                Sheet.LinkRow("ic_check", "Done", "Debug only", () => ShowResultAsync(sheet, item, PurchaseResult.Bought)),
+                Sheet.LinkRow("ic_refresh", "Already owned", "Debug only", () => ShowResultAsync(sheet, item, PurchaseResult.AlreadyOwned)),
+                Sheet.LinkRow("ic_warn", "Failed", "Debug only", () => ShowResultAsync(sheet, item, PurchaseResult.Failed)),
+                Sheet.LinkRow("ic_cloud_off", "Offline", "Debug only", () => ShowResultAsync(sheet, item, PurchaseResult.Unavailable))));
+    }
+#endif
 
     // The pack picture, the item's name and what it is.
     private static View Top(PurchaseItem item) {

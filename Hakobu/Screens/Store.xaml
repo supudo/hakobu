@@ -7,7 +7,7 @@
              SafeAreaEdges="None"
              BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
 
-    <!-- Store.dc.html: header with Restore, the All packs bundle, each level pack, the legal note -->
+    <!-- Store.dc.html: header with Restore, the All packs bundle, each level pack, the legal note; or the offline state -->
     <Grid SafeAreaEdges="None">
         <Grid SafeAreaEdges="Container" RowDefinitions="Auto,*">
             <Grid Grid.Row="0" Padding="16,8,16,0" ColumnDefinitions="48,*,Auto" ColumnSpacing="12">
@@ -26,6 +26,9 @@
             <ScrollView x:Name="Scroller" Grid.Row="1">
                 <VerticalStackLayout x:Name="StoreList" Padding="16,14,16,40" Spacing="12" />
             </ScrollView>
+
+            <!-- StoreOffline.dc.html: shown in place of the list while the store can't be reached -->
+            <ContentView x:Name="OfflineHost" Grid.Row="1" IsVisible="False" />
         </Grid>
 
         <controls:Sheet x:Name="Sheet" />

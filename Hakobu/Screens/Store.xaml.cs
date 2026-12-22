@@ -1,17 +1,22 @@
 namespace Hakobu.Screens;
 
-using System.Globalization;
 using Hakobu.Theming;
 using Microsoft.Maui.Controls.Shapes;
 
 // The store (Store.dc.html): the All packs bundle, then every level pack with its price or "Owned".
 // The design's hint packs and tips are left out: hints are free, and the base app has no other purchases.
 // The page is kept for later visits (PageCache), which rebuild the list only when something on it changed.
+// Opening it asks the store again (prices, owned packs). While the store can't be reached, the offline state
+// (StoreOffline.dc.html) replaces the list and the store is asked again every RetryEvery.
 public partial class Store : ContentPage, PageCache.IReopenable {
     private IReadOnlyList<LevelPack> _packs = [];
     private string _key = "";   // what the list shows, to rebuild it only when that changes
     private bool _reopened;
     private string? _offer;   // a pack a link asked for: its purchase card opens once the page is shown
+    private static readonly TimeSpan RetryEvery = TimeSpan.FromSeconds(30);
+    private IDispatcherTimer? _retry;
+    private Label? _offlineNote;
+    private bool _restoring;
 
     // A link to a pack that is not owned (Navigation/DeepLinks): its purchase card opens on the next appearance.
     public void Offer(string packId) => _offer = packId;
@@ -33,6 +38,9 @@ public partial class Store : ContentPage, PageCache.IReopenable {
         _packs = await LevelLibrary.GetAllAsync();
         await Art.LoadAsync(_packs.Select(p => p.Theme.Id));
         Refresh();
+        _ = Purchases.RefreshAsync();
+        _retry ??= CreateRetryTimer();
+        _retry.Start();
         if (_reopened) {
             _reopened = false;
             await Scroller.ScrollToAsync(0, 0, false);
@@ -55,6 +63,20 @@ public partial class Store : ContentPage, PageCache.IReopenable {
         if (Application.Current != null) {
             Application.Current.RequestedThemeChanged -= OnThemeChanged;
         }
+        _retry?.Stop();
+    }
+
+    // While offline: ask the store again now and then, and keep "Last checked" current.
+    private IDispatcherTimer CreateRetryTimer() {
+        var timer = Dispatcher.CreateTimer();
+        timer.Interval = RetryEvery;
+        timer.Tick += (_, _) => {
+            if (Purchases.StoreReachable == false) {
+                _ = Purchases.RefreshAsync();
+                UpdateOfflineNote();
+            }
+        };
+        return timer;
     }
 
     protected override bool OnBackButtonPressed() {
@@ -68,12 +90,26 @@ public partial class Store : ContentPage, PageCache.IReopenable {
     private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => Refresh();
 
     private void Refresh() {
-        string key = $"{Purchases.OwnsAllPacks}:{Purchases.AllPacksPrice}|{Application.Current?.RequestedTheme}|"
+        bool offline = Purchases.StoreReachable == false;
+        Scroller.IsVisible = !offline;
+        OfflineHost.IsVisible = offline;
+        if (offline) {
+            UpdateOfflineNote();
+        }
+        string key = $"{offline}:{Purchases.OwnsAllPacks}:{Purchases.AllPacksPrice}|{Application.Current?.RequestedTheme}|"
             + string.Join(",", _packs.Select(p => $"{p.Id}:{Purchases.Owns(p.Info)}:{Purchases.Price(p.Info)}"));
         if (key == _key) {
             return;
         }
         _key = key;
+        if (offline) {
+            OfflineHost.Content = Offline();
+            UpdateOfflineNote();
+            Art.Redraw(this);
+            return;
+        }
+        OfflineHost.Content = null;
+        _offlineNote = null;
         StoreList.Children.Clear();
         // The bundle only makes sense once paid packs are in the app.
         if (_packs.Any(p => !p.Info.IsFree)) {
@@ -121,7 +157,7 @@ public partial class Store : ContentPage, PageCache.IReopenable {
                 () => PurchaseSheet.OpenAsync(Sheet, StoreItems.AllPacks(_packs, () => Navigation.PushAsync(PageCache.PacksPage(Navigation)))));
             var row = new HorizontalStackLayout { Spacing = 12 };
             row.Children.Add(buy);
-            if (Saving(paid, price) is (string separately, int percent)) {
+            if (Purchases.Saving(paid.Select(p => p.Info)) is (string separately, int percent)) {
                 var compare = new VerticalStackLayout { VerticalOptions = LayoutOptions.Center };
                 var strike = PanelLabel(string.Format(AppLanguages.Store_SeparatelyFormat, separately), "Atkinson", 14, muted: true);
                 strike.TextDecorations = TextDecorations.Strikethrough;
@@ -150,29 +186,6 @@ public partial class Store : ContentPage, PageCache.IReopenable {
         frame.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("CounterPanelLight"), Sheet.Res("CounterPanelDark"));
         var edge = new Border { StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 24 }, TranslationY = 4, BackgroundColor = Color.FromArgb("#33000000"), InputTransparent = true };
         return new Grid { Children = { edge, frame } };
-    }
-
-    // The packs' prices added up, and how much the bundle saves, when the prices can be read.
-    private static (string, int)? Saving(List<LevelPack> paid, string bundle) {
-        if (!TryPrice(bundle, out string symbol, out decimal total)) {
-            return null;
-        }
-        decimal sum = 0;
-        foreach (var pack in paid) {
-            if (!TryPrice(Purchases.Price(pack.Info), out _, out decimal one)) {
-                return null;
-            }
-            sum += one;
-        }
-        if (sum <= total) {
-            return null;
-        }
-        return ($"{symbol}{sum.ToString("0.00", CultureInfo.InvariantCulture)}", (int)Math.Round((1 - total / sum) * 100));
-    }
-
-    private static bool TryPrice(string text, out string symbol, out decimal value) {
-        symbol = new string([.. text.TakeWhile(c => !char.IsDigit(c))]);
-        return decimal.TryParse(text[symbol.Length..], NumberStyles.Number, CultureInfo.InvariantCulture, out value);
     }
 
     private View Row(LevelPack pack) {
@@ -243,12 +256,104 @@ public partial class Store : ContentPage, PageCache.IReopenable {
         return label;
     }
 
+    // The offline state (StoreOffline.dc.html): the mascot with a cloud, Try again, a way to the owned packs, and when
+    // the store was last asked.
+    private View Offline() {
+        bool dark = Application.Current?.RequestedTheme == AppTheme.Dark;
+        var mascot = new SvgIcon {
+            Folder = "mascot",
+            Source = dark ? "mascot_idle_down_dark" : "mascot_idle_down_light",
+            Tinted = false,
+            WidthRequest = 120,
+            HeightRequest = 120,
+        };
+        var cloud = new SvgIcon { Source = "ic_cloud_off", WidthRequest = 22, HeightRequest = 22, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+        cloud.SetAppThemeColor(SvgIcon.ColorProperty, Sheet.Res("TextMutedLight"), Sheet.Res("TextMutedDark"));
+        var badge = new Border {
+            WidthRequest = 44,
+            HeightRequest = 44,
+            StrokeThickness = 0,
+            StrokeShape = new Ellipse(),
+            HorizontalOptions = LayoutOptions.End,
+            VerticalOptions = LayoutOptions.Start,
+            Margin = new Thickness(0, -6, -18, 0),
+            Content = cloud,
+        };
+        badge.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("SurfaceLight"), Sheet.Res("SurfaceDark"));
+        var art = new Grid { WidthRequest = 120, HeightRequest = 120, HorizontalOptions = LayoutOptions.Center, Children = { mascot, badge } };
+        AutomationProperties.SetIsInAccessibleTree(art, false);
+
+        var title = new Label { Text = AppLanguages.Store_OfflineTitle, FontFamily = "RoundedExtraBold", FontSize = 26, HorizontalTextAlignment = TextAlignment.Center };
+        title.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("TextLight"), Sheet.Res("TextDark"));
+        SemanticProperties.SetHeadingLevel(title, SemanticHeadingLevel.Level2);
+        var text = new Label { Text = AppLanguages.Store_OfflineText, FontFamily = "Atkinson", FontSize = 16, LineHeight = 1.3, HorizontalTextAlignment = TextAlignment.Center };
+        text.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("TextMutedLight"), Sheet.Res("TextMutedDark"));
+
+        var retry = Sheet.PrimaryButton(AppLanguages.Common_TryAgain, "ic_refresh", Purchases.RefreshAsync);
+        retry.HorizontalOptions = LayoutOptions.Center;
+        retry.WidthRequest = 220;   // the button does not size to its content when centred
+        var packsLabel = new Label { Text = AppLanguages.Store_GoToPacks, FontFamily = "AtkinsonBold", FontSize = 16, TextDecorations = TextDecorations.Underline, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+        packsLabel.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("TextLight"), Sheet.Res("TextDark"));
+        var packsHit = new Button { BackgroundColor = Colors.Transparent, BorderWidth = 0, Opacity = .011, Padding = 0, Text = "" };
+        SemanticProperties.SetDescription(packsHit, AppLanguages.Store_GoToPacks);
+        packsHit.Clicked += async (_, _) => await Navigation.PushAsync(PageCache.PacksPage(Navigation));
+        var packs = new Grid { HeightRequest = 44, HorizontalOptions = LayoutOptions.Center, Children = { packsLabel, packsHit } };
+
+        var center = new VerticalStackLayout {
+            Spacing = 16,
+            Padding = new Thickness(32, 0),
+            VerticalOptions = LayoutOptions.Center,
+            Children = { art, title, text, retry, packs },
+        };
+
+        var info = new SvgIcon { Source = "ic_info", WidthRequest = 20, HeightRequest = 20, VerticalOptions = LayoutOptions.Center };
+        info.SetAppThemeColor(SvgIcon.ColorProperty, Sheet.Res("TextMutedLight"), Sheet.Res("TextMutedDark"));
+        _offlineNote = new Label { FontFamily = "Atkinson", FontSize = 14, VerticalOptions = LayoutOptions.Center };
+        _offlineNote.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("TextMutedLight"), Sheet.Res("TextMutedDark"));
+        var noteRow = new Grid { ColumnSpacing = 12, ColumnDefinitions = new ColumnDefinitionCollection(new(GridLength.Auto), new(GridLength.Star)) };
+        noteRow.Add(info, 0);
+        noteRow.Add(_offlineNote, 1);
+        var note = new Border { StrokeThickness = 1, StrokeShape = new RoundRectangle { CornerRadius = 16 }, Padding = new Thickness(16, 12), Margin = new Thickness(16, 0, 16, 16), Content = noteRow };
+        note.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("SurfaceLight"), Sheet.Res("SurfaceDark"));
+        note.SetAppThemeColor(Border.StrokeProperty, Sheet.Res("HairlineLight"), Sheet.Res("HairlineDark"));
+
+        var page = new Grid { RowDefinitions = new RowDefinitionCollection(new(GridLength.Star), new(GridLength.Auto)) };
+        page.Add(center, 0, 0);
+        page.Add(note, 0, 1);
+        return page;
+    }
+
+    private void UpdateOfflineNote() {
+        if (_offlineNote == null) {
+            return;
+        }
+        int minutes = Purchases.LastChecked is { } at ? (int)(DateTime.Now - at).TotalMinutes : 0;
+        _offlineNote.Text = minutes switch {
+            < 1 => AppLanguages.Store_OfflineCheckedNow,
+            1 => AppLanguages.Store_OfflineCheckedOne,
+            _ => string.Format(AppLanguages.Store_OfflineCheckedFormat, minutes),
+        };
+    }
+
+    // Restore (both stores): Android asks Play for the owned products (the same as the refresh at start), iOS asks the
+    // App Store to restore earlier purchases.
     private async void OnRestore(object? sender, EventArgs e) {
-        Sheet.ReduceMotion = AppSettings.ReduceMotion;
-        bool ok = await Purchases.RestoreAsync();
-        var page = ok
-            ? Sheet.Page(Sheet.Header(AppLanguages.Store_Restored, mascot: true), Sheet.PrimaryButton(AppLanguages.Common_Ok, null, Sheet.CloseAsync))
-            : Sheet.Page(Sheet.Header(AppLanguages.Purchase_OfflineTitle, AppLanguages.Purchase_OfflineText), Sheet.PrimaryButton(AppLanguages.Common_Ok, null, Sheet.CloseAsync));
-        await Sheet.ShowAsync(page);
+        if (_restoring) {
+            return;
+        }
+        _restoring = true;
+        try {
+            Sheet.ReduceMotion = AppSettings.ReduceMotion;
+            var result = await Purchases.RestoreAsync();
+            if (result == PurchaseResult.Cancelled) {
+                return;
+            }
+            var page = result == PurchaseResult.Bought
+                ? Sheet.Page(Sheet.Header(AppLanguages.Store_Restored, mascot: true), Sheet.PrimaryButton(AppLanguages.Common_Ok, null, Sheet.CloseAsync))
+                : Sheet.Page(Sheet.Header(AppLanguages.Purchase_OfflineTitle, AppLanguages.Purchase_OfflineText), Sheet.PrimaryButton(AppLanguages.Common_Ok, null, Sheet.CloseAsync));
+            await Sheet.ShowAsync(page);
+        } finally {
+            _restoring = false;
+        }
     }
 }

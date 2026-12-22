@@ -2995,7 +2995,7 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Confirm in the Google Play sheet..
+        ///   Looks up a localized string similar to Confirm in the Google Play sheet. You can close this; we finish in the background..
         /// </summary>
         internal static string Purchase_ConfirmAndroid {
             get {
@@ -3004,7 +3004,7 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Confirm in the App Store sheet..
+        ///   Looks up a localized string similar to Confirm in the App Store sheet. You can close this; we finish in the background..
         /// </summary>
         internal static string Purchase_ConfirmApple {
             get {
@@ -3058,6 +3058,33 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Hide.
+        /// </summary>
+        internal static string Purchase_Hide {
+            get {
+                return ResourceManager.GetString("Purchase_Hide", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check that you&apos;re signed in with the account that bought it, then try again..
+        /// </summary>
+        internal static string Purchase_NotFoundText {
+            get {
+                return ResourceManager.GetString("Purchase_NotFoundText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purchase not found.
+        /// </summary>
+        internal static string Purchase_NotFoundTitle {
+            get {
+                return ResourceManager.GetString("Purchase_NotFoundTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The store needs a connection to buy or restore. Your packs and progress still work offline..
         /// </summary>
         internal static string Purchase_OfflineText {
@@ -3085,11 +3112,56 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Bought with this account before. Nothing to pay: restore your purchases to unlock it on this device..
+        /// </summary>
+        internal static string Purchase_OwnedText {
+            get {
+                return ResourceManager.GetString("Purchase_OwnedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You already own {0}.
+        /// </summary>
+        internal static string Purchase_OwnedTitleFormat {
+            get {
+                return ResourceManager.GetString("Purchase_OwnedTitleFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The pack unlocks as soon as the payment goes through..
+        /// </summary>
+        internal static string Purchase_PendingText {
+            get {
+                return ResourceManager.GetString("Purchase_PendingText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for approval.
+        /// </summary>
+        internal static string Purchase_PendingTitle {
+            get {
+                return ResourceManager.GetString("Purchase_PendingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Play {0}.
         /// </summary>
         internal static string Purchase_PlayFormat {
             get {
                 return ResourceManager.GetString("Purchase_PlayFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring purchases….
+        /// </summary>
+        internal static string Purchase_Restoring {
+            get {
+                return ResourceManager.GetString("Purchase_Restoring", resourceCulture);
             }
         }
         
@@ -3436,6 +3508,15 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Go to my packs.
+        /// </summary>
+        internal static string Store_GoToPacks {
+            get {
+                return ResourceManager.GetString("Store_GoToPacks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Purchases are one-time and tied to your Google account. Restore on a new device at any time. Prices include VAT..
         /// </summary>
         internal static string Store_LegalAndroid {
@@ -3477,6 +3558,51 @@ namespace Hakobu.Resources.Languages {
         internal static string Store_MetaTaglineFormat {
             get {
                 return ResourceManager.GetString("Store_MetaTaglineFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last checked {0} minutes ago. We retry automatically..
+        /// </summary>
+        internal static string Store_OfflineCheckedFormat {
+            get {
+                return ResourceManager.GetString("Store_OfflineCheckedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last checked just now. We retry automatically..
+        /// </summary>
+        internal static string Store_OfflineCheckedNow {
+            get {
+                return ResourceManager.GetString("Store_OfflineCheckedNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last checked 1 minute ago. We retry automatically..
+        /// </summary>
+        internal static string Store_OfflineCheckedOne {
+            get {
+                return ResourceManager.GetString("Store_OfflineCheckedOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The store needs a connection to show prices and make purchases. Everything you own keeps working offline..
+        /// </summary>
+        internal static string Store_OfflineText {
+            get {
+                return ResourceManager.GetString("Store_OfflineText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You&apos;re offline.
+        /// </summary>
+        internal static string Store_OfflineTitle {
+            get {
+                return ResourceManager.GetString("Store_OfflineTitle", resourceCulture);
             }
         }
         

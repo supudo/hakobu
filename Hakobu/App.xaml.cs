@@ -13,13 +13,18 @@ public partial class App : Application {
         var window = new Window(new AppShell()) { Title = "Hakobu" };
         // Going to the background: the app icon follows the Settings choice (Android switches its launcher entry only
         // now, Services/AppIcons), and the app shortcuts and the widget are brought up to date
-        // (Navigation/AppShortcuts, Services/WidgetPublisher). Coming back: the widget again (the day may have changed).
+        // (Navigation/AppShortcuts, Services/WidgetPublisher). Coming back: the widget again (the day may have changed) and the
+        // store's purchases.
         window.Stopped += (_, _) => {
             _ = AppIcons.ApplyAsync();
             AppShortcuts.Request(TimeSpan.Zero);
             WidgetPublisher.Request(TimeSpan.Zero);
         };
-        window.Resumed += (_, _) => WidgetPublisher.Request();
+        window.Resumed += (_, _) => {
+            WidgetPublisher.Request();
+            // A pending purchase may have gone through, or a refund come in (Services/Purchases).
+            Purchases.OnResumed();
+        };
 #if WINDOWS
         // A phone-shaped window by default, so the desktop build matches the mockups.
         window.Width = 430;

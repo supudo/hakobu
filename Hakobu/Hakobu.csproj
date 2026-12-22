@@ -124,6 +124,9 @@
 		<PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.7.0" />
 		<!-- Google Play In-App Review (Services/StoreReview) -->
 		<PackageReference Include="Xamarin.Google.Android.Play.Review" Version="2.0.2.5" />
+		<!-- Google Play Billing Library 9 (Services/Purchases, Android half). AlphaDraw stayed on 8.0.0 because 8.3+ needed
+		     AndroidX Lifecycle 2.10+, which MAUI 10 did not allow (NU1107); MAUI 11 brings Lifecycle 2.11, so 9.x restores. -->
+		<PackageReference Include="Xamarin.Android.Google.BillingClient" Version="9.1.0.3" />
 	</ItemGroup>
 
 	<ItemGroup>

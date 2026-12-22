@@ -523,10 +523,10 @@ Fonts: M PLUS Rounded 1c and Atkinson Hyperlegible (SIL Open Font License).</val
     <value>Purchasing…</value>
   </data>
   <data name="Purchase_ConfirmAndroid" xml:space="preserve">
-    <value>Confirm in the Google Play sheet.</value>
+    <value>Confirm in the Google Play sheet. You can close this; we finish in the background.</value>
   </data>
   <data name="Purchase_ConfirmApple" xml:space="preserve">
-    <value>Confirm in the App Store sheet.</value>
+    <value>Confirm in the App Store sheet. You can close this; we finish in the background.</value>
   </data>
   <data name="Purchase_Done" xml:space="preserve">
     <value>It's yours. Thank you!</value>
@@ -1245,5 +1245,47 @@ In Settings you can move the arrows and buttons for the left hand, use short fad
   </data>
   <data name="Achievements_SheetLockedA11yFormat" xml:space="preserve">
     <value>Locked. {0}. {1}. Progress {2} of {3}.</value>
+  </data>
+  <data name="Purchase_PendingTitle" xml:space="preserve">
+    <value>Waiting for approval</value>
+  </data>
+  <data name="Purchase_PendingText" xml:space="preserve">
+    <value>The pack unlocks as soon as the payment goes through.</value>
+  </data>
+  <data name="Store_OfflineTitle" xml:space="preserve">
+    <value>You're offline</value>
+  </data>
+  <data name="Store_OfflineText" xml:space="preserve">
+    <value>The store needs a connection to show prices and make purchases. Everything you own keeps working offline.</value>
+  </data>
+  <data name="Store_GoToPacks" xml:space="preserve">
+    <value>Go to my packs</value>
+  </data>
+  <data name="Store_OfflineCheckedNow" xml:space="preserve">
+    <value>Last checked just now. We retry automatically.</value>
+  </data>
+  <data name="Store_OfflineCheckedOne" xml:space="preserve">
+    <value>Last checked 1 minute ago. We retry automatically.</value>
+  </data>
+  <data name="Store_OfflineCheckedFormat" xml:space="preserve">
+    <value>Last checked {0} minutes ago. We retry automatically.</value>
+  </data>
+  <data name="Purchase_Hide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="Purchase_OwnedTitleFormat" xml:space="preserve">
+    <value>You already own {0}</value>
+  </data>
+  <data name="Purchase_OwnedText" xml:space="preserve">
+    <value>Bought with this account before. Nothing to pay: restore your purchases to unlock it on this device.</value>
+  </data>
+  <data name="Purchase_Restoring" xml:space="preserve">
+    <value>Restoring purchases…</value>
+  </data>
+  <data name="Purchase_NotFoundTitle" xml:space="preserve">
+    <value>Purchase not found</value>
+  </data>
+  <data name="Purchase_NotFoundText" xml:space="preserve">
+    <value>Check that you're signed in with the account that bought it, then try again.</value>
   </data>
 </root>
