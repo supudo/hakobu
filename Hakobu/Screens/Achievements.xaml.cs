@@ -125,7 +125,7 @@ public partial class Achievements : ContentPage {
     // The list's padding, the count panel, a caption and the cards that fit the screen: a badge circle and
     // two lines each.
     private static void DrawList(SkeletonPainter p, SKRect r) {
-        float scale = (float)Skeleton.FontScale;
+        float scale = (float)TextScale.Factor();
         float left = r.Left + 16, right = r.Right - 16, y = r.Top + 4;
         float panel = MathF.Max(20, 14 * 1.3f * scale) + 24;
         p.Panel(new SKRect(left, y, right, y + panel), 16);
@@ -234,9 +234,17 @@ public partial class Achievements : ContentPage {
             : a.Target > 1 ? $"{s.Progress:N0}/{a.Target:N0}" : AppLanguages.Achievements_Locked;
         var right = new Label { Text = corner, FontFamily = "Atkinson", FontSize = 12, VerticalOptions = LayoutOptions.Start, Margin = new Thickness(0, 2, 0, 0) };
         Sheet.Themed(right, Label.TextColorProperty, "TextMuted");
-        var top = new Grid { ColumnDefinitions = new ColumnDefinitionCollection(new(GridLength.Star), new(GridLength.Auto)), ColumnSpacing = 8 };
-        top.Add(title, 0);
-        top.Add(right, 1);
+        // Large text: the corner label goes under the title, so a long title keeps its words whole.
+        View top;
+        if (TextScale.Large) {
+            right.Margin = 0;
+            top = new VerticalStackLayout { Spacing = 1, Children = { title, right } };
+        } else {
+            var row = new Grid { ColumnDefinitions = new ColumnDefinitionCollection(new(GridLength.Star), new(GridLength.Auto)), ColumnSpacing = 8 };
+            row.Add(title, 0);
+            row.Add(right, 1);
+            top = row;
+        }
 
         var desc = new Label { Text = a.Description, FontFamily = "Atkinson", FontSize = 13 };
         Sheet.Themed(desc, Label.TextColorProperty, "TextMuted");
@@ -290,7 +298,6 @@ public partial class Achievements : ContentPage {
     // ---------------------------------------------------------------------
 
     private async Task OpenAsync(AchievementState s) {
-        Sheet.ReduceMotion = AppSettings.ReduceMotion;
         if (Sheet.IsOpen) {
             await Sheet.SwapAsync(DetailPage(s));
         } else {
@@ -332,7 +339,7 @@ public partial class Achievements : ContentPage {
             HorizontalTextAlignment = TextAlignment.Center,
         };
         Sheet.Themed(overline, Label.TextColorProperty, "TextMuted");
-        var title = new Label { Text = a.Title, FontFamily = "RoundedExtraBold", FontSize = 26, HorizontalTextAlignment = TextAlignment.Center };
+        var title = new Label { Text = a.Title, FontFamily = "RoundedExtraBold", FontSize = 26, HorizontalTextAlignment = TextAlignment.Center }.Capped(1.3);
         Sheet.Themed(title, Label.TextColorProperty, "Text");
         var desc = new Label { Text = a.Description, FontFamily = "Atkinson", FontSize = 15, HorizontalTextAlignment = TextAlignment.Center };
         Sheet.Themed(desc, Label.TextColorProperty, "TextMuted");

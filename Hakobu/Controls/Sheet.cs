@@ -19,7 +19,8 @@ public sealed class Sheet : Grid {
 
     // The page the open card shows, or null when it is closed or closing.
     public View? Shown => IsOpen ? _scroll.Content : null;
-    public bool ReduceMotion { get; set; }
+    // Fades instead of the pop (the player's switch or the system setting), read at each show, swap and close.
+    public bool ReduceMotion => AppSettings.MotionReduced;
 
     // While set, the scrim, Back and CloseAsync leave the card open (a purchase in progress).
     public bool Locked { get; set; }
@@ -206,7 +207,7 @@ public sealed class Sheet : Grid {
             FontFamily = "RoundedExtraBold",
             FontSize = 26,
             HorizontalTextAlignment = TextAlignment.Center,
-        };
+        }.Capped(1.3);   // large titles grow less than body text
         Themed(heading, Label.TextColorProperty, "Text");
         SemanticProperties.SetHeadingLevel(heading, SemanticHeadingLevel.Level1);
         stack.Children.Add(heading);
@@ -225,7 +226,7 @@ public sealed class Sheet : Grid {
         var button = new PieceButton(glyph, 16, 2) { WidthRequest = 48, HeightRequest = 48, Description = backLabel };
         StyleSecondary(button);
         button.Activated += async (_, _) => await back();
-        var heading = new Label { Text = title, FontFamily = "RoundedExtraBold", FontSize = 24, VerticalOptions = LayoutOptions.Center };
+        var heading = new Label { Text = title, FontFamily = "RoundedExtraBold", FontSize = 24, VerticalOptions = LayoutOptions.Center }.Capped(1.3);
         Themed(heading, Label.TextColorProperty, "Text");
         SemanticProperties.SetHeadingLevel(heading, SemanticHeadingLevel.Level1);
         var row = new Grid { ColumnDefinitions = new ColumnDefinitionCollection(new(48), new(GridLength.Star)), ColumnSpacing = 12, Padding = new Thickness(0, 0, 0, 6) };
@@ -250,7 +251,15 @@ public sealed class Sheet : Grid {
         if (icon != null) {
             content.Children.Add(new SvgIcon { Source = icon, Color = Colors.White, VerticalOptions = LayoutOptions.Center });
         }
-        content.Children.Add(new Label { Text = text, FontFamily = "RoundedExtraBold", FontSize = 18, TextColor = Colors.White, VerticalOptions = LayoutOptions.Center });
+        // A 56 pt button: one line of text, growing only so far.
+        content.Children.Add(new Label {
+            Text = text,
+            FontFamily = "RoundedExtraBold",
+            FontSize = 18,
+            TextColor = Colors.White,
+            VerticalOptions = LayoutOptions.Center,
+            LineBreakMode = LineBreakMode.TailTruncation,
+        }.Capped(1.3));
         var button = new PieceButton(content, 20, 4) { HeightRequest = 56, Description = text };
         button.Face.StrokeThickness = 0;
         Themed(button.Face, Border.BackgroundColorProperty, "PrimaryAction");
@@ -263,7 +272,13 @@ public sealed class Sheet : Grid {
     public static PieceButton RowButton(string icon, string text, Func<Task> action) {
         var glyph = new SvgIcon { Source = icon, VerticalOptions = LayoutOptions.Center };
         Themed(glyph, SvgIcon.ColorProperty, "SecondaryButtonIcon");
-        var label = new Label { Text = text, FontFamily = "AtkinsonBold", FontSize = 16, VerticalOptions = LayoutOptions.Center };
+        var label = new Label {
+            Text = text,
+            FontFamily = "AtkinsonBold",
+            FontSize = 16,
+            VerticalOptions = LayoutOptions.Center,
+            LineBreakMode = LineBreakMode.TailTruncation
+        }.Capped(1.4);   // a 54 pt row
         Themed(label, Label.TextColorProperty, "Text");
         var chevron = new SvgIcon { Source = "ic_chev", WidthRequest = 20, HeightRequest = 20, VerticalOptions = LayoutOptions.Center };
         Themed(chevron, SvgIcon.ColorProperty, "TextMuted");
@@ -324,20 +339,57 @@ public sealed class Sheet : Grid {
     }
 
     // Icon tile, title and description, then a switch. Changed returns the value that was kept
-    // (a setting can refuse to turn off).
-    public static View SwitchRow(string icon, string title, string? description, bool value, Func<bool, bool> changed) {
+    // (a setting can refuse to turn off). While forcedOn says so (the system already reduces motion), the switch
+    // shows on, dimmed and can't be changed, with forcedNote under the description; it follows forcedOn when
+    // the settings change (AppSettings.Changed) while the row is on screen.
+    public static View SwitchRow(string icon, string title, string? description, bool value, Func<bool, bool> changed,
+        Func<bool>? forcedOn = null, string? forcedNote = null) {
         var row = RowFrame(icon, title, description, out var grid);
         var toggle = new Toggle(value);
         grid.Add(toggle, 2);
         var hit = HitButton(title);
         SemanticProperties.SetHint(hit, value ? "On" : "Off");
         hit.Clicked += (_, _) => {
+            if (forcedOn?.Invoke() == true) {
+                return;
+            }
             bool kept = changed(!toggle.Value);
+            value = kept;
             toggle.Set(kept);
             SemanticProperties.SetHint(hit, kept ? "On" : "Off");
         };
         grid.Add(hit);
         Grid.SetColumnSpan(hit, 3);
+        if (forcedOn != null) {
+            var note = new Label { Text = forcedNote, FontFamily = "AtkinsonBold", FontSize = 13, IsVisible = false };
+            Themed(note, Label.TextColorProperty, "TextMuted");
+            AutomationProperties.SetIsInAccessibleTree(note, false);   // the button's hint says it
+            ((Layout)grid.Children[1]).Children.Add(note);
+            bool? shown = null;
+            void Apply() {
+                bool forced = forcedOn();
+                if (shown == forced) {
+                    return;
+                }
+                bool first = shown == null;
+                shown = forced;
+                toggle.Set(forced || value, animate: !first);
+                toggle.Opacity = forced ? .5 : 1;
+                note.IsVisible = forced;
+                // TalkBack and VoiceOver read the button: it says why the switch is on, and that it can't be changed.
+                hit.IsEnabled = !forced;
+                SemanticProperties.SetDescription(hit, forced ? $"{title}. {forcedNote}" : title);
+                SemanticProperties.SetHint(hit, forced || value ? "On" : "Off");
+            }
+            void OnChanged() => MainThread.BeginInvokeOnMainThread(Apply);
+            Apply();
+            row.Loaded += (_, _) => {
+                AppSettings.Changed -= OnChanged;
+                AppSettings.Changed += OnChanged;
+                Apply();
+            };
+            row.Unloaded += (_, _) => AppSettings.Changed -= OnChanged;
+        }
         return row;
     }
 
@@ -398,7 +450,7 @@ public sealed class Sheet : Grid {
                 HeightRequest = 34,
                 MinimumWidthRequest = 48,
                 Padding = new Thickness(10, 0),
-                Content = new Label { Text = options[i], FontFamily = "AtkinsonBold", FontSize = 13, VerticalOptions = LayoutOptions.Center },
+                Content = new Label { Text = options[i], FontFamily = "AtkinsonBold", FontSize = 13, VerticalOptions = LayoutOptions.Center }.Capped(1.4),   // 34 pt
             };
             var tap = new TapGestureRecognizer();
             tap.Tapped += (_, _) => {
@@ -419,6 +471,12 @@ public sealed class Sheet : Grid {
             VerticalOptions = LayoutOptions.Center,
         };
         Themed(holder, Border.BackgroundColorProperty, "SurfaceInset");
+        if (TextScale.Large) {
+            // Large text: the choices go under the title, which would otherwise have no room.
+            holder.HorizontalOptions = LayoutOptions.Start;
+            holder.Margin = new Thickness(62, 0, 14, 14);
+            return new VerticalStackLayout { Children = { row, holder } };
+        }
         grid.Add(holder, 2);
         return row;
     }

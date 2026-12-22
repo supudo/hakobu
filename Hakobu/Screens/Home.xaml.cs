@@ -50,7 +50,7 @@ public partial class Home : ContentPage {
             .Lines(ContinueTitle, .5f, .36f)
             .Draw(ContinueDetail, (p, r) => {
                 // One block per line: the detail wraps with large text.
-                int lines = Math.Max(1, (int)Math.Round(r.Height / (ContinueDetail.FontSize * 1.25 * Skeleton.FontScale)));
+                int lines = Math.Max(1, (int)Math.Round(r.Height / (ContinueDetail.FontSize * 1.25 * TextScale.Factor())));
                 float line = r.Height / lines;
                 for (int i = 0; i < lines; i++) {
                     float width = i == lines - 1 && lines > 1 ? .45f : .8f;
@@ -163,7 +163,8 @@ public partial class Home : ContentPage {
         // Hidden while loading: a typical detail wraps like the real one will.
         ContinueDetail.Text = string.Format(AppLanguages.Home_ProgressFormat, Counts.Moves(0), 0, 2);
         double saved = AppSettings.HomeTilesLayout == TilesLayout ? AppSettings.HomeTilesHeight : 0;
-        Tiles.MinimumHeightRequest = saved > 0 ? saved : 2 * EstimatedTileHeight() + TileSpacing;
+        int rows = TextScale.Large ? 4 : 2;
+        Tiles.MinimumHeightRequest = saved > 0 ? saved : rows * EstimatedTileHeight() + (rows - 1) * TileSpacing;
         // The first appearance is a cold start: the UI thread is busy until the content is in, so a delayed
         // placeholder would never get its turn. Show it from the first frame.
         Placeholder.Begin(showAtOnce: true);
@@ -171,19 +172,21 @@ public partial class Home : ContentPage {
 
     // A tile's padding, icon well, title and subtitle (see Tile) at the system text size.
     // The tiles' text size and language, which their height depends on.
-    private static string TilesLayout => FormattableString.Invariant($"{Skeleton.FontScale:0.00}|{System.Globalization.CultureInfo.CurrentUICulture.Name}");
+    private static string TilesLayout => FormattableString.Invariant($"{TextScale.Factor():0.00}|{System.Globalization.CultureInfo.CurrentUICulture.Name}");
 
     private static double EstimatedTileHeight() {
-        double scale = Skeleton.FontScale;
+        double scale = TextScale.Factor();
         return Math.Max(132, 16 + 44 + 10 + 19 * 1.3 * scale + 10 + 14 * 1.3 * scale + 16);
     }
 
-    // Two rows of two tiles: the first (Daily puzzle) on the panel green, the others on the surface colour.
+    // Two rows of two tiles (one column of four with large text): the first (Daily puzzle) on the panel green,
+    // the others on the surface colour.
     private static void DrawTiles(SkeletonPainter p, SKRect r) {
-        float w = (r.Width - (float)TileSpacing) / 2, h = (r.Height - (float)TileSpacing) / 2;
-        float scale = (float)Skeleton.FontScale;
+        int columns = TextScale.Large ? 1 : 2, rows = 4 / columns;
+        float w = (r.Width - (float)TileSpacing * (columns - 1)) / columns, h = (r.Height - (float)TileSpacing * (rows - 1)) / rows;
+        float scale = (float)TextScale.Factor();
         for (int i = 0; i < 4; i++) {
-            float x = r.Left + i % 2 * (w + (float)TileSpacing), y = r.Top + i / 2 * (h + (float)TileSpacing);
+            float x = r.Left + i % columns * (w + (float)TileSpacing), y = r.Top + i / columns * (h + (float)TileSpacing);
             bool panel = i == 0;
             var tile = new SKRect(x, y, x + w, y + h);
             if (panel) {
@@ -312,7 +315,6 @@ public partial class Home : ContentPage {
     private Task OpenNextAsync() => Navigation.PushAsync(PageCache.PlayFor(_pack!, _next, Navigation));
 
     private async Task OpenSheetAsync(View page) {
-        Sheet.ReduceMotion = AppSettings.ReduceMotion;
         await Sheet.ShowAsync(page);
     }
 
@@ -327,18 +329,22 @@ public partial class Home : ContentPage {
         store.Activated += async (_, _) => await Navigation.PushAsync(PageCache.StorePage(Navigation));
         var achievements = Tile("ic_trophy", AppLanguages.Home_Achievements, "", panel: false, out _achievementsSub);
         achievements.Activated += async (_, _) => await Navigation.PushAsync(PageCache.AchievementsPage(Navigation));
-        Tiles.RowDefinitions = new RowDefinitionCollection(new(GridLength.Auto), new(GridLength.Auto));
-        Tiles.Add(daily, 0, 0);
-        Tiles.Add(packs, 1, 0);
-        Tiles.Add(store, 0, 1);
-        Tiles.Add(achievements, 1, 1);
+        // Large text: one column, so the titles keep their words whole ("Achievements").
+        int columns = TextScale.Large ? 1 : 2;
+        Tiles.ColumnDefinitions = new ColumnDefinitionCollection(
+            Enumerable.Range(0, columns).Select(_ => new ColumnDefinition(GridLength.Star)).ToArray());
+        Tiles.RowDefinitions = new RowDefinitionCollection(Enumerable.Range(0, 4 / columns).Select(_ => new RowDefinition(GridLength.Auto)).ToArray());
+        PieceButton[] tiles = [daily, packs, store, achievements];
+        for (int i = 0; i < tiles.Length; i++) {
+            Tiles.Add(tiles[i], i % columns, i / columns);
+        }
         Art.Redraw(Tiles);
     }
 
     // The red pill with a flame and the streak's days, top right on the Daily puzzle tile. Hidden with no streak.
     private View StreakBadge() {
         var flame = new SvgIcon { Source = "ic_streak", Color = Colors.White, WidthRequest = 14, HeightRequest = 14, VerticalOptions = LayoutOptions.Center };
-        _dailyBadgeText = new Label { FontFamily = "AtkinsonBold", FontSize = 13, TextColor = Colors.White, VerticalOptions = LayoutOptions.Center };
+        _dailyBadgeText = new Label { FontFamily = "AtkinsonBold", FontSize = 13, TextColor = Colors.White, VerticalOptions = LayoutOptions.Center }.Capped(1.4);   // a 26 pt pill
         _dailyBadge = new Border {
             StrokeThickness = 0,
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 13 },

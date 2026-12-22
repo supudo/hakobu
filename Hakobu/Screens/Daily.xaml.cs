@@ -28,6 +28,14 @@ public partial class Daily : ContentPage, PageCache.IReopenable {
         Board.ReduceMotion = true;   // a still picture: no idle breathing
         Board.SwipeEnabled = false;
         Board.Inset = new Thickness(0);
+        if (TextScale.Large) {
+            // Large text: the date gets the card's whole width, under the board.
+            Grid.SetRow(TodayText, 1);
+            Grid.SetColumn(TodayText, 0);
+            Grid.SetColumnSpan(TodayText, 2);
+            TodayRow.RowSpacing = 12;
+            BoardFrame.HorizontalOptions = LayoutOptions.Start;
+        }
 
         _previous = MonthButton("ic_back", AppLanguages.Daily_PreviousMonth, -1);
         _next = MonthButton("ic_chev", AppLanguages.Daily_NextMonth, 1);

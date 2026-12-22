@@ -14,23 +14,27 @@
             <Setter Property="CharacterSpacing" Value="1.4" />
             <Setter Property="HorizontalTextAlignment" Value="Center" />
             <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CounterPanelLabelLight}, Dark={StaticResource CounterPanelLabelDark}}" />
+            <Setter Property="controls:TextCap.Max" Value="1.2" />
         </Style>
         <Style x:Key="StatValue" TargetType="Label">
             <Setter Property="FontFamily" Value="RoundedExtraBold" />
             <Setter Property="FontSize" Value="24" />
             <Setter Property="HorizontalTextAlignment" Value="Center" />
             <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CounterPanelTextLight}, Dark={StaticResource CounterPanelTextDark}}" />
+            <Setter Property="controls:TextCap.Max" Value="1.2" />
         </Style>
         <Style x:Key="BoxCaption" TargetType="Label">
             <Setter Property="FontFamily" Value="AtkinsonBold" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="CharacterSpacing" Value="1.4" />
             <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+            <Setter Property="controls:TextCap.Max" Value="1.3" />
         </Style>
         <Style x:Key="BoxValue" TargetType="Label">
             <Setter Property="FontFamily" Value="AtkinsonBold" />
             <Setter Property="FontSize" Value="16" />
             <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+            <Setter Property="controls:TextCap.Max" Value="1.3" />
         </Style>
     </ContentPage.Resources>
 
@@ -41,7 +45,7 @@
         <Grid Grid.Row="0" Padding="16,8,16,0" ColumnDefinitions="48,*" ColumnSpacing="12">
             <ContentView x:Name="BackHost" WidthRequest="48" HeightRequest="48" VerticalOptions="Center" />
             <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
-                <Label x:Name="PackTitle" FontFamily="RoundedExtraBold" FontSize="26"
+                <Label x:Name="PackTitle" FontFamily="RoundedExtraBold" FontSize="26" controls:TextCap.Max="1.3"
                        SemanticProperties.HeadingLevel="Level1"
                        TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
                 <Label x:Name="PackByline" FontFamily="Atkinson" FontSize="14"
@@ -72,12 +76,12 @@
             </Border>
         </Grid>
 
-        <!-- Unlock rule -->
-        <HorizontalStackLayout Grid.Row="2" Margin="20,12,20,4" Spacing="8">
+        <!-- Unlock rule (wraps at large text sizes) -->
+        <Grid Grid.Row="2" Margin="20,12,20,4" ColumnDefinitions="Auto,*" ColumnSpacing="8">
             <ContentView x:Name="LockHost" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
-            <Label x:Name="UnlockNote" FontFamily="Atkinson" FontSize="14" VerticalOptions="Center"
+            <Label x:Name="UnlockNote" Grid.Column="1" FontFamily="Atkinson" FontSize="14" VerticalOptions="Center"
                    TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
-        </HorizontalStackLayout>
+        </Grid>
 
         <!-- Level grid, under the detail card -->
         <ScrollView Grid.Row="3" x:Name="GridScroll">
@@ -102,10 +106,11 @@
                     BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
                 <VerticalStackLayout Spacing="14">
                     <Grid ColumnDefinitions="*,Auto">
-                        <Label x:Name="DetailTitle" FontFamily="RoundedExtraBold" FontSize="22" VerticalOptions="Center"
+                        <!-- The card covers the grid: its text grows only so far (controls:TextCap) -->
+                        <Label x:Name="DetailTitle" FontFamily="RoundedExtraBold" FontSize="22" VerticalOptions="Center" controls:TextCap.Max="1.3"
                                SemanticProperties.HeadingLevel="Level2"
                                TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
-                        <Label x:Name="DetailStatus" Grid.Column="1" FontFamily="AtkinsonBold" FontSize="14" VerticalOptions="Center"
+                        <Label x:Name="DetailStatus" Grid.Column="1" FontFamily="AtkinsonBold" FontSize="14" VerticalOptions="Center" controls:TextCap.Max="1.3"
                                TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
                     </Grid>
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">

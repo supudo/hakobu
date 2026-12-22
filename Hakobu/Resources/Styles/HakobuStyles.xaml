@@ -7,6 +7,7 @@
   The "piece" look (a short solid bottom edge) is a Shadow with Radius 0 and a 3 px Y offset.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:controls="clr-namespace:Hakobu.Controls"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!-- Type scale -->
@@ -59,12 +60,14 @@
         <Setter Property="CharacterSpacing" Value="1.1" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CounterPanelLabelLight}, Dark={StaticResource CounterPanelLabelDark}}" />
+        <Setter Property="controls:TextCap.Max" Value="1.2" />
     </Style>
     <Style x:Key="CounterValue" TargetType="Label">
         <Setter Property="FontFamily" Value="AtkinsonBold" />
         <Setter Property="FontSize" Value="21" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CounterPanelTextLight}, Dark={StaticResource CounterPanelTextDark}}" />
+        <Setter Property="controls:TextCap.Max" Value="1.2" />
     </Style>
 
     <!-- Cards -->

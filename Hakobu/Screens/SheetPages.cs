@@ -48,10 +48,8 @@ public static class SheetPages {
                 Sheet.SwitchRow("ic_warn", AppLanguages.Settings_Stuck, AppLanguages.Settings_StuckDesc, AppSettings.StuckWarning,
                     Control(v => AppSettings.StuckWarning = v, () => AppSettings.StuckWarning)),
                 Sheet.SwitchRow("ic_eye", AppLanguages.Settings_ReduceMotion, AppLanguages.Settings_ReduceMotionDesc, AppSettings.ReduceMotion,
-                    Control(v => {
-                        AppSettings.ReduceMotion = v;
-                        sheet.ReduceMotion = v;
-                    }, () => AppSettings.ReduceMotion))),
+                    Control(v => AppSettings.ReduceMotion = v, () => AppSettings.ReduceMotion),
+                    () => AppSettings.SystemReducesMotion, AppLanguages.Settings_ReduceMotionSystem)),
             Sheet.Caption(AppLanguages.Settings_Appearance),
             Sheet.Group(
                 Sheet.SegmentRow("ic_moon", AppLanguages.Settings_LightOrDark, themes, theme, i =>

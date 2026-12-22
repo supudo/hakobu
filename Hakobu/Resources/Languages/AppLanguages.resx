@@ -231,6 +231,9 @@ Fonts: M PLUS Rounded 1c and Atkinson Hyperlegible (SIL Open Font License).</val
   <data name="Settings_ReduceMotionDesc" xml:space="preserve">
     <value>Uses short fades instead of movement.</value>
   </data>
+  <data name="Settings_ReduceMotionSystem" xml:space="preserve">
+    <value>On because of your system settings</value>
+  </data>
   <data name="Settings_LightOrDark" xml:space="preserve">
     <value>Light or dark</value>
   </data>

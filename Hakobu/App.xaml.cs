@@ -21,6 +21,8 @@ public partial class App : Application {
             WidgetPublisher.Request(TimeSpan.Zero);
         };
         window.Resumed += (_, _) => {
+            // The system's reduce-motion setting may have changed while the app was away.
+            AppSettings.RefreshSystemMotion();
             WidgetPublisher.Request();
             // A pending purchase may have gone through, or a refund come in (Services/Purchases).
             Purchases.OnResumed();

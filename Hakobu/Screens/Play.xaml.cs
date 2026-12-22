@@ -337,7 +337,6 @@ public partial class Play : ContentPage {
         var fresh = await AchievementBook.CheckAsync();
         _ = GameServices.SyncAsync();   // unlocks, steps and the leaderboard totals
         if (fresh.Count > 0) {
-            UnlockToast.ReduceMotion = AppSettings.ReduceMotion;
             UnlockToast.Show(fresh);
         }
     }
@@ -622,7 +621,9 @@ public partial class Play : ContentPage {
             FontFamily = "Atkinson",
             FontSize = 12,
             HorizontalTextAlignment = TextAlignment.Center,
-        };
+            HorizontalOptions = LayoutOptions.Center,
+            LineBreakMode = LineBreakMode.NoWrap,
+        }.Capped(1.15);   // under a 56 pt button: one line
         label.SetAppThemeColor(Label.TextColorProperty, Res("TextMutedLight"), Res("TextMutedDark"));
         AutomationProperties.SetIsInAccessibleTree(label, false);
         return new VerticalStackLayout { Spacing = 8, Children = { button, label } };
@@ -652,7 +653,7 @@ public partial class Play : ContentPage {
         // Undo: the most prominent control, shu red, icon and word. Hold to repeat (380 ms, then 110 ms).
         var undoIcon = new SvgIcon { Source = "ic_undo", VerticalOptions = LayoutOptions.Center };
         undoIcon.SetAppThemeColor(SvgIcon.ColorProperty, Res("UndoTextLight"), Res("UndoTextDark"));
-        var undoText = new Label { Text = AppLanguages.Play_Undo, FontFamily = "RoundedExtraBold", FontSize = 18, VerticalOptions = LayoutOptions.Center };
+        var undoText = new Label { Text = AppLanguages.Play_Undo, FontFamily = "RoundedExtraBold", FontSize = 18, VerticalOptions = LayoutOptions.Center }.Capped(1.2);
         undoText.SetAppThemeColor(Label.TextColorProperty, Res("UndoTextLight"), Res("UndoTextDark"));
         var undoContent = new HorizontalStackLayout {
             Spacing = 8,
@@ -745,7 +746,7 @@ public partial class Play : ContentPage {
             _ = ApplyThemeAsync(_pack.Theme);
         }
         Board.SwipeEnabled = AppSettings.Swipe;
-        Board.ReduceMotion = AppSettings.ReduceMotion;
+        Board.ReduceMotion = AppSettings.MotionReduced;
         bool large = DeviceInfo.Idiom == DeviceIdiom.Tablet || (DeviceInfo.Idiom == DeviceIdiom.Desktop && Width > 700);
         Board.MaxTile = large ? 84 : 48;
         PadRow.IsVisible = AppSettings.Arrows;
@@ -787,7 +788,6 @@ public partial class Play : ContentPage {
         _clockWasRunning = _elapsed.IsRunning;
         _elapsed.Stop();
         SetSelection(null);
-        Sheet.ReduceMotion = AppSettings.ReduceMotion;
         await Sheet.ShowAsync(PausePage());
     }
 

@@ -78,6 +78,7 @@ public partial class Levels : ContentPage {
     protected override async void OnAppearing() {
         base.OnAppearing();
         Progress.Changed += QueueRefresh;
+        AppSettings.Changed += QueueRefresh;   // reduce motion turned on or off: the pulse goes or comes back
         if (!_built) {
             // The tiles are built once the page is in (OnNavigatedTo), so the push starts at once. The stats
             // and the detail card are quick: they are there from the start.
@@ -131,7 +132,6 @@ public partial class Levels : ContentPage {
     // Why a level is locked: the levels that open it.
     private Task ShowLockedAsync(int index) {
         int first = Math.Max(1, index + 1 - Progress.UnlockAhead);
-        Sheet.ReduceMotion = AppSettings.ReduceMotion;
         return Sheet.ShowAsync(Sheet.Page(
             Sheet.Header(string.Format(AppLanguages.Levels_LockedTitleFormat, index + 1),
                 string.Format(AppLanguages.Levels_LockedTextFormat, first, index)),
@@ -149,6 +149,7 @@ public partial class Levels : ContentPage {
     protected override void OnDisappearing() {
         base.OnDisappearing();
         Progress.Changed -= QueueRefresh;
+        AppSettings.Changed -= QueueRefresh;
         _fill?.Cancel();
         PausePulse();
     }
@@ -172,7 +173,7 @@ public partial class Levels : ContentPage {
         int current = Progress.NextLevel(_pack);
         // A tap is lost when its tile or button is replaced under the finger: the solver stores a
         // result every few hundred milliseconds, so rebuild only what changed.
-        string key = $"{current},{_selected},{AppSettings.ReduceMotion},{_fillDone}:" + string.Concat(Enumerable.Range(0, count).Select(i =>
+        string key = $"{current},{_selected},{AppSettings.MotionReduced},{_fillDone}:" + string.Concat(Enumerable.Range(0, count).Select(i =>
             Progress.IsUnlocked(_pack.Id, i) ? Progress.Stars(_pack.Id, i).ToString() : "x"));
         if (key == _tilesKey) {
             ResumePulse();
@@ -213,11 +214,13 @@ public partial class Levels : ContentPage {
             content.Children.Add(icon);
             a11y = string.Format(AppLanguages.Levels_A11yLockedFormat, index + 1);
         } else {
-            var number = new Label { Text = (index + 1).ToString(), FontFamily = "RoundedExtraBold", FontSize = 22, HorizontalOptions = LayoutOptions.Center };
+            var number = new Label { Text = (index + 1).ToString(), FontFamily = "RoundedExtraBold", FontSize = 22, HorizontalOptions = LayoutOptions.Center }
+                .Capped(1.15);   // a 62 pt tile: the number and its tag or stars must fit
             number.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("TextLight"), Sheet.Res("TextDark"));
             content.Children.Add(number);
             if (current && !solved) {
-                var play = new Label { Text = AppLanguages.Levels_PlayTag, FontFamily = "AtkinsonBold", FontSize = 11, CharacterSpacing = 1.2, HorizontalOptions = LayoutOptions.Center };
+                var play = new Label { Text = AppLanguages.Levels_PlayTag, FontFamily = "AtkinsonBold", FontSize = 11, CharacterSpacing = 1.2, HorizontalOptions = LayoutOptions.Center }
+                    .Capped(1.15);
                 play.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("GoalLight"), Sheet.Res("GoalDark"));
                 content.Children.Add(play);
                 a11y = string.Format(AppLanguages.Levels_A11yInProgressFormat, index + 1);
@@ -262,7 +265,7 @@ public partial class Levels : ContentPage {
             tile.Face.StrokeDashArray = null;
             tile.Face.SetAppThemeColor(Border.StrokeProperty, Sheet.Res("GoalLight"), Sheet.Res("GoalDark"));
         }
-        if (current && unlocked && !solved && !AppSettings.ReduceMotion) {
+        if (current && unlocked && !solved && !AppSettings.MotionReduced) {
             AddPulse(tile);
         }
         int at = index;

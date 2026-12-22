@@ -16,12 +16,12 @@
             <ContentView x:Name="MenuHost" WidthRequest="48" HeightRequest="48" VerticalOptions="Center" />
             <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center" HorizontalOptions="Center">
                 <Label x:Name="PackLabel"
-                       FontFamily="RoundedBold" FontSize="11" CharacterSpacing="1.76"
+                       FontFamily="RoundedBold" FontSize="11" CharacterSpacing="1.76" controls:TextCap.Max="1.2"
                        HorizontalTextAlignment="Center"
                        SemanticProperties.HeadingLevel="Level2"
                        TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
                 <Label x:Name="LevelLabel"
-                       FontFamily="RoundedExtraBold" FontSize="22"
+                       FontFamily="RoundedExtraBold" FontSize="22" controls:TextCap.Max="1.2"
                        HorizontalTextAlignment="Center"
                        SemanticProperties.HeadingLevel="Level1"
                        TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />

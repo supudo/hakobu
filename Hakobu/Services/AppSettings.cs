@@ -61,10 +61,29 @@ public static class AppSettings {
         set => Preferences.Default.Set(HomeTilesLayoutKey, value);
     }
 
-    // Fades instead of slides. Off by default: MAUI has no portable API for the system setting yet.
+    // The player's own Reduce motion switch (Settings). Fades instead of slides. Animations ask
+    // MotionReduced, never this: the system setting counts too.
     public static bool ReduceMotion {
         get => Preferences.Default.Get(ReduceMotionKey, false);
         set => Set(ReduceMotionKey, value);
+    }
+
+    // Whether the system asks for less motion (Services/SystemMotion), as last read.
+    public static bool SystemReducesMotion => _systemReducesMotion ??= SystemMotion.Reduced();
+
+    private static bool? _systemReducesMotion;
+
+    // The one answer to "reduce motion now?": the player's switch or the system setting.
+    public static bool MotionReduced => ReduceMotion || SystemReducesMotion;
+
+    // Reads the system setting again (the app came back, or iOS said it changed) and tells the open screens
+    // when it changed, so they apply it at once.
+    public static void RefreshSystemMotion() {
+        bool now = SystemMotion.Reduced();
+        if (_systemReducesMotion != now) {
+            _systemReducesMotion = now;
+            Changed?.Invoke();
+        }
     }
 
     // Warns when a box is pushed into a corner away from a goal.

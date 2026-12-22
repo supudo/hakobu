@@ -184,19 +184,6 @@ public sealed class Skeleton : SKCanvasView {
         }
         return new Point(x, y);
     }
-
-    // The system text size, for placeholders that stand in for text not laid out yet.
-    public static double FontScale {
-        get {
-#if ANDROID
-            return Android.App.Application.Context.Resources?.Configuration?.FontScale ?? 1;
-#elif IOS || MACCATALYST
-            return UIKit.UIFontMetrics.DefaultMetrics.GetScaledValue(1);
-#else
-            return 1;
-#endif
-        }
-    }
 }
 
 // Draws the placeholder shapes in the current theme's colours; blocks take the pulse.
@@ -304,7 +291,7 @@ public static class SkeletonClock {
         bool needed = Listeners.Count > 0;
         if (needed && _timer is null) {
             Opacity = 1;
-            if (AppSettings.ReduceMotion || Application.Current?.Dispatcher is not { } dispatcher) {
+            if (AppSettings.MotionReduced || Application.Current?.Dispatcher is not { } dispatcher) {
                 return;
             }
             _timer = dispatcher.CreateTimer();

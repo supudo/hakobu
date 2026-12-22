@@ -38,7 +38,7 @@ public sealed class AchievementToast : ContentView {
     // While it returns true, the next card waits (Play: a stuck-box, hint or solved toast is in the slot).
     public Func<bool>? Blocked { get; set; }
 
-    public bool ReduceMotion { get; set; }
+    public bool ReduceMotion => AppSettings.MotionReduced;
 
     // Tapped: the host opens the Achievements screen, on this achievement (null: the "+N more" card).
     public event EventHandler<Achievement?>? Opened;
@@ -48,17 +48,18 @@ public sealed class AchievementToast : ContentView {
         VerticalOptions = LayoutOptions.End;
         HorizontalOptions = LayoutOptions.Fill;
 
-        _overline = new Label { FontFamily = "AtkinsonBold", FontSize = 11, CharacterSpacing = 1.54, LineBreakMode = LineBreakMode.TailTruncation };
+        // The pop-up is 80 pt high: its three lines grow only so far with the system text size.
+        _overline = new Label { FontFamily = "AtkinsonBold", FontSize = 11, CharacterSpacing = 1.54, LineBreakMode = LineBreakMode.TailTruncation }.Capped(1.3);
         _overline.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("AchGoldLight"), Sheet.Res("AchGoldDark"));
-        _title = new Label { FontFamily = "RoundedExtraBold", FontSize = 17, LineHeight = 1.1, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation };
+        _title = new Label { FontFamily = "RoundedExtraBold", FontSize = 17, LineHeight = 1.1, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation }.Capped(1.3);
         _title.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("CounterPanelTextLight"), Sheet.Res("CounterPanelTextDark"));
-        _description = new Label { FontFamily = "Atkinson", FontSize = 13, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation };
+        _description = new Label { FontFamily = "Atkinson", FontSize = 13, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation }.Capped(1.3);
         _description.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("CounterPanelLabelLight"), Sheet.Res("CounterPanelLabelDark"));
         var chevron = new SvgIcon { Source = "ic_chev", WidthRequest = 18, HeightRequest = 18, VerticalOptions = LayoutOptions.Center };
         chevron.SetAppThemeColor(SvgIcon.ColorProperty, Sheet.Res("CounterPanelLabelLight"), Sheet.Res("CounterPanelLabelDark"));
 
         // The "+N more" card shows a count disc in place of the badge
-        _moreText = new Label { FontFamily = "RoundedExtraBold", FontSize = 17, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center, TextColor = Color.FromArgb("#FFF3E6") };
+        _moreText = new Label { FontFamily = "RoundedExtraBold", FontSize = 17, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center, TextColor = Color.FromArgb("#FFF3E6") }.Capped(1.3);
         _more = new Border {
             StrokeThickness = 0,
             StrokeShape = new Ellipse(),

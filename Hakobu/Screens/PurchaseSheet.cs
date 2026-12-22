@@ -10,7 +10,6 @@ public sealed record PurchaseItem(string ProductId, string Title, string Subtitl
 // scrim, Back): the purchase goes on, and the pack unlocks through Purchases.Changed without a sheet.
 public static class PurchaseSheet {
     public static Task OpenAsync(Sheet sheet, PurchaseItem item) {
-        sheet.ReduceMotion = AppSettings.ReduceMotion;
         return sheet.ShowAsync(Confirm(sheet, item));
     }
 
@@ -250,7 +249,8 @@ public static class PurchaseSheet {
     }
 
     private static PieceButton Secondary(string text, Func<Task> action) {
-        var label = new Label { Text = text, FontFamily = "AtkinsonBold", FontSize = 16, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+        var label = new Label { Text = text, FontFamily = "AtkinsonBold", FontSize = 16, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center }
+            .Capped(1.4);   // a 50 pt button
         Sheet.Themed(label, Label.TextColorProperty, "SecondaryButtonIcon");
         var button = new PieceButton(label, 18, 3) { HeightRequest = 50, Description = text };
         Sheet.StyleSecondary(button);

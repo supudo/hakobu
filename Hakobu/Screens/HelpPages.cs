@@ -254,7 +254,8 @@ public static class HelpPages {
         private void SetButtons(params (string Text, Func<Task> Action)[] buttons) {
             _buttons.Children.Clear();
             foreach (var (text, action) in buttons) {
-                var label = new Label { Text = text, FontFamily = "AtkinsonBold", FontSize = 15, Margin = new Thickness(16, 0), VerticalOptions = LayoutOptions.Center };
+                var label = new Label { Text = text, FontFamily = "AtkinsonBold", FontSize = 15, Margin = new Thickness(16, 0), VerticalOptions = LayoutOptions.Center }
+                    .Capped(1.4);   // a 44 pt button
                 Sheet.Themed(label, Label.TextColorProperty, "SecondaryButtonIcon");
                 var button = new PieceButton(label, 16, 3) { HeightRequest = 44, Description = text };
                 Sheet.StyleSecondary(button);

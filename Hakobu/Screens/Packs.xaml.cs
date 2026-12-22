@@ -25,6 +25,12 @@ public partial class Packs : ContentPage, PageCache.IReopenable {
         StoreHost.Content = Sheet.IconButton("ic_bag", AppLanguages.Store_Title, () => Navigation.PushAsync(PageCache.StorePage(Navigation)));
         SemanticProperties.SetDescription(Chips, AppLanguages.Packs_FilterA11y);
         SurpriseHost.Content = SurpriseButton();
+        if (TextScale.Large) {
+            Grid.SetRow(SurpriseHost, 1);
+            Grid.SetColumn(SurpriseHost, 0);
+            SurpriseHost.HorizontalOptions = LayoutOptions.Start;
+            SurpriseHost.Margin = new Thickness(0, 8, 0, 0);
+        }
     }
 
     protected override async void OnAppearing() {
@@ -97,7 +103,8 @@ public partial class Packs : ContentPage, PageCache.IReopenable {
     // A filter chip: the selected one in the panel green.
     private PieceButton Chip(Filter filter, string text) {
         bool on = filter == _filter;
-        var label = new Label { Text = text, FontFamily = "AtkinsonBold", FontSize = 14, Margin = new Thickness(16, 0), VerticalOptions = LayoutOptions.Center, HorizontalOptions = LayoutOptions.Center };
+        var label = new Label { Text = text, FontFamily = "AtkinsonBold", FontSize = 14, Margin = new Thickness(16, 0), VerticalOptions = LayoutOptions.Center, HorizontalOptions = LayoutOptions.Center }
+            .Capped(1.4);   // a 36 pt chip
         var chip = new PieceButton(label, 18, 0) { HeightRequest = 36, Description = on ? $"{text}, {AppLanguages.Common_Selected}" : text };
         chip.Edge.IsVisible = false;
         if (on) {
@@ -119,7 +126,7 @@ public partial class Packs : ContentPage, PageCache.IReopenable {
     private static PieceButton SurpriseButton() {
         var glyph = new SvgIcon { Source = "ic_shuffle", WidthRequest = 18, HeightRequest = 18, VerticalOptions = LayoutOptions.Center };
         glyph.SetAppThemeColor(SvgIcon.ColorProperty, Sheet.Res("SecondaryButtonIconLight"), Sheet.Res("SecondaryButtonIconDark"));
-        var label = new Label { Text = AppLanguages.Surprise_Title, FontFamily = "AtkinsonBold", FontSize = 14, VerticalOptions = LayoutOptions.Center };
+        var label = new Label { Text = AppLanguages.Surprise_Title, FontFamily = "AtkinsonBold", FontSize = 14, VerticalOptions = LayoutOptions.Center }.Capped(1.4);
         label.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("SecondaryButtonIconLight"), Sheet.Res("SecondaryButtonIconDark"));
         var content = new HorizontalStackLayout {
             Spacing = 6,
@@ -143,11 +150,14 @@ public partial class Packs : ContentPage, PageCache.IReopenable {
         var name = new Label { Text = info.Name, FontFamily = "RoundedExtraBold", FontSize = 18, LineBreakMode = LineBreakMode.TailTruncation };
         name.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("TextLight"), Sheet.Res("TextDark"));
 
-        var meta = new HorizontalStackLayout { Spacing = 8 };
-        meta.Children.Add(Muted(string.Format(AppLanguages.Packs_LevelsFormat, count)));
-        meta.Children.Add(Muted("·"));
-        meta.Children.Add(Dots(info.Difficulty));
-        meta.Children.Add(Muted(difficulty));
+        // "40 levels · ▮▮▯▯▯ Beginner": the difficulty goes to the next line when it doesn't fit (large text).
+        var meta = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap, AlignItems = Microsoft.Maui.Layouts.FlexAlignItems.Center };
+        meta.Children.Add(new HorizontalStackLayout {
+            Spacing = 8,
+            Margin = new Thickness(0, 0, 8, 0),
+            Children = { Muted(string.Format(AppLanguages.Packs_LevelsFormat, count)), Muted("·") },
+        });
+        meta.Children.Add(new HorizontalStackLayout { Spacing = 8, Children = { Dots(info.Difficulty), Muted(difficulty) } });
 
         var body = new VerticalStackLayout { Spacing = 6, VerticalOptions = LayoutOptions.Center, Children = { name, meta } };
         string a11y;
@@ -242,7 +252,7 @@ public partial class Packs : ContentPage, PageCache.IReopenable {
     private static View PriceRow(string price) {
         var pill = new HorizontalStackLayout { Spacing = 6, Padding = new Thickness(12, 0), VerticalOptions = LayoutOptions.Center };
         pill.Children.Add(new SvgIcon { Source = "ic_lock", Color = Colors.White, WidthRequest = 14, HeightRequest = 14, VerticalOptions = LayoutOptions.Center });
-        pill.Children.Add(new Label { Text = price, FontFamily = "AtkinsonBold", FontSize = 14, TextColor = Colors.White, VerticalOptions = LayoutOptions.Center });
+        pill.Children.Add(new Label { Text = price, FontFamily = "AtkinsonBold", FontSize = 14, TextColor = Colors.White, VerticalOptions = LayoutOptions.Center }.Capped(1.4));
         var frame = new Border { StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 12 }, HeightRequest = 32, Content = pill };
         frame.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("PrimaryActionLight"), Sheet.Res("PrimaryActionDark"));
         var note = Muted(AppLanguages.Packs_OrAllPacks);

@@ -46,7 +46,6 @@ public partial class Store : ContentPage, PageCache.IReopenable {
             await Scroller.ScrollToAsync(0, 0, false);
         }
         if (_offer != null && _packs.FirstOrDefault(p => p.Id == _offer) is { } pack && !Purchases.Owns(pack.Info) && !Sheet.IsVisible) {
-            Sheet.ReduceMotion = AppSettings.ReduceMotion;
             await PurchaseSheet.OpenAsync(Sheet, StoreItems.ForPack(pack, () => Navigation.PushAsync(PageCache.LevelsFor(pack, Navigation))));
         }
         _offer = null;
@@ -283,7 +282,7 @@ public partial class Store : ContentPage, PageCache.IReopenable {
         var art = new Grid { WidthRequest = 120, HeightRequest = 120, HorizontalOptions = LayoutOptions.Center, Children = { mascot, badge } };
         AutomationProperties.SetIsInAccessibleTree(art, false);
 
-        var title = new Label { Text = AppLanguages.Store_OfflineTitle, FontFamily = "RoundedExtraBold", FontSize = 26, HorizontalTextAlignment = TextAlignment.Center };
+        var title = new Label { Text = AppLanguages.Store_OfflineTitle, FontFamily = "RoundedExtraBold", FontSize = 26, HorizontalTextAlignment = TextAlignment.Center }.Capped(1.3);
         title.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("TextLight"), Sheet.Res("TextDark"));
         SemanticProperties.SetHeadingLevel(title, SemanticHeadingLevel.Level2);
         var text = new Label { Text = AppLanguages.Store_OfflineText, FontFamily = "Atkinson", FontSize = 16, LineHeight = 1.3, HorizontalTextAlignment = TextAlignment.Center };
@@ -343,7 +342,6 @@ public partial class Store : ContentPage, PageCache.IReopenable {
         }
         _restoring = true;
         try {
-            Sheet.ReduceMotion = AppSettings.ReduceMotion;
             var result = await Purchases.RestoreAsync();
             if (result == PurchaseResult.Cancelled) {
                 return;

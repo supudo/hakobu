@@ -3643,6 +3643,15 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to On because of your system settings.
+        /// </summary>
+        internal static string Settings_ReduceMotionSystem {
+            get {
+                return ResourceManager.GetString("Settings_ReduceMotionSystem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Send feedback.
         /// </summary>
         internal static string Settings_SendFeedback {
