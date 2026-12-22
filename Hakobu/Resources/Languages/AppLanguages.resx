@@ -591,6 +591,12 @@ Fonts: M PLUS Rounded 1c and Atkinson Hyperlegible (SIL Open Font License).</val
   <data name="Shortcut_Daily" xml:space="preserve">
     <value>Daily puzzle</value>
   </data>
+  <data name="Surprise_Title" xml:space="preserve">
+    <value>Surprise me</value>
+  </data>
+  <data name="Surprise_A11y" xml:space="preserve">
+    <value>Surprise me: play a random unsolved level</value>
+  </data>
   <data name="Help_Title" xml:space="preserve">
     <value>How to play</value>
   </data>

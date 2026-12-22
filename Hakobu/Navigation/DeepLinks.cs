@@ -16,6 +16,8 @@ using Hakobu.Screens;
 //     opens the level select with a card that says why; a pack that is not owned opens the Store as above.
 //   daily: today's daily puzzle (Services/DailyPuzzle) as level/<pack>/<n>, also when it is already solved (a replay
 //     can earn the second star). With no unsolved open level left: Home → Packs.
+//   surprise: a random open, unsolved level (Services/Surprise), picked when the link runs, as level/<pack>/<n>. Never
+//     today's daily puzzle nor the level played last while others are left. With none left: Home → Packs.
 // Unknown links, unknown packs, missing packs and bad numbers open Home and are logged: never a crash or an error.
 //
 // Rules: on a cold start an action waits until Home has appeared and loaded (Home calls RunPendingAsync). It never
@@ -110,6 +112,9 @@ public static class DeepLinks {
             case LinkTarget.Daily:
                 await DailyAsync(navigation);
                 return;
+            case LinkTarget.Surprise:
+                await SurpriseAsync(navigation);
+                return;
             default:
                 await HomeAsync(navigation);
                 return;
@@ -132,6 +137,15 @@ public static class DeepLinks {
     private static async Task DailyAsync(INavigation navigation) {
         var daily = await DailyPuzzle.GetAsync();
         if (daily.Pick is { } level) {
+            await OpenPackAsync(AppLink.ForLevel(level.Pack, level.Index + 1), navigation);
+            return;
+        }
+        await ShowAsync(navigation, PageCache.PacksPage(navigation));
+    }
+
+    // A random open, unsolved level in Play; Packs when there is none.
+    private static async Task SurpriseAsync(INavigation navigation) {
+        if (await Surprise.PickAsync() is { } level) {
             await OpenPackAsync(AppLink.ForLevel(level.Pack, level.Index + 1), navigation);
             return;
         }

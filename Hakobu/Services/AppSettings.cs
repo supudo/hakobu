@@ -104,6 +104,10 @@ public static class AppSettings {
         set => Preferences.Default.Set(LastPackKey, value);
     }
 
+    // The level played last (the pack played last and its last level); null before the first game.
+    public static LevelRef? LastPlayed =>
+        Preferences.Default.ContainsKey(LastPackKey) ? new LevelRef(LastPack, LastLevelIndex(LastPack)) : null;
+
     private static void Set(string key, bool value) {
         Preferences.Default.Set(key, value);
         Changed?.Invoke();

@@ -3670,6 +3670,24 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Surprise me: play a random unsolved level.
+        /// </summary>
+        internal static string Surprise_A11y {
+            get {
+                return ResourceManager.GetString("Surprise_A11y", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Surprise me.
+        /// </summary>
+        internal static string Surprise_Title {
+            get {
+                return ResourceManager.GetString("Surprise_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Dark.
         /// </summary>
         internal static string Theme_Dark {

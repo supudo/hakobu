@@ -10,15 +10,16 @@ public enum LinkTarget {
     Pack,    // a pack's level select (Pack)
     Level,   // a level in Play (Pack, Number)
     Daily,   // today's daily puzzle in Play (Hakobu.Core/DailyPick)
+    Surprise,   // a random open, unsolved level in Play (Hakobu.Core/SurprisePick)
 }
 
 // A link into the app, parsed from a URL or an action. An action is the part after "hakobu://":
-//   home, continue, packs, store, achievements, daily, pack/<id>, level/<pack>/<number> (numbered from 1, as shown)
+//   home, continue, packs, store, achievements, daily, surprise, pack/<id>, level/<pack>/<number> (numbered from 1, as shown)
 // App shortcut ids are actions too. The same actions come from the website's links (not claimed by the app yet):
 //   https://hakobu.supudo.net/app/?open=<action>, or ?pack=<id> with an optional &level=<number>.
 // The widget design's form hakobu://play?pack=<id>&level=<number> is the same as level/<pack>/<number>.
 // A from=<source> parameter (the widget adds from=widget) is accepted and ignored: nothing is counted.
-// Later actions (surprise) are parsed as unknown until they are built: add them to LinkTarget and Parse.
+// A later action is parsed as unknown until it is built: add it to LinkTarget and ParseAction.
 // Whether a pack exists, is owned or the level is unlocked is for the app to decide; this only checks the form.
 public sealed record AppLink(LinkTarget Target, string? Pack = null, int Number = 0) {
     public const string Scheme = "hakobu";
@@ -64,6 +65,8 @@ public sealed record AppLink(LinkTarget Target, string? Pack = null, int Number 
                 return new AppLink(LinkTarget.Achievements);
             case "daily" when parts.Length == 1:
                 return new AppLink(LinkTarget.Daily);
+            case "surprise" when parts.Length == 1:
+                return new AppLink(LinkTarget.Surprise);
             case "pack" when parts.Length == 2 && IsPackId(parts[1]):
                 return ForPack(parts[1].ToLowerInvariant());
             case "level" when parts.Length == 3 && IsPackId(parts[1]) && TryNumber(parts[2], out int number):

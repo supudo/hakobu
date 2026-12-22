@@ -33,6 +33,20 @@ public static class DailyPuzzle {
     // Today's level and the days ahead. Makes and stores today's pick when there is none yet. Read Preferences on the
     // main thread, as everywhere else.
     public static async Task<DailyResult> GetAsync() {
+        var (packs, open, solved) = await LevelsAsync();
+        var input = new DailyInput(Today, open, solved, Seed(), packs.All(p => Purchases.Owns(p.Info)),
+            DailyRecord.Parse(Preferences.Default.Get(RecordKey, "")));
+        var result = DailyPick.Make(input);
+        string record = result.ToRecord().Serialize();
+        if (record != Preferences.Default.Get(RecordKey, "")) {
+            Preferences.Default.Set(RecordKey, record);
+        }
+        return result;
+    }
+
+    // Every pack, the open levels (owned packs, unlocked levels, in catalog order) and every solved level. Also used by
+    // Surprise me (Services/Surprise).
+    public static async Task<(IReadOnlyList<LevelPack> Packs, List<LevelRef> Open, HashSet<LevelRef> Solved)> LevelsAsync() {
         var packs = await LevelLibrary.GetAllAsync();
         var open = new List<LevelRef>();
         var solved = new HashSet<LevelRef>();
@@ -47,14 +61,7 @@ public static class DailyPuzzle {
                 }
             }
         }
-        var input = new DailyInput(Today, open, solved, Seed(), packs.All(p => Purchases.Owns(p.Info)),
-            DailyRecord.Parse(Preferences.Default.Get(RecordKey, "")));
-        var result = DailyPick.Make(input);
-        string record = result.ToRecord().Serialize();
-        if (record != Preferences.Default.Get(RecordKey, "")) {
-            Preferences.Default.Set(RecordKey, record);
-        }
-        return result;
+        return (packs, open, solved);
     }
 
     private static int Seed() {

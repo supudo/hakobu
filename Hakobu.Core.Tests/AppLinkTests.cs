@@ -13,6 +13,8 @@ public class AppLinkTests {
     [InlineData("hakobu://daily", LinkTarget.Daily, null, 0)]
     [InlineData("hakobu://Daily/", LinkTarget.Daily, null, 0)]
     [InlineData("hakobu://daily?from=widget", LinkTarget.Daily, null, 0)]
+    [InlineData("hakobu://surprise", LinkTarget.Surprise, null, 0)]
+    [InlineData("https://hakobu.supudo.net/app/?open=surprise", LinkTarget.Surprise, null, 0)]
     [InlineData("hakobu://store?from=widget", LinkTarget.Store, null, 0)]
     [InlineData("hakobu://level/hajime/12?from=widget", LinkTarget.Level, "hajime", 12)]
     [InlineData("hakobu://play?pack=hajime&level=12&from=widget", LinkTarget.Level, "hajime", 12)]
@@ -49,7 +51,6 @@ public class AppLinkTests {
     [InlineData("hakobu://nowhere")]
     [InlineData("hakobu://play")]
     [InlineData("hakobu://play?open=store")]
-    [InlineData("hakobu://surprise")]        // not built yet
     [InlineData("hakobu://home/extra")]
     [InlineData("hakobu://pack")]
     [InlineData("hakobu://pack/")]
@@ -81,6 +82,7 @@ public class AppLinkTests {
     [InlineData("continue", LinkTarget.Continue)]
     [InlineData("packs", LinkTarget.Packs)]
     [InlineData("daily", LinkTarget.Daily)]
+    [InlineData("surprise", LinkTarget.Surprise)]
     [InlineData("level/hajime/12", LinkTarget.Level)]
     [InlineData(" pack/kura ", LinkTarget.Pack)]
     public void Parses_actions(string action, LinkTarget target) => Assert.Equal(target, AppLink.ParseAction(action)?.Target);
@@ -90,6 +92,7 @@ public class AppLinkTests {
     [InlineData("hakobu://continue")]
     [InlineData("hakobu://achievements")]
     [InlineData("hakobu://daily")]
+    [InlineData("hakobu://surprise")]
     [InlineData("hakobu://pack/niwa")]
     [InlineData("hakobu://level/niwa/3")]
     public void Url_and_action_round_trip(string url) {

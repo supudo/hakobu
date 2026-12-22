@@ -4,6 +4,7 @@ using Microsoft.Maui.Controls.Shapes;
 
 // The pack library (Packs.dc.html): filter chips and one card per pack with its picture, size,
 // difficulty and progress. An owned pack opens its level select; a locked one opens the purchase sheet.
+// Surprise me, at the end of the chip row, opens a random unsolved level through the hakobu://surprise link.
 // The page is kept for later visits (PageCache), which rebuild the cards only when something on them changed.
 public partial class Packs : ContentPage, PageCache.IReopenable {
     private enum Filter {
@@ -23,6 +24,7 @@ public partial class Packs : ContentPage, PageCache.IReopenable {
         BackHost.Content = Sheet.IconButton("ic_back", AppLanguages.Common_Back, () => Navigation.PopAsync());
         StoreHost.Content = Sheet.IconButton("ic_bag", AppLanguages.Store_Title, () => Navigation.PushAsync(PageCache.StorePage(Navigation)));
         SemanticProperties.SetDescription(Chips, AppLanguages.Packs_FilterA11y);
+        SurpriseHost.Content = SurpriseButton();
     }
 
     protected override async void OnAppearing() {
@@ -111,6 +113,26 @@ public partial class Packs : ContentPage, PageCache.IReopenable {
             Refresh();
         };
         return chip;
+    }
+
+    // Surprise me: a chip in the secondary style, with an icon. It goes through the link, so it follows the link rules.
+    private static PieceButton SurpriseButton() {
+        var glyph = new SvgIcon { Source = "ic_shuffle", WidthRequest = 18, HeightRequest = 18, VerticalOptions = LayoutOptions.Center };
+        glyph.SetAppThemeColor(SvgIcon.ColorProperty, Sheet.Res("SecondaryButtonIconLight"), Sheet.Res("SecondaryButtonIconDark"));
+        var label = new Label { Text = AppLanguages.Surprise_Title, FontFamily = "AtkinsonBold", FontSize = 14, VerticalOptions = LayoutOptions.Center };
+        label.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("SecondaryButtonIconLight"), Sheet.Res("SecondaryButtonIconDark"));
+        var content = new HorizontalStackLayout {
+            Spacing = 6,
+            Padding = new Thickness(12, 0, 14, 0),
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            Children = { glyph, label },
+        };
+        var button = new PieceButton(content, 18, 0) { HeightRequest = 36, Description = AppLanguages.Surprise_A11y };
+        button.Edge.IsVisible = false;
+        Sheet.StyleSecondary(button);
+        button.Activated += (_, _) => DeepLinks.Open(new AppLink(LinkTarget.Surprise));
+        return button;
     }
 
     private PieceButton Card(LevelPack pack, bool owned) {

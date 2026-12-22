@@ -18,7 +18,11 @@
                 <ContentView x:Name="StoreHost" Grid.Column="2" WidthRequest="48" HeightRequest="48" VerticalOptions="Center" />
             </Grid>
 
-            <HorizontalStackLayout x:Name="Chips" Grid.Row="1" Padding="16,14,16,12" Spacing="8" />
+            <!-- The filter chips, and Surprise me at the end of the row (no mockup: a quiet chip with an icon) -->
+            <Grid Grid.Row="1" Padding="16,14,16,12" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <HorizontalStackLayout x:Name="Chips" Spacing="8" />
+                <ContentView x:Name="SurpriseHost" Grid.Column="1" />
+            </Grid>
 
             <ScrollView x:Name="Scroller" Grid.Row="2">
                 <VerticalStackLayout x:Name="PackList" Padding="16,4,16,24" Spacing="12" />
