@@ -9,6 +9,7 @@ public static class Art {
         "ic_menu", "ic_undo", "ic_redo", "ic_restart", "ic_hint", "ic_x", "ic_warn", "ic_check", "ic_chev", "ic_star",
         "ic_play", "ic_grid", "ic_gear", "ic_heart", "ic_back", "ic_swipe", "ic_tap", "ic_box", "ic_dpad", "ic_hand",
         "ic_eye", "ic_moon", "ic_home", "ic_lock", "ic_bag", "ic_leaf", "ic_refresh", "ic_cloud_off", "ic_globe", "ic_medal", "ic_cup", "ic_sun", "ic_shield", "ic_streak", "ic_trophy", "ic_share", "ic_user",
+        "ic_info", "ic_mail", "ic_clock",
     ];
 
     private static readonly Dictionary<string, Task> _themes = [];

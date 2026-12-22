@@ -63,6 +63,9 @@ public partial class Play : ContentPage {
 
     public LevelPack Pack => _pack!;
 
+    // A game with moves made and not solved: links wait until the player leaves (Navigation/DeepLinks).
+    public bool HasMovesMade => _game is { Moves: > 0, IsSolved: false } || _solving;
+
     // The kept page opened again: level index, the saved game when it is on that level (unless fresh).
     public void Open(int index, bool fresh) {
         _startIndex = index;
@@ -102,6 +105,7 @@ public partial class Play : ContentPage {
         Board.Pause();
         SaveGame();
         AchievementBook.Flush();
+        AppShortcuts.Request();   // the saved game may have changed (Continue)
         UnlockToast.Clear();
     }
 
@@ -118,6 +122,7 @@ public partial class Play : ContentPage {
         var level = _pack.Levels[_index];
         _game = new GameState(level);
         _usedUndo = _usedHint = false;
+        _restarted = _stuckWarned = false;
         _solving = false;
         _solverSolution = null;
         _elapsed.Reset();
@@ -262,6 +267,7 @@ public partial class Play : ContentPage {
             var stuck = AppSettings.StuckWarning ? _game.CornerDeadlocks().ToHashSet() : [];
             Board.StuckBoxes = stuck;
             if (!r.IsUndo && r.BoxIndex is int bi && stuck.Contains(bi)) {
+                _stuckWarned = true;
                 ShowToast(ToastKind.Stuck, AppLanguages.Play_StuckToast, AppLanguages.Play_Undo, EnqueueUndo);
             }
         }
@@ -279,11 +285,18 @@ public partial class Play : ContentPage {
         _queue.Clear();
         Refresh();
         SemanticScreenReader.Default.Announce(string.Format(AppLanguages.Play_SolvedAnnounceFormat, Counts.Moves(_game.Moves), Counts.Pushes(_game.Pushes)));
+        bool usedHint = _usedHint;
         RecordSolved();
+        await MarkReviewMomentAsync(_index, _game.Pushes, usedHint);
         _ = CheckAchievementsAsync();
         await Board.AnimateSolvedAsync();
         ShowToast(ToastKind.Solved, string.Format(AppLanguages.Play_SolvedToastFormat, Counts.Moves(_game.Moves), Counts.Pushes(_game.Pushes), TimeValue.Text), null, null);
         await Task.Delay((int)HakobuDurations.SolvedNextLevelPause);
+        // A happy moment asks the store for a rating now, between levels; with an achievement pop-up still showing,
+        // when the player next reaches Home or Level select (Services/StoreReview).
+        if (!UnlockToast.IsVisible) {
+            await StoreReview.RequestPendingAsync();
+        }
         if (_index + 1 >= _pack!.Levels.Count) {
             await GoToLevelsAsync();   // the last level: back to the pack
             return;
@@ -302,6 +315,21 @@ public partial class Play : ContentPage {
 
     // Undo or a hint used in this attempt (achievements: "Clean hands", "On your own").
     private bool _usedUndo, _usedHint;
+    // A restart or a stuck-box warning in this attempt (the review rule).
+    private bool _restarted, _stuckWarned;
+
+    // The review rule's view of this solve (Hakobu.Core/ReviewRule, Services/StoreReview).
+    private async Task MarkReviewMomentAsync(int index, int pushes, bool usedHint) {
+        var pack = _pack!;
+        bool restarted = _restarted, stuck = _stuckWarned;
+        var packs = await LevelLibrary.GetAllAsync();
+        int solved = packs.Where(p => Purchases.Owns(p.Info)).Sum(Progress.SolvedCount);
+        // The fewest pushes: from the solver, else the pack's stored solution.
+        var solution = pack.Levels[index].Solution;
+        int? fewest = Progress.FewestPushes(pack.Id, index) ?? (string.IsNullOrEmpty(solution) ? null : solution.Count(char.IsUpper));
+        StoreReview.Solved(new ReviewMoment(solved, AchievementBook.SolveDays, fewest is int f && pushes <= f,
+            index == pack.Levels.Count - 1, usedHint, restarted, stuck, StoreReview.LastAsked, DateTime.UtcNow));
+    }
 
     // New achievements pop up from the bottom; they stay on screen over the next level.
     private async Task CheckAchievementsAsync() {
@@ -502,6 +530,7 @@ public partial class Play : ContentPage {
         _queue.Enqueue(() => {
             _game.Restart();
             _usedUndo = _usedHint = false;
+            _restarted = true;
             _elapsed.Reset();
             _timeBase = TimeSpan.Zero;
             SaveGame();
@@ -791,6 +820,7 @@ public partial class Play : ContentPage {
                 await GoToLevelsAsync();
             }),
             Sheet.RowButton("ic_gear", AppLanguages.Pause_Settings, () => Sheet.SwapAsync(SheetPages.Settings(Sheet, () => Sheet.SwapAsync(PausePage())))),
+            Sheet.RowButton("ic_info", AppLanguages.Help_Title, () => Sheet.SwapAsync(HelpPages.List(Sheet, () => Sheet.SwapAsync(PausePage())))),
             Sheet.RowButton("ic_home", AppLanguages.Pause_QuitHome, async () => {
                 await Sheet.CloseAsync();
                 await Navigation.PopToRootAsync();

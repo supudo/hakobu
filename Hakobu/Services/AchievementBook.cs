@@ -27,6 +27,7 @@ public static class AchievementBook {
     private const string StreakDayKey = "ach_streak_day";     // yyyy-MM-dd of the last day with a solve
     private const string StreakKey = "ach_streak";            // days in a row, up to that day
     private const string BestStreakKey = "ach_best_streak";
+    private const string SolveDaysKey = "ach_solve_days";     // different days with a solve (the review rule)
 
     private static readonly SemaphoreSlim Lock = new(1, 1);
     private static int _pushes, _undos;   // not yet written to Preferences
@@ -59,11 +60,21 @@ public static class AchievementBook {
         string today = now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         string last = prefs.Get(StreakDayKey, "");
         if (last != today) {
+            // Before this counter existed, a stored last day means at least one earlier day.
+            prefs.Set(SolveDaysKey, prefs.Get(SolveDaysKey, last.Length > 0 ? 1 : 0) + 1);
             string yesterday = now.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             int streak = last == yesterday ? prefs.Get(StreakKey, 0) + 1 : 1;
             prefs.Set(StreakDayKey, today);
             prefs.Set(StreakKey, streak);
             prefs.Set(BestStreakKey, Math.Max(streak, prefs.Get(BestStreakKey, 0)));
+        }
+    }
+
+    // Different days with a solve (Services/StoreReview).
+    public static int SolveDays {
+        get {
+            var prefs = Preferences.Default;
+            return prefs.Get(SolveDaysKey, prefs.Get(StreakDayKey, "").Length > 0 ? 1 : 0);
         }
     }
 

@@ -1,9 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-	<application android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true">
+	<!-- Backup (feature-ideas.md item 17): Auto Backup and device transfer take only the app's Preferences file
+	     (Resources/xml/backup_rules.xml for Android 11 and older, data_extraction_rules.xml for Android 12 and later). -->
+	<application android:allowBackup="true" android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules"
+	             android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true">
 		<!-- Google Play Games Services v2: the project id from Resources/values/games-ids.xml -->
 		<meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id" />
+
+		<!-- MainActivity is declared here in full: the launcher entries are its activity-aliases below, one per app icon
+		     (Services/AppIcons), and an alias must come after its target, which a generated [Activity] entry is not.
+		     MainActivity.cs only gives the class this Java name. Only the aliases have the LAUNCHER filter; links and
+		     app shortcuts go to the activity itself. -->
+		<activity android:name="com.supudo.net.apps.Hakobu.MainActivity" android:theme="@style/Maui.SplashTheme" android:exported="true"
+		          android:launchMode="singleTop"
+		          android:configChanges="density|orientation|smallestScreenSize|screenLayout|screenSize|uiMode">
+			<!-- hakobu:// links (Navigation/DeepLinks). The website's https://hakobu.supudo.net/app/ links come later,
+			     with assetlinks.json on the site and an autoVerify filter here. -->
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.BROWSABLE" />
+				<data android:scheme="hakobu" />
+			</intent-filter>
+			<!-- App icon shortcuts (Navigation/AppShortcuts, MAUI AppActions) -->
+			<intent-filter>
+				<action android:name="ACTION_XE_APP_ACTION" />
+				<category android:name="android.intent.category.DEFAULT" />
+			</intent-filter>
+		</activity>
+
+		<!-- The launcher entries (Services/AppIcons): exactly one is enabled. The default (Matcha) keeps the name the
+		     generated activity had before (crc642fad9cbb49f261e9.MainActivity), so home-screen icons survive the update.
+		     Icons: tools/make_app_icons.py (Resources/mipmap-*). -->
+		<activity-alias android:name="crc642fad9cbb49f261e9.MainActivity" android:targetActivity="com.supudo.net.apps.Hakobu.MainActivity"
+		                android:icon="@mipmap/appicon_default" android:roundIcon="@mipmap/appicon_default" android:exported="true" android:enabled="true">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias android:name="com.supudo.net.apps.Hakobu.appicon.Kami" android:targetActivity="com.supudo.net.apps.Hakobu.MainActivity"
+		                android:icon="@mipmap/appicon_kami" android:roundIcon="@mipmap/appicon_kami" android:exported="true" android:enabled="false">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias android:name="com.supudo.net.apps.Hakobu.appicon.Niwa" android:targetActivity="com.supudo.net.apps.Hakobu.MainActivity"
+		                android:icon="@mipmap/appicon_niwa" android:roundIcon="@mipmap/appicon_niwa" android:exported="true" android:enabled="false">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias android:name="com.supudo.net.apps.Hakobu.appicon.Hoshi" android:targetActivity="com.supudo.net.apps.Hakobu.MainActivity"
+		                android:icon="@mipmap/appicon_hoshi" android:roundIcon="@mipmap/appicon_hoshi" android:exported="true" android:enabled="false">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias android:name="com.supudo.net.apps.Hakobu.appicon.Yoru" android:targetActivity="com.supudo.net.apps.Hakobu.MainActivity"
+		                android:icon="@mipmap/appicon_yoru" android:roundIcon="@mipmap/appicon_yoru" android:exported="true" android:enabled="false">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
 	</application>
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission android:name="android.permission.INTERNET" />
+	<queries>
+		<!-- Email.ComposeAsync (Settings › Send feedback, Services/Feedback) -->
+		<intent>
+			<action android:name="android.intent.action.SENDTO" />
+			<data android:scheme="mailto" />
+		</intent>
+		<!-- Settings › Rate Hakobu opens the Play Store page (Services/StoreReview), or the browser -->
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="market" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" />
+		</intent>
+	</queries>
 </manifest>

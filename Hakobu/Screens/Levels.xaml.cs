@@ -26,6 +26,10 @@ public partial class Levels : ContentPage {
     private bool _fillDone;
     private readonly List<View> _pendingStars = [];
     private readonly Action _pulseStars;
+    private int? _lockedLink;   // a locked level a link asked for: explained once the page is shown
+
+    // A link opened a locked level (Navigation/DeepLinks): the page says why on its next appearance.
+    public void ExplainLocked(int index) => _lockedLink = index;
 
     public LevelPack Pack => _pack;
 
@@ -102,6 +106,12 @@ public partial class Levels : ContentPage {
         Art.Redraw(this);
         GridSkeleton.End();
         await GridScroll.ScrollToAsync(_tiles[_selected], ScrollToPosition.Center, false);
+        if (_lockedLink is int locked) {
+            _lockedLink = null;
+            await ShowLockedAsync(locked);
+        }
+        // A rating request that waited for an achievement pop-up (Services/StoreReview).
+        await StoreReview.RequestPendingAsync();
 
         // The stars need the fewest pushes of each level: the solver fills them in the background.
         if (!_filling) {
@@ -116,6 +126,24 @@ public partial class Levels : ContentPage {
             _filling = false;
             Refresh();
         }
+    }
+
+    // Why a level is locked: the levels that open it.
+    private Task ShowLockedAsync(int index) {
+        int first = Math.Max(1, index + 1 - Progress.UnlockAhead);
+        Sheet.ReduceMotion = AppSettings.ReduceMotion;
+        return Sheet.ShowAsync(Sheet.Page(
+            Sheet.Header(string.Format(AppLanguages.Levels_LockedTitleFormat, index + 1),
+                string.Format(AppLanguages.Levels_LockedTextFormat, first, index)),
+            Sheet.PrimaryButton(AppLanguages.Common_Ok, null, Sheet.CloseAsync)));
+    }
+
+    protected override bool OnBackButtonPressed() {
+        if (Sheet.IsVisible) {
+            _ = Sheet.CloseAsync();
+            return true;
+        }
+        return base.OnBackButtonPressed();
     }
 
     protected override void OnDisappearing() {
@@ -168,9 +196,9 @@ public partial class Levels : ContentPage {
         int count = _pack.Levels.Count;
         SolvedValue.Text = $"{Progress.SolvedCount(_pack)}/{count}";
         OptimalValue.Text = Progress.OptimalCount(_pack).ToString();
-        StarsValue.Text = $"{Progress.StarCount(_pack)}/{count * 2}";
+        StarsValue.Text = $"{Progress.StarCount(_pack)}/{count * GameRules.StarsForFewestPushes}";
         SemanticProperties.SetDescription(StatsPanel, string.Format(AppLanguages.Levels_StatsA11yFormat,
-            Progress.SolvedCount(_pack), count, Progress.OptimalCount(_pack), Progress.StarCount(_pack), count * 2));
+            Progress.SolvedCount(_pack), count, Progress.OptimalCount(_pack), Progress.StarCount(_pack), count * GameRules.StarsForFewestPushes));
     }
 
     private PieceButton BuildTile(int index, bool current, bool selected) {

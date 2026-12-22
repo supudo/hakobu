@@ -7,13 +7,17 @@ public enum PurchaseResult {
     Unavailable,  // no store connection
 }
 
-// In-app purchases of level packs. Owned product ids are kept in Preferences so packs work offline.
+// In-app purchases of level packs. Owned product ids are kept in Preferences so packs work offline, in their own
+// preferences file (StoreFile, hakobu_store.xml on Android). Android's backup rules
+// (Platforms/Android/Resources/xml/backup_rules.xml, data_extraction_rules.xml) take only the default preferences file,
+// so a restored backup or a copied phone never marks a pack as owned: owned packs come back from the store (Restore).
 //
 // The Google Play Billing and StoreKit calls are not wired in yet. Until they are, a Debug build
 // simulates every purchase (it succeeds after a short wait) so the screens can be tested, and a
 // Release build reports the store as unavailable.
 public static class Purchases {
     private const string OwnedKey = "owned_products";   // comma-separated product ids
+    private const string StoreFile = "hakobu_store";      // the shared preferences name, left out of backups
     private const int SimulatedDelayMs = 1600;
 
     // Raised after a purchase or a restore changes what is owned.
@@ -52,14 +56,26 @@ public static class Purchases {
     }
 
     private static HashSet<string> Owned() =>
-        [.. Preferences.Default.Get(OwnedKey, "").Split(',', StringSplitOptions.RemoveEmptyEntries)];
+        [.. Preferences.Default.Get(OwnedKey, "", StoreFile).Split(',', StringSplitOptions.RemoveEmptyEntries)];
+
+    // Builds before the backup rules kept the owned list in the default preferences file (which is backed up): move
+    // it out. Called at start (App), before the next backup can take it.
+    public static void MoveOutOfBackup() {
+        if (!Preferences.Default.ContainsKey(OwnedKey)) {
+            return;
+        }
+        var old = Preferences.Default.Get(OwnedKey, "");
+        var kept = Preferences.Default.Get(OwnedKey, "", StoreFile);
+        Preferences.Default.Set(OwnedKey, string.Join(',', (kept + "," + old).Split(',', StringSplitOptions.RemoveEmptyEntries).Distinct()), StoreFile);
+        Preferences.Default.Remove(OwnedKey);
+    }
 
     private static bool Has(string productId) => Owned().Contains(productId);
 
     private static void Grant(string productId) {
         var owned = Owned();
         if (owned.Add(productId)) {
-            Preferences.Default.Set(OwnedKey, string.Join(',', owned));
+            Preferences.Default.Set(OwnedKey, string.Join(',', owned), StoreFile);
         }
         Changed?.Invoke();
     }

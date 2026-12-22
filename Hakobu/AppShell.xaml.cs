@@ -12,4 +12,12 @@ public partial class AppShell : Shell {
             ContentTemplate = new DataTemplate(typeof(Home)),
         });
     }
+
+    // A link that waited for the player to leave a game runs after the next navigation (Navigation/DeepLinks).
+    protected override void OnNavigated(ShellNavigatedEventArgs args) {
+        base.OnNavigated(args);
+        // The screen named in a crash report (Services/CrashLogger).
+        CrashLogger.Screen = CurrentPage?.GetType().Name ?? "";
+        _ = DeepLinks.RunPendingAsync();
+    }
 }

@@ -161,7 +161,8 @@ public sealed class Sheet : Grid {
         _scroll.HeightRequest = Math.Min(wanted, max);
     }
 
-
+    // The page changed its height (How to play's arrow pad came in or went): the card follows it.
+    public void Refit() => FitHeight();
 
     // ---------------------------------------------------------------------
     // Page parts (the handoff's Pause and Settings components)
@@ -332,6 +333,34 @@ public sealed class Sheet : Grid {
             toggle.Set(kept);
             SemanticProperties.SetHint(hit, kept ? "On" : "Off");
         };
+        grid.Add(hit);
+        Grid.SetColumnSpan(hit, 3);
+        return row;
+    }
+
+    // Icon tile and title, then the current value and a chevron: opens a page to choose (App icon).
+    public static View ValueRow(string icon, string title, string value, Func<Task> open) {
+        var row = RowFrame(icon, title, null, out var grid);
+        var valueLabel = new Label { Text = value, FontFamily = "Atkinson", FontSize = 15, VerticalOptions = LayoutOptions.Center };
+        Themed(valueLabel, Label.TextColorProperty, "TextMuted");
+        var chevron = new SvgIcon { Source = "ic_chev", WidthRequest = 20, HeightRequest = 20, VerticalOptions = LayoutOptions.Center };
+        Themed(chevron, SvgIcon.ColorProperty, "TextMuted");
+        grid.Add(new HorizontalStackLayout { Spacing = 6, VerticalOptions = LayoutOptions.Center, Children = { valueLabel, chevron } }, 2);
+        var hit = HitButton($"{title}, {value}");
+        hit.Clicked += async (_, _) => await open();
+        grid.Add(hit);
+        Grid.SetColumnSpan(hit, 3);
+        return row;
+    }
+
+    // Icon tile, title and description, then a chevron: opens a page (How to play topics, Send feedback).
+    public static View LinkRow(string icon, string title, string? description, Func<Task> open) {
+        var row = RowFrame(icon, title, description, out var grid);
+        var chevron = new SvgIcon { Source = "ic_chev", WidthRequest = 20, HeightRequest = 20, VerticalOptions = LayoutOptions.Center };
+        Themed(chevron, SvgIcon.ColorProperty, "TextMuted");
+        grid.Add(chevron, 2);
+        var hit = HitButton(string.IsNullOrEmpty(description) ? title : $"{title}, {description}");
+        hit.Clicked += async (_, _) => await open();
         grid.Add(hit);
         Grid.SetColumnSpan(hit, 3);
         return row;

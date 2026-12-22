@@ -60,11 +60,157 @@ public static class SheetPages {
                         1 => Appearance.Dark,
                         _ => Appearance.System,
                     }),
-                BoardStyleRow()),
-            // From Home (close) the sheet has no other way to the credits.
+                BoardStyleRow(),
+                AppIcons.Offered
+                    ? Sheet.ValueRow("ic_star", AppLanguages.Settings_AppIcon, AppIcons.Current.Name,
+                        () => sheet.SwapAsync(AppIconPage(sheet, () => sheet.SwapAsync(Settings(sheet, back, close)))))
+                    : new ContentView { IsVisible = false }),
+            // From Home (close) the sheet has no other way to the credits; the pause card has its own How to play row.
             close ? Sheet.Caption(AppLanguages.Settings_About) : new ContentView { IsVisible = false },
-            close ? Sheet.Group(Sheet.RowButton("ic_heart", AppLanguages.Menu_Credits,
-                () => sheet.SwapAsync(Credits(sheet, () => sheet.SwapAsync(Settings(sheet, back, close)))))) : new ContentView { IsVisible = false });
+            close ? About(sheet, () => sheet.SwapAsync(Settings(sheet, back, close))) : new ContentView { IsVisible = false });
+    }
+
+    // Settings › About: How to play, Send feedback, Rate Hakobu, Credits (and, in Debug builds, the test rows).
+    private static View About(Sheet sheet, Func<Task> reopen) {
+        var rows = new List<View> {
+            Sheet.LinkRow("ic_info", AppLanguages.Help_Title, null, () => sheet.SwapAsync(HelpPages.List(sheet, reopen))),
+            Sheet.LinkRow("ic_mail", AppLanguages.Settings_SendFeedback, null, () => sheet.SwapAsync(FeedbackPage(sheet, reopen, attach: false))),
+        };
+        if (StoreReview.RateOffered) {
+            // The store page, never the in-app review card: that one is only asked for after a good solve.
+            rows.Add(Sheet.LinkRow("ic_star", AppLanguages.Settings_Rate, null, StoreReview.OpenStorePageAsync));
+        }
+        rows.Add(Sheet.LinkRow("ic_heart", AppLanguages.Menu_Credits, null, () => sheet.SwapAsync(Credits(sheet, reopen))));
+#if DEBUG
+        // Test rows, never in Release: crash the app (the crash Sheet shows on the next launch) or ask for a review now.
+        rows.Add(Sheet.LinkRow("ic_warn", "Crash now (main thread)", "Debug only", () => throw new InvalidOperationException("Test crash on the main thread (Debug)")));
+        rows.Add(Sheet.LinkRow("ic_warn", "Crash now (background)", "Debug only", () => {
+            new Thread(() => throw new InvalidOperationException("Test crash on a background thread (Debug)")).Start();
+            return Task.CompletedTask;
+        }));
+        rows.Add(Sheet.LinkRow("ic_star", "Ask for a review now", "Debug only", StoreReview.ForceAsync));
+#endif
+        return Sheet.Group([.. rows]);
+    }
+
+    // Send feedback: what the mail will hold, the crash report switch (when there is a report), and Send.
+    // attach is the switch's first value: off from Settings, on from the crash Sheet.
+    public static View FeedbackPage(Sheet sheet, Func<Task> back, bool attach, bool close = false) {
+        if (!Feedback.CanCompose) {
+            return NoMailPage(sheet, back, close);
+        }
+        var parts = new List<View> {
+            Sheet.BackHeader(AppLanguages.Settings_SendFeedback, close ? AppLanguages.Common_Close : AppLanguages.Common_Back, back, close ? "ic_x" : "ic_back"),
+            Text(string.Format(AppLanguages.Feedback_Text, Feedback.Address)),
+        };
+        bool hasLog = CrashLogger.HasLog;
+        if (hasLog) {
+            parts.Add(Sheet.Group(Sheet.SwitchRow("ic_warn", AppLanguages.Feedback_Attach, AppLanguages.Feedback_AttachDesc, attach, value => {
+                attach = value;
+                return value;
+            })));
+        }
+        parts.Add(Sheet.PrimaryButton(AppLanguages.Feedback_Send, "ic_mail", async () => {
+            bool withReport = hasLog && attach;
+            if (await Feedback.ComposeAsync(withReport)) {
+                if (withReport) {
+                    // The report was offered for sending: the crash Sheet does not ask about it again.
+                    CrashLogger.Offered(later: false);
+                }
+                await back();
+            } else {
+                await sheet.SwapAsync(NoMailPage(sheet, back, close));
+            }
+        }));
+        return Sheet.Page([.. parts]);
+    }
+
+    // No mail app: the address to copy, never a system alert.
+    public static View NoMailPage(Sheet sheet, Func<Task> back, bool close = false) {
+        var address = new Label { Text = Feedback.Address, FontFamily = "AtkinsonBold", FontSize = 18, HorizontalOptions = LayoutOptions.Center };
+        Sheet.Themed(address, Label.TextColorProperty, "Text");
+        var copied = Sheet.Note("");
+        copied.HorizontalOptions = LayoutOptions.Center;
+        return Sheet.Page(
+            Sheet.BackHeader(AppLanguages.Settings_SendFeedback, close ? AppLanguages.Common_Close : AppLanguages.Common_Back, back, close ? "ic_x" : "ic_back"),
+            Text(AppLanguages.Feedback_NoMail),
+            address,
+            Sheet.PrimaryButton(AppLanguages.Feedback_Copy, null, async () => {
+                await Clipboard.Default.SetTextAsync(Feedback.Address);
+                copied.Text = AppLanguages.Feedback_Copied;
+                SemanticScreenReader.Announce(AppLanguages.Feedback_Copied);
+            }),
+            copied);
+    }
+
+    // A paragraph of body text in the sheet.
+    private static Label Text(string text) {
+        var label = new Label { Text = text, FontFamily = "Atkinson", FontSize = 16, LineHeight = 1.3, Margin = new Thickness(4, 0) };
+        Sheet.Themed(label, Label.TextColorProperty, "Text");
+        return label;
+    }
+
+    // The app icon picker: the five icons as the launcher shows them, the current one marked.
+    public static View AppIconPage(Sheet sheet, Func<Task> back) {
+        var grid = new Grid { ColumnSpacing = 10, RowSpacing = 14, Padding = new Thickness(4, 4, 4, 0) };
+        const int Columns = 3;
+        for (int c = 0; c < Columns; c++) {
+            grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        }
+        var frames = new List<(Border Frame, Label Name, AppIconInfo Icon)>();
+        void Paint() {
+            string current = AppIcons.Current.Id;
+            foreach (var (frame, name, icon) in frames) {
+                bool on = icon.Id == current;
+                frame.StrokeThickness = on ? 3 : 1;
+                Sheet.Themed(frame, Border.StrokeProperty, on ? "PrimaryAction" : "Hairline");
+                name.FontFamily = on ? "AtkinsonBold" : "Atkinson";
+                Sheet.Themed(name, Label.TextColorProperty, on ? "Text" : "TextMuted");
+                SemanticProperties.SetDescription(frame, icon.Name + (on ? ", " + AppLanguages.Common_Selected : ""));
+            }
+        }
+        for (int i = 0; i < AppIcons.All.Length; i++) {
+            var icon = AppIcons.All[i];
+            // The tile has the iOS corner radius (22 % of its side) in its picture; the frame follows it.
+            var picture = new Image {
+                Source = ImageSource.FromStream(_ => FileSystem.OpenAppPackageFileAsync(icon.Preview)),
+                WidthRequest = 72,
+                HeightRequest = 72,
+                Aspect = Aspect.AspectFit,
+            };
+            var clip = new Border {
+                StrokeThickness = 0,
+                StrokeShape = new RoundRectangle { CornerRadius = 16 },
+                WidthRequest = 72,
+                HeightRequest = 72,
+                HorizontalOptions = LayoutOptions.Center,
+                Content = picture,
+                InputTransparent = true,
+            };
+            var frame = new Border {
+                StrokeShape = new RoundRectangle { CornerRadius = 21 },
+                Padding = 4,
+                HorizontalOptions = LayoutOptions.Center,
+                Content = clip,
+            };
+            var name = new Label { Text = icon.Name, FontSize = 14, HorizontalOptions = LayoutOptions.Center };
+            AutomationProperties.SetIsInAccessibleTree(name, false);
+            var cell = new VerticalStackLayout { Spacing = 6, Children = { frame, name } };
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += async (_, _) => {
+                await AppIcons.SelectAsync(icon.Id);
+                Paint();
+            };
+            frame.GestureRecognizers.Add(tap);
+            frames.Add((frame, name, icon));
+            grid.Add(cell, i % Columns, i / Columns);
+        }
+        Paint();
+        return Sheet.Page(
+            Sheet.BackHeader(AppLanguages.Settings_AppIcon, AppLanguages.Common_Back, back),
+            grid,
+            DeviceInfo.Platform == DevicePlatform.Android ? Sheet.Note(AppLanguages.Settings_AppIconNote) : new ContentView { IsVisible = false },
+            Sheet.PrimaryButton(AppLanguages.Common_Ok, null, back));
     }
 
     // The board style of the free packs, each choice shown as a small board in that style.

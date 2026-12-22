@@ -564,4 +564,224 @@ Fonts: M PLUS Rounded 1c and Atkinson Hyperlegible (SIL Open Font License).</val
   <data name="Common_Selected" xml:space="preserve">
     <value>selected</value>
   </data>
+  <data name="Levels_LockedTitleFormat" xml:space="preserve">
+    <value>Level {0} is locked</value>
+  </data>
+  <data name="Levels_LockedTextFormat" xml:space="preserve">
+    <value>Solve one of levels {0} to {1} to open it.</value>
+  </data>
+  <data name="Settings_AppIcon" xml:space="preserve">
+    <value>App icon</value>
+  </data>
+  <data name="Settings_AppIconNote" xml:space="preserve">
+    <value>The home screen shows the new icon after you leave Hakobu.</value>
+  </data>
+  <data name="Shortcut_Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Shortcut_ContinueFormat" xml:space="preserve">
+    <value>Continue: {0}</value>
+  </data>
+  <data name="Shortcut_NextLevel" xml:space="preserve">
+    <value>Next level</value>
+  </data>
+  <data name="Shortcut_NextFormat" xml:space="preserve">
+    <value>Next: {0}</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>How to play</value>
+  </data>
+  <data name="Help_Try" xml:space="preserve">
+    <value>Try it</value>
+  </data>
+  <data name="Help_Watch" xml:space="preserve">
+    <value>Watch again</value>
+  </data>
+  <data name="Help_Step" xml:space="preserve">
+    <value>Next step</value>
+  </data>
+  <data name="Help_Reset" xml:space="preserve">
+    <value>Start over</value>
+  </data>
+  <data name="Help_ExampleA11y" xml:space="preserve">
+    <value>Example board</value>
+  </data>
+  <data name="Help_Goal_Title" xml:space="preserve">
+    <value>The goal</value>
+  </data>
+  <data name="Help_Goal_Line" xml:space="preserve">
+    <value>Push every box onto a goal.</value>
+  </data>
+  <data name="Help_Goal_Body" xml:space="preserve">
+    <value>Push every box onto a goal. The level is solved when every box sits on one.
+
+Boxes can only be pushed, never pulled, and only one at a time: a box with another box or a wall behind it does not move.</value>
+  </data>
+  <data name="Help_Goal_Example" xml:space="preserve">
+    <value>A box two steps left of a goal. The player pushes it right onto the goal.</value>
+  </data>
+  <data name="Help_Moving_Title" xml:space="preserve">
+    <value>Moving</value>
+  </data>
+  <data name="Help_Moving_Line" xml:space="preserve">
+    <value>Swipe, tap or use the arrows.</value>
+  </data>
+  <data name="Help_Moving_Body" xml:space="preserve">
+    <value>Swipe on the board to take a step, and hold after a swipe to keep walking. Tap a free tile to walk there. To push a box with taps, tap the box, then the spot it should go to. The arrows take one step at a time; hold one to keep going. On a computer, the arrow keys work too.
+
+Each way to move can be turned on or off in Settings, and at least one always stays on. On now: {controls}.</value>
+  </data>
+  <data name="Help_Moving_Example" xml:space="preserve">
+    <value>The player walks two steps right, then pushes the box down onto the goal.</value>
+  </data>
+  <data name="Help_Undo_Title" xml:space="preserve">
+    <value>Undo, redo and restart</value>
+  </data>
+  <data name="Help_Undo_Line" xml:space="preserve">
+    <value>Take back any move, as often as you like.</value>
+  </data>
+  <data name="Help_Undo_Body" xml:space="preserve">
+    <value>Undo takes back your last move, and there is no limit: hold the button to take back many moves quickly. Redo puts back a move you took back, until you make a new one. Restart takes the level back to the start.
+
+Undo is free. It never costs a star.</value>
+  </data>
+  <data name="Help_Stuck_Title" xml:space="preserve">
+    <value>Stuck boxes</value>
+  </data>
+  <data name="Help_Stuck_Line" xml:space="preserve">
+    <value>Why some boxes can never reach a goal.</value>
+  </data>
+  <data name="Help_Stuck_Body" xml:space="preserve">
+    <value>A box in a corner can never move again, because you can't get behind it. If that corner is not a goal, the level can't be solved any more.
+
+A box pushed against a wall can only slide along that wall. If there is no goal along it, the box is stuck too. Two boxes side by side against a wall hold each other in place, and so do four boxes in a square.
+
+When a box goes into a corner away from a goal, Hakobu marks it and offers Undo. The other cases are not marked. Undo always gets you out: take back moves until the box is free. The warning can be turned off in Settings.</value>
+  </data>
+  <data name="Help_Stuck_Example" xml:space="preserve">
+    <value>A box away from the walls. The player pushes it up to the wall, then left into the corner, where it is stuck.</value>
+  </data>
+  <data name="Help_Hints_Title" xml:space="preserve">
+    <value>Hints</value>
+  </data>
+  <data name="Help_Hints_Line" xml:space="preserve">
+    <value>See the next push when you are stuck.</value>
+  </data>
+  <data name="Help_Hints_Body" xml:space="preserve">
+    <value>A hint shows the next push: where to stand and which way to push. It follows a solution from where you are now, so it works after any move.
+
+Hints are free and don't change your stars. A level solved with a hint does not count toward the On your own achievement.</value>
+  </data>
+  <data name="Help_Stars_Title" xml:space="preserve">
+    <value>Stars</value>
+  </data>
+  <data name="Help_Stars_Line" xml:space="preserve">
+    <value>Stars for solving, and for the fewest pushes.</value>
+  </data>
+  <data name="Help_Stars_Body" xml:space="preserve">
+    <value>A solved level gives you {solved} star. Solve it in the fewest pushes possible and it gives you {stars}. Level select shows the fewest pushes for each level.
+
+Only pushes count for stars. Steps without a push don't count, so take your time.</value>
+  </data>
+  <data name="Help_Stars_Example" xml:space="preserve">
+    <value>The box reaches the goal in the fewest pushes this level allows.</value>
+  </data>
+  <data name="Help_Packs_Title" xml:space="preserve">
+    <value>Packs and unlocking</value>
+  </data>
+  <data name="Help_Packs_Line" xml:space="preserve">
+    <value>How levels open, and where more come from.</value>
+  </data>
+  <data name="Help_Packs_Body" xml:space="preserve">
+    <value>The first {open} levels of a pack are open. Solving a level opens the next {unlock}, so you can skip a level that holds you up.
+
+{freepack} is free, with {freelevels} levels. More packs are in the Store: each is bought once and stays yours. On a new phone, Restore in the Store brings them back.</value>
+  </data>
+  <data name="Help_Progress_Title" xml:space="preserve">
+    <value>Your progress</value>
+  </data>
+  <data name="Help_Progress_Line" xml:space="preserve">
+    <value>Saved after every move.</value>
+  </data>
+  <data name="Help_Progress_Body" xml:space="preserve">
+    <value>The game is saved after every move, and each pack keeps its own game in progress. Continue on the home screen takes you back to where you were, with your moves.
+
+Your progress stays on this phone. It is part of the phone's own backup, so a new phone restored from that backup has it too.</value>
+  </data>
+  <data name="Help_Achievements_Title" xml:space="preserve">
+    <value>Achievements</value>
+  </data>
+  <data name="Help_Achievements_Line" xml:space="preserve">
+    <value>Goals to reach along the way.</value>
+  </data>
+  <data name="Help_Achievements_Body" xml:space="preserve">
+    <value>Achievements mark what you have done, such as levels solved, perfect solutions and days in a row. Each pack you own has its own set. Open Achievements on the home screen to see how far you are.
+
+An earned achievement can be shared as a picture.</value>
+  </data>
+  <data name="Help_Achievements_Service" xml:space="preserve">
+    <value>When you are signed in to {service}, your achievements and scores show there too.</value>
+  </data>
+  <data name="Help_Access_Title" xml:space="preserve">
+    <value>Accessibility</value>
+  </data>
+  <data name="Help_Access_Line" xml:space="preserve">
+    <value>Screen readers, left hand, less motion.</value>
+  </data>
+  <data name="Help_Access_Body" xml:space="preserve">
+    <value>With a screen reader, the board is read out: where you stand, where the boxes and goals are, and what is next to you.
+
+In Settings you can move the arrows and buttons for the left hand, use short fades instead of movement (Reduce motion), pick light or dark, and choose the board style of the free levels. Text follows the system text size.</value>
+  </data>
+  <data name="Feedback_SubjectFormat" xml:space="preserve">
+    <value>Hakobu feedback ({0}, {1})</value>
+  </data>
+  <data name="Feedback_BodyFormat" xml:space="preserve">
+    <value>Hi,
+
+(Write your message here. If something went wrong, say what you did just before.)
+
+
+---
+{0}</value>
+  </data>
+  <data name="Feedback_Text" xml:space="preserve">
+    <value>Your mail app opens with a message to {0}. Write what you like, what is missing or what went wrong. Hakobu sends nothing by itself.</value>
+  </data>
+  <data name="Feedback_Attach" xml:space="preserve">
+    <value>Attach the crash report</value>
+  </data>
+  <data name="Feedback_AttachDesc" xml:space="preserve">
+    <value>What the app was doing when it closed. Nothing personal.</value>
+  </data>
+  <data name="Feedback_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Feedback_NoMail" xml:space="preserve">
+    <value>There is no mail app on this device. Write to this address from any mail app:</value>
+  </data>
+  <data name="Feedback_Copy" xml:space="preserve">
+    <value>Copy the address</value>
+  </data>
+  <data name="Feedback_Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="Crash_Title" xml:space="preserve">
+    <value>Sorry about that</value>
+  </data>
+  <data name="Crash_Text" xml:space="preserve">
+    <value>Hakobu closed unexpectedly last time. Send the report to help fix it?</value>
+  </data>
+  <data name="Crash_NotNow" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+  <data name="Crash_DontAsk" xml:space="preserve">
+    <value>Don't ask again</value>
+  </data>
+  <data name="Settings_SendFeedback" xml:space="preserve">
+    <value>Send feedback</value>
+  </data>
+  <data name="Settings_Rate" xml:space="preserve">
+    <value>Rate Hakobu</value>
+  </data>
 </root>

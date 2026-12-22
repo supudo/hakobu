@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup rules for Android 11 and older (android:fullBackupContent); Android 12 and later use
+     data_extraction_rules.xml, which lists the same file. Only the app's Preferences file is backed up (the MAUI
+     Preferences default: the package's default SharedPreferences file). It holds everything the player made: solved
+     levels and best results, the fewest pushes, the saved game of each pack, achievement unlocks and counters,
+     settings (controls, appearance, board style, app icon, language-independent choices) and scores waiting for the
+     game services.
+     Left out on purpose:
+     - hakobu_store.xml (Services/Purchases): owned packs come back from the store (Restore purchases), never from a
+       backup, so a restored backup can't mark a pack as owned.
+     - the crash log (files/crash.log, Services/CrashLogger): it belongs to the old device.
+     - caches (share cards, rendered art) and the .NET runtime files: rebuilt by the app.
+     Any new file or Preferences file that holds the player's data must be added here and in data_extraction_rules.xml. -->
+<full-backup-content>
+    <include domain="sharedpref" path="com.supudo.net.apps.Hakobu_preferences.xml" />
+</full-backup-content>

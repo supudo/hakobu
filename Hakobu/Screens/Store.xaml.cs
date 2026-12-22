@@ -11,6 +11,10 @@ public partial class Store : ContentPage, PageCache.IReopenable {
     private IReadOnlyList<LevelPack> _packs = [];
     private string _key = "";   // what the list shows, to rebuild it only when that changes
     private bool _reopened;
+    private string? _offer;   // a pack a link asked for: its purchase card opens once the page is shown
+
+    // A link to a pack that is not owned (Navigation/DeepLinks): its purchase card opens on the next appearance.
+    public void Offer(string packId) => _offer = packId;
 
     public Store() {
         InitializeComponent();
@@ -33,6 +37,11 @@ public partial class Store : ContentPage, PageCache.IReopenable {
             _reopened = false;
             await Scroller.ScrollToAsync(0, 0, false);
         }
+        if (_offer != null && _packs.FirstOrDefault(p => p.Id == _offer) is { } pack && !Purchases.Owns(pack.Info) && !Sheet.IsVisible) {
+            Sheet.ReduceMotion = AppSettings.ReduceMotion;
+            await PurchaseSheet.OpenAsync(Sheet, StoreItems.ForPack(pack, () => Navigation.PushAsync(PageCache.LevelsFor(pack, Navigation))));
+        }
+        _offer = null;
     }
 
     public void Reopen() {

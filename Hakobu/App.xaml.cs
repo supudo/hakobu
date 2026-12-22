@@ -3,6 +3,7 @@ namespace Hakobu;
 public partial class App : Application {
     public App() {
         InitializeComponent();
+        Purchases.MoveOutOfBackup();
         ApplyAppearance();
         AppSettings.Changed += ApplyAppearance;
         RequestedThemeChanged += (_, _) => SystemBars.Apply();
@@ -10,6 +11,12 @@ public partial class App : Application {
 
     protected override Window CreateWindow(IActivationState? activationState) {
         var window = new Window(new AppShell()) { Title = "Hakobu" };
+        // Going to the background: the app icon follows the Settings choice (Android switches its launcher entry only
+        // now, Services/AppIcons), and the app shortcuts are brought up to date (Navigation/AppShortcuts).
+        window.Stopped += (_, _) => {
+            _ = AppIcons.ApplyAsync();
+            AppShortcuts.Request(TimeSpan.Zero);
+        };
 #if WINDOWS
         // A phone-shaped window by default, so the desktop build matches the mockups.
         window.Width = 430;

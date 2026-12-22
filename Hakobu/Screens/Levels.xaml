@@ -128,6 +128,9 @@
                 </VerticalStackLayout>
             </Border>
         </Grid>
+
+        <!-- Dialogs (a locked level opened by a link) -->
+        <controls:Sheet x:Name="Sheet" Grid.RowSpan="4" />
     </Grid>
 
 </ContentPage>

@@ -83,6 +83,12 @@ public partial class Home : ContentPage {
             Art.Redraw(this);
             BuildTiles();
             _ = StartGameServicesAsync();
+            // App icon shortcuts, kept up to date from now on (Navigation/AppShortcuts).
+            AppShortcuts.Attach();
+            // iOS: an app icon choice restored from a backup is put back (Android does it when the app is left).
+            if (DeviceInfo.Platform == DevicePlatform.iOS) {
+                _ = AppIcons.ApplyAsync();
+            }
         }
         _all = await LevelLibrary.GetAllAsync();
         var last = PackCatalog.Get(AppSettings.LastPack);
@@ -94,6 +100,52 @@ public partial class Home : ContentPage {
             Placeholder.End();
         }
         Thumbnail.Resume();
+        // A link or an app shortcut that came before Home was ready (a cold start) runs now (Navigation/DeepLinks).
+        DeepLinks.MarkReady();
+        await DeepLinks.RunPendingAsync();
+        // A rating request that waited for an achievement pop-up (Services/StoreReview).
+        await StoreReview.RequestPendingAsync();
+        // The app closed by a crash last time: ask once whether to send the report (Services/CrashLogger). Only on
+        // Home, never over a game a link opened.
+        if (first && CrashLogger.ShouldOffer && Navigation.NavigationStack.Count <= 1 && !Sheet.IsOpen) {
+            await OfferCrashReportAsync();
+        }
+    }
+
+    // Send (the feedback page with the report switch on), Not now (asked again on a later launch, at most twice),
+    // Don't ask. Closing the sheet any other way counts as Not now.
+    private async Task OfferCrashReportAsync() {
+        bool answered = false;
+        async Task Answer(Action record) {
+            answered = true;
+            record();
+            await Sheet.CloseAsync();
+        }
+        void OnClosed(object? sender, EventArgs e) {
+            Sheet.Closed -= OnClosed;
+            if (!answered) {
+                CrashLogger.Offered(later: true);
+            }
+        }
+        var text = new Label { Text = AppLanguages.Crash_Text, FontFamily = "Atkinson", FontSize = 16, LineHeight = 1.3, HorizontalTextAlignment = TextAlignment.Center };
+        Sheet.Themed(text, Label.TextColorProperty, "Text");
+        var page = Sheet.Page(
+            Sheet.Header(AppLanguages.Crash_Title, null, mascot: true),
+            text,
+            Sheet.PrimaryButton(AppLanguages.Feedback_Send, "ic_mail", () => {
+                answered = true;
+                return Sheet.SwapAsync(SheetPages.FeedbackPage(Sheet, async () => {
+                    // Back without sending the report: asked again later, like Not now.
+                    if (CrashLogger.ShouldOffer) {
+                        CrashLogger.Offered(later: true);
+                    }
+                    await Sheet.CloseAsync();
+                }, attach: true, close: true));
+            }),
+            Sheet.RowButton("ic_clock", AppLanguages.Crash_NotNow, () => Answer(() => CrashLogger.Offered(later: true))),
+            Sheet.RowButton("ic_x", AppLanguages.Crash_DontAsk, () => Answer(CrashLogger.StopAsking)));
+        Sheet.Closed += OnClosed;
+        await OpenSheetAsync(page);
     }
 
     // Until the first load is done: the labels hold blank text with their final number of lines and the tile

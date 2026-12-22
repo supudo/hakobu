@@ -24,6 +24,8 @@ public static class ShareCard {
             string path = Path.Combine(folder, $"hakobu-{state.Achievement.Id}.png");
             await Task.Run(() => Render(state, path, rounded, bold, regular));
             var a = state.Achievement;
+            // A short trip out of the app: the app icon is not switched under it (Services/AppIcons).
+            AppIcons.ShortTrip();
             await Share.Default.RequestAsync(new ShareFileRequest {
                 Title = string.Format(AppLanguages.Achievements_ShareTitleFormat, a.Title),
                 File = new ShareFile(path, "image/png"),

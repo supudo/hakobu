@@ -11,8 +11,8 @@
 		<SingleProject>true</SingleProject>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
-		<!-- Only ship satellite resources for the app's languages (drops other languages from NuGet packages). -->
-		<SatelliteResourceLanguages>bg</SatelliteResourceLanguages>
+		<!-- The app is English only (AppLanguages.resx): no satellite resources, which drops other languages from NuGet packages. -->
+		<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 
 		<!-- Display name -->
 		<ApplicationTitle>Hakobu</ApplicationTitle>
@@ -34,8 +34,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- App icon: background + foreground (design/Hakobu-handoff/assets/appicon) -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="1.0" />
+		<!-- App icon: background + foreground (design/Hakobu-handoff/assets/appicon; the foreground is
+		     design/alternates/appiconfg_default.svg, the same art scaled to fit the 66 dp safe circle). Not for iOS:
+		     iOS uses the asset catalog below, which has the dark and tinted versions. -->
+		<MauiIcon Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'ios'" Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="1.0" />
 
 		<!-- Splash: matcha background, the mascot in the centre -->
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#CCD5BA" BaseSize="208,208" />
@@ -57,6 +59,26 @@
 		<PackageReference Include="Svg.Skia" Version="6.0.0" />
 	</ItemGroup>
 
+	<!-- App icons on iOS (Services/AppIcons): Platforms/iOS/Resources/Assets.xcassets, made by tools/make_app_icons.py.
+	     AppIcon is the default (Any, Dark and Tinted, every iPhone and iPad size); the AlternateAppIcon sets are the
+	     icons offered in Settings. actool writes CFBundleIcons and CFBundleAlternateIcons into the built Info.plist
+	     (Info.plist must not set XSAppIconAssets as well: the SDK refuses both, E7129). -->
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<AppIcon>AppIcon</AppIcon>
+	</PropertyGroup>
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<AlternateAppIcon Include="AppIcon-Kami" />
+		<AlternateAppIcon Include="AppIcon-Niwa" />
+		<AlternateAppIcon Include="AppIcon-Hoshi" />
+		<AlternateAppIcon Include="AppIcon-Yoru" />
+	</ItemGroup>
+
+	<!-- Android: MainActivity is declared in Platforms/Android/AndroidManifest.xml under a fixed name, and the
+	     launcher entries are its activity-aliases (one per app icon), so the launch activity is named here. -->
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<AndroidLaunchActivity>com.supudo.net.apps.Hakobu.MainActivity</AndroidLaunchActivity>
+	</PropertyGroup>
+
 	<!-- Game Center needs its entitlement on iOS -->
 	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
 		<CodesignEntitlements>Platforms\iOS\Entitlements.plist</CodesignEntitlements>
@@ -68,6 +90,8 @@
 		<!-- Its older AndroidX -ktx packages clash with the newer AndroidX that MAUI brings (classes defined twice) -->
 		<PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.1" />
 		<PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.7.0" />
+		<!-- Google Play In-App Review (Services/StoreReview) -->
+		<PackageReference Include="Xamarin.Google.Android.Play.Review" Version="2.0.2.5" />
 	</ItemGroup>
 
 	<ItemGroup>

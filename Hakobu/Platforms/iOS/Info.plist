@@ -43,7 +43,19 @@
 			</array>
 		</dict>
 	</dict>
-	<key>XSAppIconAssets</key>
-	<string>Assets.xcassets/appicon.appiconset</string>
+	<!-- App icons: the AppIcon property and AlternateAppIcon items in Hakobu.csproj
+	     (Platforms/iOS/Resources/Assets.xcassets); actool writes CFBundleIcons. -->
+	<!-- hakobu:// links (Navigation/DeepLinks), handled in SceneDelegate -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.supudo.net.apps.Hakobu</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>hakobu</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

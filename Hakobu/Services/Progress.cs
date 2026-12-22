@@ -6,7 +6,7 @@ namespace Hakobu.Services;
 //
 // Stars (not defined by the design handoff): one for solving a level, two for solving it in the fewest
 // pushes. Unlocking (LevelSelect.dc.html): the first three levels are open, and solving a level opens the
-// next three.
+// next three. The numbers are Hakobu.Core/GameRules, which How to play quotes.
 public static class Progress {
     private const string BestKeyPrefix = "best_";          // "moves,pushes"
     private const string OptimalKeyPrefix = "optimal_";    // fewest pushes, or GaveUp
@@ -14,7 +14,7 @@ public static class Progress {
     private const string SavedMovesKeyPrefix = "saved_moves_"; // LURD
     private const string SavedTimeKeyPrefix = "saved_time_";   // seconds
 
-    public const int UnlockAhead = 3;
+    public const int UnlockAhead = GameRules.UnlockAhead;
 
     // Stored as the fewest pushes when the solver could not finish a level, so it is not tried again.
     private const int GaveUp = -2;
@@ -62,11 +62,11 @@ public static class Progress {
         if (best == null) {
             return 0;
         }
-        return FewestPushes(pack, index) is int fewest && best.Pushes <= fewest ? 2 : 1;
+        return FewestPushes(pack, index) is int fewest && best.Pushes <= fewest ? GameRules.StarsForFewestPushes : GameRules.StarsForSolve;
     }
 
     public static bool IsUnlocked(string pack, int index) {
-        if (index < UnlockAhead) {
+        if (index < GameRules.OpenAtStart) {
             return true;
         }
         for (int i = index - UnlockAhead; i < index; i++) {
@@ -81,7 +81,7 @@ public static class Progress {
 
     public static int StarCount(LevelPack pack) => Enumerable.Range(0, pack.Levels.Count).Sum(i => Stars(pack.Id, i));
 
-    public static int OptimalCount(LevelPack pack) => Enumerable.Range(0, pack.Levels.Count).Count(i => Stars(pack.Id, i) == 2);
+    public static int OptimalCount(LevelPack pack) => Enumerable.Range(0, pack.Levels.Count).Count(i => Stars(pack.Id, i) == GameRules.StarsForFewestPushes);
 
     // The level to offer next: the game in progress, else the first unlocked unsolved level, else the last one played.
     public static int NextLevel(LevelPack pack) {

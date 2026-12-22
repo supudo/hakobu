@@ -2,6 +2,7 @@
 // files that need them: as global usings they would also apply to shared code and clash with MAUI types.
 global using Hakobu.Controls;
 global using Hakobu.Core;
+global using Hakobu.Navigation;
 global using Hakobu.Rendering;
 global using Hakobu.Resources.Languages;
 global using Hakobu.Services;
