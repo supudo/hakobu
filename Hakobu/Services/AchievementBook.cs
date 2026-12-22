@@ -2,8 +2,8 @@ namespace Hakobu.Services;
 
 using System.Globalization;
 
-// One achievement. Pack is null for a general one. Achievement text is English only (decided 2026-12-21),
-// so it lives here and not in the resx files.
+// One achievement. Pack is null for a general one. Titles and descriptions come from the resx files (Ach_*);
+// each pack's five titles are its own (documentation/iap.md, section 5).
 public sealed record Achievement(string Id, string Icon, string Title, string Description, int Target, PackInfo? Pack);
 
 // An achievement with the player's progress toward it and the time it was earned (null while locked).
@@ -96,34 +96,41 @@ public static class AchievementBook {
     // ---------------------------------------------------------------------
 
     public static IReadOnlyList<Achievement> General { get; } = new Achievement[] {
-        new("first_solve", "ic_box", "First carry", "Solve your first level", 1, null),
-        new("solved_10", "ic_grid", "Getting the hang", "Solve 10 levels", 10, null),
-        new("solved_50", "ic_grid", "Warehouse hand", "Solve 50 levels", 50, null),
-        new("solved_100", "ic_medal", "Head mover", "Solve 100 levels", 100, null),
-        new("solved_250", "ic_cup", "Hakobu master", "Solve 250 levels", 250, null),
-        new("clean_hands", "ic_hand", "Clean hands", "Solve a level without using undo", 1, null),
-        new("no_hint_10", "ic_eye", "On your own", "Solve 10 levels without a hint", 10, null),
-        new("perfect_10", "ic_star", "Perfectionist", "Match the fewest pushes 10 times", 10, null),
-        new("night_owl", "ic_moon", "Night owl", "Solve a level after midnight", 1, null),
-        new("streak_7", "ic_streak", "Daily habit", "Keep a 7-day streak", 7, null),
-        new("pushes_1000", "ic_dpad", "Heavy lifter", "Push 1,000 boxes", 1000, null),
-        new("undos_1000", "ic_undo", "Second thoughts", "Undo 1,000 moves", 1000, null),
-        new("first_pack", "ic_check", "Pack finished", "Solve every level in a pack", 1, null),
+        new("first_solve", "ic_box", AppLanguages.Ach_FirstSolve_Title, AppLanguages.Ach_FirstSolve_Desc, 1, null),
+        new("solved_10", "ic_grid", AppLanguages.Ach_Solved10_Title, AppLanguages.Ach_Solved10_Desc, 10, null),
+        new("solved_50", "ic_grid", AppLanguages.Ach_Solved50_Title, AppLanguages.Ach_Solved50_Desc, 50, null),
+        new("solved_100", "ic_medal", AppLanguages.Ach_Solved100_Title, AppLanguages.Ach_Solved100_Desc, 100, null),
+        new("solved_250", "ic_cup", AppLanguages.Ach_Solved250_Title, AppLanguages.Ach_Solved250_Desc, 250, null),
+        new("clean_hands", "ic_hand", AppLanguages.Ach_CleanHands_Title, AppLanguages.Ach_CleanHands_Desc, 1, null),
+        new("no_hint_10", "ic_eye", AppLanguages.Ach_NoHint10_Title, AppLanguages.Ach_NoHint10_Desc, 10, null),
+        new("perfect_10", "ic_star", AppLanguages.Ach_Perfect10_Title, AppLanguages.Ach_Perfect10_Desc, 10, null),
+        new("night_owl", "ic_moon", AppLanguages.Ach_NightOwl_Title, AppLanguages.Ach_NightOwl_Desc, 1, null),
+        new("streak_7", "ic_streak", AppLanguages.Ach_Streak7_Title, AppLanguages.Ach_Streak7_Desc, 7, null),
+        new("pushes_1000", "ic_dpad", AppLanguages.Ach_Pushes1000_Title, AppLanguages.Ach_Pushes1000_Desc, 1000, null),
+        new("undos_1000", "ic_undo", AppLanguages.Ach_Undos1000_Title, AppLanguages.Ach_Undos1000_Desc, 1000, null),
+        new("first_pack", "ic_check", AppLanguages.Ach_FirstPack_Title, AppLanguages.Ach_FirstPack_Desc, 1, null),
     };
 
-    // A pack's five, the same pattern in every pack.
+    // A pack's five, the same ids, goals and descriptions in every pack; the titles are the pack's own
+    // (Ach_<Name>_<Type>_Title). The ids never change, so stored unlocks stay.
     public static IReadOnlyList<Achievement> ForPack(LevelPack pack) {
         var info = pack.Info;
         string name = info.Name;
         int count = pack.Levels.Count;
         return new Achievement[] {
-            new($"{info.Id}_first", "ic_play", $"{name} begins", $"Solve a level in {name}", 1, info),
-            new($"{info.Id}_half", "ic_sun", $"Halfway through {name}", $"Solve {count / 2} levels in {name}", count / 2, info),
-            new($"{info.Id}_done", "ic_check", $"{name} complete", $"Solve every level in {name}", count, info),
-            new($"{info.Id}_perfect", "ic_star", $"{name} perfected", $"Solve every level in {name} in its fewest pushes", count, info),
-            new($"{info.Id}_summit", "ic_shield", $"{name} summit", $"Solve the last level of {name}", 1, info),
+            new($"{info.Id}_first", "ic_play", PackTitle(info, "First"), Format(AppLanguages.Ach_PackFirst_DescFormat, name), 1, info),
+            new($"{info.Id}_half", "ic_sun", PackTitle(info, "Half"), Format(AppLanguages.Ach_PackHalf_DescFormat, count / 2, name), count / 2, info),
+            new($"{info.Id}_done", "ic_check", PackTitle(info, "Done"), Format(AppLanguages.Ach_PackDone_DescFormat, name), count, info),
+            new($"{info.Id}_perfect", "ic_star", PackTitle(info, "Perfect"), Format(AppLanguages.Ach_PackPerfect_DescFormat, name), count, info),
+            new($"{info.Id}_summit", "ic_shield", PackTitle(info, "Summit"), Format(AppLanguages.Ach_PackSummit_DescFormat, name), 1, info),
         };
     }
+
+    // A pack without its own titles in the resx files shows its name.
+    private static string PackTitle(PackInfo info, string type) =>
+        AppLanguages.ResourceManager.GetString($"Ach_{info.Name}_{type}_Title", AppLanguages.Culture) ?? info.Name;
+
+    private static string Format(string format, params object[] args) => string.Format(CultureInfo.CurrentCulture, format, args);
 
     // ---------------------------------------------------------------------
     // Progress and unlocks

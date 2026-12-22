@@ -478,7 +478,7 @@ Fonts: M PLUS Rounded 1c and Atkinson Hyperlegible (SIL Open Font License).</val
     <value>All packs</value>
   </data>
   <data name="Store_AllPacksDescFormat" xml:space="preserve">
-    <value>Every pack in the store today, plus every pack we add later. {0} packs · {1} levels.</value>
+    <value>{2} {0} packs in all.</value>
   </data>
   <data name="Store_SeparatelyFormat" xml:space="preserve">
     <value>{0} separately</value>
@@ -698,7 +698,7 @@ Only pushes count for stars. Steps without a push don't count, so take your time
   <data name="Help_Packs_Body" xml:space="preserve">
     <value>The first {open} levels of a pack are open. Solving a level opens the next {unlock}, so you can skip a level that holds you up.
 
-{freepack} is free, with {freelevels} levels. More packs are in the Store: each is bought once and stays yours. On a new phone, Restore in the Store brings them back.</value>
+Free to play: {freepack}, {freelevels} levels in all. More packs are in the Store: each is bought once and stays yours. On a new phone, Restore in the Store brings them back.</value>
   </data>
   <data name="Help_Progress_Title" xml:space="preserve">
     <value>Your progress</value>
@@ -786,5 +786,323 @@ In Settings you can move the arrows and buttons for the left hand, use short fad
   </data>
   <data name="Settings_Rate" xml:space="preserve">
     <value>Rate Hakobu</value>
+  </data>
+  <data name="Pack_Hajime_Tagline" xml:space="preserve">
+    <value>Your first steps, all the way to a real challenge.</value>
+  </data>
+  <data name="Pack_Ocha_Tagline" xml:space="preserve">
+    <value>A second cup: steady puzzles to settle into.</value>
+  </data>
+  <data name="Pack_Niwa_Tagline" xml:space="preserve">
+    <value>Move the stones through a quiet raked garden.</value>
+  </data>
+  <data name="Pack_Minato_Tagline" xml:space="preserve">
+    <value>Sort the cargo on a busy morning quay.</value>
+  </data>
+  <data name="Pack_Yuki_Tagline" xml:space="preserve">
+    <value>Push boxes across fresh, quiet snow.</value>
+  </data>
+  <data name="Pack_Hoshi_Tagline" xml:space="preserve">
+    <value>Line up the boxes under a sky full of stars.</value>
+  </data>
+  <data name="Pack_Mori_Tagline" xml:space="preserve">
+    <value>Find a way through the deep cedar forest.</value>
+  </data>
+  <data name="Pack_Kura_Tagline" xml:space="preserve">
+    <value>Put the old storehouse back in order.</value>
+  </data>
+  <data name="Pack_Tsuki_Tagline" xml:space="preserve">
+    <value>Hard puzzles by the light of the full moon.</value>
+  </data>
+  <data name="Pack_Yoru_Tagline" xml:space="preserve">
+    <value>Hard levels in the neon city after dark.</value>
+  </data>
+  <data name="Pack_Kaze_Tagline" xml:space="preserve">
+    <value>Expert levels for a steady mind.</value>
+  </data>
+  <data name="Pack_Oni_Tagline" xml:space="preserve">
+    <value>The hardest levels in Hakobu. Face the oni.</value>
+  </data>
+  <data name="Pack_All_TaglineFormat" xml:space="preserve">
+    <value>Every pack, {0} levels, one purchase.</value>
+  </data>
+  <data name="Ach_FirstSolve_Title" xml:space="preserve">
+    <value>First carry</value>
+  </data>
+  <data name="Ach_FirstSolve_Desc" xml:space="preserve">
+    <value>Solve your first level</value>
+  </data>
+  <data name="Ach_Solved10_Title" xml:space="preserve">
+    <value>Getting the hang</value>
+  </data>
+  <data name="Ach_Solved10_Desc" xml:space="preserve">
+    <value>Solve 10 levels</value>
+  </data>
+  <data name="Ach_Solved50_Title" xml:space="preserve">
+    <value>Warehouse hand</value>
+  </data>
+  <data name="Ach_Solved50_Desc" xml:space="preserve">
+    <value>Solve 50 levels</value>
+  </data>
+  <data name="Ach_Solved100_Title" xml:space="preserve">
+    <value>Head mover</value>
+  </data>
+  <data name="Ach_Solved100_Desc" xml:space="preserve">
+    <value>Solve 100 levels</value>
+  </data>
+  <data name="Ach_Solved250_Title" xml:space="preserve">
+    <value>Hakobu master</value>
+  </data>
+  <data name="Ach_Solved250_Desc" xml:space="preserve">
+    <value>Solve 250 levels</value>
+  </data>
+  <data name="Ach_CleanHands_Title" xml:space="preserve">
+    <value>Clean hands</value>
+  </data>
+  <data name="Ach_CleanHands_Desc" xml:space="preserve">
+    <value>Solve a level without using undo</value>
+  </data>
+  <data name="Ach_NoHint10_Title" xml:space="preserve">
+    <value>On your own</value>
+  </data>
+  <data name="Ach_NoHint10_Desc" xml:space="preserve">
+    <value>Solve 10 levels without a hint</value>
+  </data>
+  <data name="Ach_Perfect10_Title" xml:space="preserve">
+    <value>Perfectionist</value>
+  </data>
+  <data name="Ach_Perfect10_Desc" xml:space="preserve">
+    <value>Match the fewest pushes 10 times</value>
+  </data>
+  <data name="Ach_NightOwl_Title" xml:space="preserve">
+    <value>Night owl</value>
+  </data>
+  <data name="Ach_NightOwl_Desc" xml:space="preserve">
+    <value>Solve a level after midnight</value>
+  </data>
+  <data name="Ach_Streak7_Title" xml:space="preserve">
+    <value>Daily habit</value>
+  </data>
+  <data name="Ach_Streak7_Desc" xml:space="preserve">
+    <value>Keep a 7-day streak</value>
+  </data>
+  <data name="Ach_Pushes1000_Title" xml:space="preserve">
+    <value>Heavy lifter</value>
+  </data>
+  <data name="Ach_Pushes1000_Desc" xml:space="preserve">
+    <value>Push 1,000 boxes</value>
+  </data>
+  <data name="Ach_Undos1000_Title" xml:space="preserve">
+    <value>Second thoughts</value>
+  </data>
+  <data name="Ach_Undos1000_Desc" xml:space="preserve">
+    <value>Undo 1,000 moves</value>
+  </data>
+  <data name="Ach_FirstPack_Title" xml:space="preserve">
+    <value>Pack finished</value>
+  </data>
+  <data name="Ach_FirstPack_Desc" xml:space="preserve">
+    <value>Solve every level in a pack</value>
+  </data>
+  <data name="Ach_PackFirst_DescFormat" xml:space="preserve">
+    <value>Solve a level in {0}</value>
+  </data>
+  <data name="Ach_PackHalf_DescFormat" xml:space="preserve">
+    <value>Solve {0} levels in {1}</value>
+  </data>
+  <data name="Ach_PackDone_DescFormat" xml:space="preserve">
+    <value>Solve every level in {0}</value>
+  </data>
+  <data name="Ach_PackPerfect_DescFormat" xml:space="preserve">
+    <value>Solve every level in {0} in its fewest pushes</value>
+  </data>
+  <data name="Ach_PackSummit_DescFormat" xml:space="preserve">
+    <value>Solve the last level of {0}</value>
+  </data>
+  <data name="Ach_Hajime_First_Title" xml:space="preserve">
+    <value>First step</value>
+  </data>
+  <data name="Ach_Hajime_Half_Title" xml:space="preserve">
+    <value>Finding your feet</value>
+  </data>
+  <data name="Ach_Hajime_Done_Title" xml:space="preserve">
+    <value>A good beginning</value>
+  </data>
+  <data name="Ach_Hajime_Perfect_Title" xml:space="preserve">
+    <value>Clean lessons</value>
+  </data>
+  <data name="Ach_Hajime_Summit_Title" xml:space="preserve">
+    <value>Top of the stairs</value>
+  </data>
+  <data name="Ach_Ocha_First_Title" xml:space="preserve">
+    <value>First sip</value>
+  </data>
+  <data name="Ach_Ocha_Half_Title" xml:space="preserve">
+    <value>Half a cup</value>
+  </data>
+  <data name="Ach_Ocha_Done_Title" xml:space="preserve">
+    <value>Tea is served</value>
+  </data>
+  <data name="Ach_Ocha_Perfect_Title" xml:space="preserve">
+    <value>The perfect brew</value>
+  </data>
+  <data name="Ach_Ocha_Summit_Title" xml:space="preserve">
+    <value>Last drop</value>
+  </data>
+  <data name="Ach_Niwa_First_Title" xml:space="preserve">
+    <value>First stone</value>
+  </data>
+  <data name="Ach_Niwa_Half_Title" xml:space="preserve">
+    <value>Half the garden</value>
+  </data>
+  <data name="Ach_Niwa_Done_Title" xml:space="preserve">
+    <value>Garden in order</value>
+  </data>
+  <data name="Ach_Niwa_Perfect_Title" xml:space="preserve">
+    <value>Perfectly raked</value>
+  </data>
+  <data name="Ach_Niwa_Summit_Title" xml:space="preserve">
+    <value>The stone lantern</value>
+  </data>
+  <data name="Ach_Minato_First_Title" xml:space="preserve">
+    <value>Cast off</value>
+  </data>
+  <data name="Ach_Minato_Half_Title" xml:space="preserve">
+    <value>Halfway across</value>
+  </data>
+  <data name="Ach_Minato_Done_Title" xml:space="preserve">
+    <value>All cargo landed</value>
+  </data>
+  <data name="Ach_Minato_Perfect_Title" xml:space="preserve">
+    <value>Ship-shape</value>
+  </data>
+  <data name="Ach_Minato_Summit_Title" xml:space="preserve">
+    <value>Harbour master</value>
+  </data>
+  <data name="Ach_Yuki_First_Title" xml:space="preserve">
+    <value>First snow</value>
+  </data>
+  <data name="Ach_Yuki_Half_Title" xml:space="preserve">
+    <value>Knee-deep</value>
+  </data>
+  <data name="Ach_Yuki_Done_Title" xml:space="preserve">
+    <value>Snowed in</value>
+  </data>
+  <data name="Ach_Yuki_Perfect_Title" xml:space="preserve">
+    <value>Untouched snow</value>
+  </data>
+  <data name="Ach_Yuki_Summit_Title" xml:space="preserve">
+    <value>The snow peak</value>
+  </data>
+  <data name="Ach_Hoshi_First_Title" xml:space="preserve">
+    <value>First star</value>
+  </data>
+  <data name="Ach_Hoshi_Half_Title" xml:space="preserve">
+    <value>Half the sky</value>
+  </data>
+  <data name="Ach_Hoshi_Done_Title" xml:space="preserve">
+    <value>Every star</value>
+  </data>
+  <data name="Ach_Hoshi_Perfect_Title" xml:space="preserve">
+    <value>Constellation</value>
+  </data>
+  <data name="Ach_Hoshi_Summit_Title" xml:space="preserve">
+    <value>North star</value>
+  </data>
+  <data name="Ach_Mori_First_Title" xml:space="preserve">
+    <value>Into the woods</value>
+  </data>
+  <data name="Ach_Mori_Half_Title" xml:space="preserve">
+    <value>Deep in the forest</value>
+  </data>
+  <data name="Ach_Mori_Done_Title" xml:space="preserve">
+    <value>Out of the forest</value>
+  </data>
+  <data name="Ach_Mori_Perfect_Title" xml:space="preserve">
+    <value>Not a leaf astray</value>
+  </data>
+  <data name="Ach_Mori_Summit_Title" xml:space="preserve">
+    <value>The old cedar</value>
+  </data>
+  <data name="Ach_Kura_First_Title" xml:space="preserve">
+    <value>Doors open</value>
+  </data>
+  <data name="Ach_Kura_Half_Title" xml:space="preserve">
+    <value>Half the stock</value>
+  </data>
+  <data name="Ach_Kura_Done_Title" xml:space="preserve">
+    <value>Storehouse full</value>
+  </data>
+  <data name="Ach_Kura_Perfect_Title" xml:space="preserve">
+    <value>Perfect inventory</value>
+  </data>
+  <data name="Ach_Kura_Summit_Title" xml:space="preserve">
+    <value>The inner vault</value>
+  </data>
+  <data name="Ach_Tsuki_First_Title" xml:space="preserve">
+    <value>New moon</value>
+  </data>
+  <data name="Ach_Tsuki_Half_Title" xml:space="preserve">
+    <value>Half moon</value>
+  </data>
+  <data name="Ach_Tsuki_Done_Title" xml:space="preserve">
+    <value>Full moon</value>
+  </data>
+  <data name="Ach_Tsuki_Perfect_Title" xml:space="preserve">
+    <value>Cloudless</value>
+  </data>
+  <data name="Ach_Tsuki_Summit_Title" xml:space="preserve">
+    <value>The moon rabbit</value>
+  </data>
+  <data name="Ach_Yoru_First_Title" xml:space="preserve">
+    <value>Lights on</value>
+  </data>
+  <data name="Ach_Yoru_Half_Title" xml:space="preserve">
+    <value>Midnight</value>
+  </data>
+  <data name="Ach_Yoru_Done_Title" xml:space="preserve">
+    <value>Until dawn</value>
+  </data>
+  <data name="Ach_Yoru_Perfect_Title" xml:space="preserve">
+    <value>Neon perfect</value>
+  </data>
+  <data name="Ach_Yoru_Summit_Title" xml:space="preserve">
+    <value>Last train</value>
+  </data>
+  <data name="Ach_Kaze_First_Title" xml:space="preserve">
+    <value>First breeze</value>
+  </data>
+  <data name="Ach_Kaze_Half_Title" xml:space="preserve">
+    <value>Halfway up the pass</value>
+  </data>
+  <data name="Ach_Kaze_Done_Title" xml:space="preserve">
+    <value>Wind at your back</value>
+  </data>
+  <data name="Ach_Kaze_Perfect_Title" xml:space="preserve">
+    <value>Calm in the storm</value>
+  </data>
+  <data name="Ach_Kaze_Summit_Title" xml:space="preserve">
+    <value>The mountain pass</value>
+  </data>
+  <data name="Ach_Oni_First_Title" xml:space="preserve">
+    <value>Face the oni</value>
+  </data>
+  <data name="Ach_Oni_Half_Title" xml:space="preserve">
+    <value>Half the masks</value>
+  </data>
+  <data name="Ach_Oni_Done_Title" xml:space="preserve">
+    <value>Oni tamed</value>
+  </data>
+  <data name="Ach_Oni_Perfect_Title" xml:space="preserve">
+    <value>Fearless</value>
+  </data>
+  <data name="Ach_Oni_Summit_Title" xml:space="preserve">
+    <value>The oni king</value>
+  </data>
+  <data name="Common_AndFormat" xml:space="preserve">
+    <value>{0} and {1}</value>
+  </data>
+  <data name="Store_MetaTaglineFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
   </data>
 </root>

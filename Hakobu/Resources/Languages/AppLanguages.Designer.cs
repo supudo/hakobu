@@ -61,6 +61,825 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Solve a level without using undo.
+        /// </summary>
+        internal static string Ach_CleanHands_Desc {
+            get {
+                return ResourceManager.GetString("Ach_CleanHands_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clean hands.
+        /// </summary>
+        internal static string Ach_CleanHands_Title {
+            get {
+                return ResourceManager.GetString("Ach_CleanHands_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve every level in a pack.
+        /// </summary>
+        internal static string Ach_FirstPack_Desc {
+            get {
+                return ResourceManager.GetString("Ach_FirstPack_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pack finished.
+        /// </summary>
+        internal static string Ach_FirstPack_Title {
+            get {
+                return ResourceManager.GetString("Ach_FirstPack_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve your first level.
+        /// </summary>
+        internal static string Ach_FirstSolve_Desc {
+            get {
+                return ResourceManager.GetString("Ach_FirstSolve_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First carry.
+        /// </summary>
+        internal static string Ach_FirstSolve_Title {
+            get {
+                return ResourceManager.GetString("Ach_FirstSolve_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A good beginning.
+        /// </summary>
+        internal static string Ach_Hajime_Done_Title {
+            get {
+                return ResourceManager.GetString("Ach_Hajime_Done_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First step.
+        /// </summary>
+        internal static string Ach_Hajime_First_Title {
+            get {
+                return ResourceManager.GetString("Ach_Hajime_First_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finding your feet.
+        /// </summary>
+        internal static string Ach_Hajime_Half_Title {
+            get {
+                return ResourceManager.GetString("Ach_Hajime_Half_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clean lessons.
+        /// </summary>
+        internal static string Ach_Hajime_Perfect_Title {
+            get {
+                return ResourceManager.GetString("Ach_Hajime_Perfect_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Top of the stairs.
+        /// </summary>
+        internal static string Ach_Hajime_Summit_Title {
+            get {
+                return ResourceManager.GetString("Ach_Hajime_Summit_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Every star.
+        /// </summary>
+        internal static string Ach_Hoshi_Done_Title {
+            get {
+                return ResourceManager.GetString("Ach_Hoshi_Done_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First star.
+        /// </summary>
+        internal static string Ach_Hoshi_First_Title {
+            get {
+                return ResourceManager.GetString("Ach_Hoshi_First_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Half the sky.
+        /// </summary>
+        internal static string Ach_Hoshi_Half_Title {
+            get {
+                return ResourceManager.GetString("Ach_Hoshi_Half_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Constellation.
+        /// </summary>
+        internal static string Ach_Hoshi_Perfect_Title {
+            get {
+                return ResourceManager.GetString("Ach_Hoshi_Perfect_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to North star.
+        /// </summary>
+        internal static string Ach_Hoshi_Summit_Title {
+            get {
+                return ResourceManager.GetString("Ach_Hoshi_Summit_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wind at your back.
+        /// </summary>
+        internal static string Ach_Kaze_Done_Title {
+            get {
+                return ResourceManager.GetString("Ach_Kaze_Done_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First breeze.
+        /// </summary>
+        internal static string Ach_Kaze_First_Title {
+            get {
+                return ResourceManager.GetString("Ach_Kaze_First_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Halfway up the pass.
+        /// </summary>
+        internal static string Ach_Kaze_Half_Title {
+            get {
+                return ResourceManager.GetString("Ach_Kaze_Half_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calm in the storm.
+        /// </summary>
+        internal static string Ach_Kaze_Perfect_Title {
+            get {
+                return ResourceManager.GetString("Ach_Kaze_Perfect_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The mountain pass.
+        /// </summary>
+        internal static string Ach_Kaze_Summit_Title {
+            get {
+                return ResourceManager.GetString("Ach_Kaze_Summit_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Storehouse full.
+        /// </summary>
+        internal static string Ach_Kura_Done_Title {
+            get {
+                return ResourceManager.GetString("Ach_Kura_Done_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Doors open.
+        /// </summary>
+        internal static string Ach_Kura_First_Title {
+            get {
+                return ResourceManager.GetString("Ach_Kura_First_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Half the stock.
+        /// </summary>
+        internal static string Ach_Kura_Half_Title {
+            get {
+                return ResourceManager.GetString("Ach_Kura_Half_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Perfect inventory.
+        /// </summary>
+        internal static string Ach_Kura_Perfect_Title {
+            get {
+                return ResourceManager.GetString("Ach_Kura_Perfect_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The inner vault.
+        /// </summary>
+        internal static string Ach_Kura_Summit_Title {
+            get {
+                return ResourceManager.GetString("Ach_Kura_Summit_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All cargo landed.
+        /// </summary>
+        internal static string Ach_Minato_Done_Title {
+            get {
+                return ResourceManager.GetString("Ach_Minato_Done_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cast off.
+        /// </summary>
+        internal static string Ach_Minato_First_Title {
+            get {
+                return ResourceManager.GetString("Ach_Minato_First_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Halfway across.
+        /// </summary>
+        internal static string Ach_Minato_Half_Title {
+            get {
+                return ResourceManager.GetString("Ach_Minato_Half_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ship-shape.
+        /// </summary>
+        internal static string Ach_Minato_Perfect_Title {
+            get {
+                return ResourceManager.GetString("Ach_Minato_Perfect_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Harbour master.
+        /// </summary>
+        internal static string Ach_Minato_Summit_Title {
+            get {
+                return ResourceManager.GetString("Ach_Minato_Summit_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Out of the forest.
+        /// </summary>
+        internal static string Ach_Mori_Done_Title {
+            get {
+                return ResourceManager.GetString("Ach_Mori_Done_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Into the woods.
+        /// </summary>
+        internal static string Ach_Mori_First_Title {
+            get {
+                return ResourceManager.GetString("Ach_Mori_First_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deep in the forest.
+        /// </summary>
+        internal static string Ach_Mori_Half_Title {
+            get {
+                return ResourceManager.GetString("Ach_Mori_Half_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not a leaf astray.
+        /// </summary>
+        internal static string Ach_Mori_Perfect_Title {
+            get {
+                return ResourceManager.GetString("Ach_Mori_Perfect_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The old cedar.
+        /// </summary>
+        internal static string Ach_Mori_Summit_Title {
+            get {
+                return ResourceManager.GetString("Ach_Mori_Summit_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve a level after midnight.
+        /// </summary>
+        internal static string Ach_NightOwl_Desc {
+            get {
+                return ResourceManager.GetString("Ach_NightOwl_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Night owl.
+        /// </summary>
+        internal static string Ach_NightOwl_Title {
+            get {
+                return ResourceManager.GetString("Ach_NightOwl_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Garden in order.
+        /// </summary>
+        internal static string Ach_Niwa_Done_Title {
+            get {
+                return ResourceManager.GetString("Ach_Niwa_Done_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First stone.
+        /// </summary>
+        internal static string Ach_Niwa_First_Title {
+            get {
+                return ResourceManager.GetString("Ach_Niwa_First_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Half the garden.
+        /// </summary>
+        internal static string Ach_Niwa_Half_Title {
+            get {
+                return ResourceManager.GetString("Ach_Niwa_Half_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Perfectly raked.
+        /// </summary>
+        internal static string Ach_Niwa_Perfect_Title {
+            get {
+                return ResourceManager.GetString("Ach_Niwa_Perfect_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The stone lantern.
+        /// </summary>
+        internal static string Ach_Niwa_Summit_Title {
+            get {
+                return ResourceManager.GetString("Ach_Niwa_Summit_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve 10 levels without a hint.
+        /// </summary>
+        internal static string Ach_NoHint10_Desc {
+            get {
+                return ResourceManager.GetString("Ach_NoHint10_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On your own.
+        /// </summary>
+        internal static string Ach_NoHint10_Title {
+            get {
+                return ResourceManager.GetString("Ach_NoHint10_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tea is served.
+        /// </summary>
+        internal static string Ach_Ocha_Done_Title {
+            get {
+                return ResourceManager.GetString("Ach_Ocha_Done_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First sip.
+        /// </summary>
+        internal static string Ach_Ocha_First_Title {
+            get {
+                return ResourceManager.GetString("Ach_Ocha_First_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Half a cup.
+        /// </summary>
+        internal static string Ach_Ocha_Half_Title {
+            get {
+                return ResourceManager.GetString("Ach_Ocha_Half_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The perfect brew.
+        /// </summary>
+        internal static string Ach_Ocha_Perfect_Title {
+            get {
+                return ResourceManager.GetString("Ach_Ocha_Perfect_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last drop.
+        /// </summary>
+        internal static string Ach_Ocha_Summit_Title {
+            get {
+                return ResourceManager.GetString("Ach_Ocha_Summit_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Oni tamed.
+        /// </summary>
+        internal static string Ach_Oni_Done_Title {
+            get {
+                return ResourceManager.GetString("Ach_Oni_Done_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Face the oni.
+        /// </summary>
+        internal static string Ach_Oni_First_Title {
+            get {
+                return ResourceManager.GetString("Ach_Oni_First_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Half the masks.
+        /// </summary>
+        internal static string Ach_Oni_Half_Title {
+            get {
+                return ResourceManager.GetString("Ach_Oni_Half_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fearless.
+        /// </summary>
+        internal static string Ach_Oni_Perfect_Title {
+            get {
+                return ResourceManager.GetString("Ach_Oni_Perfect_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The oni king.
+        /// </summary>
+        internal static string Ach_Oni_Summit_Title {
+            get {
+                return ResourceManager.GetString("Ach_Oni_Summit_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve every level in {0}.
+        /// </summary>
+        internal static string Ach_PackDone_DescFormat {
+            get {
+                return ResourceManager.GetString("Ach_PackDone_DescFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve a level in {0}.
+        /// </summary>
+        internal static string Ach_PackFirst_DescFormat {
+            get {
+                return ResourceManager.GetString("Ach_PackFirst_DescFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve {0} levels in {1}.
+        /// </summary>
+        internal static string Ach_PackHalf_DescFormat {
+            get {
+                return ResourceManager.GetString("Ach_PackHalf_DescFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve every level in {0} in its fewest pushes.
+        /// </summary>
+        internal static string Ach_PackPerfect_DescFormat {
+            get {
+                return ResourceManager.GetString("Ach_PackPerfect_DescFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve the last level of {0}.
+        /// </summary>
+        internal static string Ach_PackSummit_DescFormat {
+            get {
+                return ResourceManager.GetString("Ach_PackSummit_DescFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Match the fewest pushes 10 times.
+        /// </summary>
+        internal static string Ach_Perfect10_Desc {
+            get {
+                return ResourceManager.GetString("Ach_Perfect10_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Perfectionist.
+        /// </summary>
+        internal static string Ach_Perfect10_Title {
+            get {
+                return ResourceManager.GetString("Ach_Perfect10_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Push 1,000 boxes.
+        /// </summary>
+        internal static string Ach_Pushes1000_Desc {
+            get {
+                return ResourceManager.GetString("Ach_Pushes1000_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Heavy lifter.
+        /// </summary>
+        internal static string Ach_Pushes1000_Title {
+            get {
+                return ResourceManager.GetString("Ach_Pushes1000_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve 10 levels.
+        /// </summary>
+        internal static string Ach_Solved10_Desc {
+            get {
+                return ResourceManager.GetString("Ach_Solved10_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Getting the hang.
+        /// </summary>
+        internal static string Ach_Solved10_Title {
+            get {
+                return ResourceManager.GetString("Ach_Solved10_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve 100 levels.
+        /// </summary>
+        internal static string Ach_Solved100_Desc {
+            get {
+                return ResourceManager.GetString("Ach_Solved100_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Head mover.
+        /// </summary>
+        internal static string Ach_Solved100_Title {
+            get {
+                return ResourceManager.GetString("Ach_Solved100_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve 250 levels.
+        /// </summary>
+        internal static string Ach_Solved250_Desc {
+            get {
+                return ResourceManager.GetString("Ach_Solved250_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hakobu master.
+        /// </summary>
+        internal static string Ach_Solved250_Title {
+            get {
+                return ResourceManager.GetString("Ach_Solved250_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve 50 levels.
+        /// </summary>
+        internal static string Ach_Solved50_Desc {
+            get {
+                return ResourceManager.GetString("Ach_Solved50_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Warehouse hand.
+        /// </summary>
+        internal static string Ach_Solved50_Title {
+            get {
+                return ResourceManager.GetString("Ach_Solved50_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Keep a 7-day streak.
+        /// </summary>
+        internal static string Ach_Streak7_Desc {
+            get {
+                return ResourceManager.GetString("Ach_Streak7_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Daily habit.
+        /// </summary>
+        internal static string Ach_Streak7_Title {
+            get {
+                return ResourceManager.GetString("Ach_Streak7_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Full moon.
+        /// </summary>
+        internal static string Ach_Tsuki_Done_Title {
+            get {
+                return ResourceManager.GetString("Ach_Tsuki_Done_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New moon.
+        /// </summary>
+        internal static string Ach_Tsuki_First_Title {
+            get {
+                return ResourceManager.GetString("Ach_Tsuki_First_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Half moon.
+        /// </summary>
+        internal static string Ach_Tsuki_Half_Title {
+            get {
+                return ResourceManager.GetString("Ach_Tsuki_Half_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cloudless.
+        /// </summary>
+        internal static string Ach_Tsuki_Perfect_Title {
+            get {
+                return ResourceManager.GetString("Ach_Tsuki_Perfect_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The moon rabbit.
+        /// </summary>
+        internal static string Ach_Tsuki_Summit_Title {
+            get {
+                return ResourceManager.GetString("Ach_Tsuki_Summit_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Undo 1,000 moves.
+        /// </summary>
+        internal static string Ach_Undos1000_Desc {
+            get {
+                return ResourceManager.GetString("Ach_Undos1000_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Second thoughts.
+        /// </summary>
+        internal static string Ach_Undos1000_Title {
+            get {
+                return ResourceManager.GetString("Ach_Undos1000_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Until dawn.
+        /// </summary>
+        internal static string Ach_Yoru_Done_Title {
+            get {
+                return ResourceManager.GetString("Ach_Yoru_Done_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lights on.
+        /// </summary>
+        internal static string Ach_Yoru_First_Title {
+            get {
+                return ResourceManager.GetString("Ach_Yoru_First_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Midnight.
+        /// </summary>
+        internal static string Ach_Yoru_Half_Title {
+            get {
+                return ResourceManager.GetString("Ach_Yoru_Half_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Neon perfect.
+        /// </summary>
+        internal static string Ach_Yoru_Perfect_Title {
+            get {
+                return ResourceManager.GetString("Ach_Yoru_Perfect_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last train.
+        /// </summary>
+        internal static string Ach_Yoru_Summit_Title {
+            get {
+                return ResourceManager.GetString("Ach_Yoru_Summit_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Snowed in.
+        /// </summary>
+        internal static string Ach_Yuki_Done_Title {
+            get {
+                return ResourceManager.GetString("Ach_Yuki_Done_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First snow.
+        /// </summary>
+        internal static string Ach_Yuki_First_Title {
+            get {
+                return ResourceManager.GetString("Ach_Yuki_First_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Knee-deep.
+        /// </summary>
+        internal static string Ach_Yuki_Half_Title {
+            get {
+                return ResourceManager.GetString("Ach_Yuki_Half_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Untouched snow.
+        /// </summary>
+        internal static string Ach_Yuki_Perfect_Title {
+            get {
+                return ResourceManager.GetString("Ach_Yuki_Perfect_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The snow peak.
+        /// </summary>
+        internal static string Ach_Yuki_Summit_Title {
+            get {
+                return ResourceManager.GetString("Ach_Yuki_Summit_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} of {1}.
         /// </summary>
         internal static string Achievements_CountFormat {
@@ -192,6 +1011,15 @@ namespace Hakobu.Resources.Languages {
         internal static string Achievements_UnlockedWord {
             get {
                 return ResourceManager.GetString("Achievements_UnlockedWord", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} and {1}.
+        /// </summary>
+        internal static string Common_AndFormat {
+            get {
+                return ResourceManager.GetString("Common_AndFormat", resourceCulture);
             }
         }
         
@@ -736,7 +1564,7 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The first {open} levels of a pack are open. Solving a level opens the next {unlock}, so you can skip a level that holds you up.  {freepack} is free, with {freelevels} levels. More packs are in the Store: each is bought once and stays yours. On a new phone, Restore in the Store brings them back..
+        ///   Looks up a localized string similar to The first {open} levels of a pack are open. Solving a level opens the next {unlock}, so you can skip a level that holds you up.  Free to play: {freepack}, {freelevels} levels in all. More packs are in the Store: each is bought once and stays yours. On a new phone, Restore in the Store brings them back..
         /// </summary>
         internal static string Help_Packs_Body {
             get {
@@ -1213,11 +2041,128 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Every pack, {0} levels, one purchase..
+        /// </summary>
+        internal static string Pack_All_TaglineFormat {
+            get {
+                return ResourceManager.GetString("Pack_All_TaglineFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to by {0} · {1}.
         /// </summary>
         internal static string Pack_BylineFormat {
             get {
                 return ResourceManager.GetString("Pack_BylineFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your first steps, all the way to a real challenge..
+        /// </summary>
+        internal static string Pack_Hajime_Tagline {
+            get {
+                return ResourceManager.GetString("Pack_Hajime_Tagline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Line up the boxes under a sky full of stars..
+        /// </summary>
+        internal static string Pack_Hoshi_Tagline {
+            get {
+                return ResourceManager.GetString("Pack_Hoshi_Tagline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expert levels for a steady mind..
+        /// </summary>
+        internal static string Pack_Kaze_Tagline {
+            get {
+                return ResourceManager.GetString("Pack_Kaze_Tagline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Put the old storehouse back in order..
+        /// </summary>
+        internal static string Pack_Kura_Tagline {
+            get {
+                return ResourceManager.GetString("Pack_Kura_Tagline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sort the cargo on a busy morning quay..
+        /// </summary>
+        internal static string Pack_Minato_Tagline {
+            get {
+                return ResourceManager.GetString("Pack_Minato_Tagline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Find a way through the deep cedar forest..
+        /// </summary>
+        internal static string Pack_Mori_Tagline {
+            get {
+                return ResourceManager.GetString("Pack_Mori_Tagline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move the stones through a quiet raked garden..
+        /// </summary>
+        internal static string Pack_Niwa_Tagline {
+            get {
+                return ResourceManager.GetString("Pack_Niwa_Tagline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A second cup: steady puzzles to settle into..
+        /// </summary>
+        internal static string Pack_Ocha_Tagline {
+            get {
+                return ResourceManager.GetString("Pack_Ocha_Tagline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The hardest levels in Hakobu. Face the oni..
+        /// </summary>
+        internal static string Pack_Oni_Tagline {
+            get {
+                return ResourceManager.GetString("Pack_Oni_Tagline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hard puzzles by the light of the full moon..
+        /// </summary>
+        internal static string Pack_Tsuki_Tagline {
+            get {
+                return ResourceManager.GetString("Pack_Tsuki_Tagline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hard levels in the neon city after dark..
+        /// </summary>
+        internal static string Pack_Yoru_Tagline {
+            get {
+                return ResourceManager.GetString("Pack_Yoru_Tagline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Push boxes across fresh, quiet snow..
+        /// </summary>
+        internal static string Pack_Yuki_Tagline {
+            get {
+                return ResourceManager.GetString("Pack_Yuki_Tagline", resourceCulture);
             }
         }
         
@@ -2032,7 +2977,7 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Every pack in the store today, plus every pack we add later. {0} packs · {1} levels..
+        ///   Looks up a localized string similar to {2} {0} packs in all..
         /// </summary>
         internal static string Store_AllPacksDescFormat {
             get {
@@ -2100,6 +3045,15 @@ namespace Hakobu.Resources.Languages {
         internal static string Store_MetaFormat {
             get {
                 return ResourceManager.GetString("Store_MetaFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · {1}.
+        /// </summary>
+        internal static string Store_MetaTaglineFormat {
+            get {
+                return ResourceManager.GetString("Store_MetaTaglineFormat", resourceCulture);
             }
         }
         

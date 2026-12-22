@@ -62,10 +62,9 @@ public static class HelpPages {
 
     private static string Text(Topic topic, string part) => AppLanguages.ResourceManager.GetString($"Help_{topic.Key}_{part}", AppLanguages.Culture) ?? "";
 
-    // The facts known only at run time: the free pack and its size, the controls that are on, the game service.
+    // The facts known only at run time: the free packs in the app and their levels, the controls that are on, the game service.
     private static async Task<IReadOnlyDictionary<string, string>> RuntimeFactsAsync() {
-        var free = PackCatalog.All.First(p => p.IsFree);
-        var pack = await LevelLibrary.GetAsync(free);
+        var free = (await LevelLibrary.GetAllAsync()).Where(p => p.Info.IsFree).ToList();
         var controls = new List<string>();
         if (AppSettings.Swipe) {
             controls.Add(AppLanguages.Settings_Swipe);
@@ -80,12 +79,17 @@ public static class HelpPages {
             controls.Add(AppLanguages.Settings_Arrows);
         }
         return new Dictionary<string, string> {
-            ["freepack"] = free.Name,
-            ["freelevels"] = pack.Levels.Count.ToString(System.Globalization.CultureInfo.CurrentCulture),
+            ["freepack"] = JoinNames(free.Select(p => p.Name).ToList()),
+            ["freelevels"] = free.Sum(p => p.Levels.Count).ToString(System.Globalization.CultureInfo.CurrentCulture),
             ["controls"] = string.Join(", ", controls.Select((c, i) => i == 0 ? c : c.ToLower(System.Globalization.CultureInfo.CurrentCulture))),
             ["service"] = GameServices.ServiceName,
         };
     }
+
+    // "Hajime", "Hajime and Ocha", "A, B and C".
+    private static string JoinNames(IReadOnlyList<string> names) => names.Count <= 1
+        ? string.Join("", names)
+        : string.Format(AppLanguages.Common_AndFormat, string.Join(", ", names.Take(names.Count - 1)), names[^1]);
 
     // An example board: plays its script on a loop (or steps through it with reduce motion), and lets the player try.
     private sealed class Example : VerticalStackLayout {

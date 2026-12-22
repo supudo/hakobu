@@ -21,8 +21,9 @@ public sealed record PackInfo(
     public PackTheme Theme => PackThemes.Get(IsFree ? AppSettings.BoardStyle : ThemeId);
 }
 
-// Every pack is Hakobu's own, made by Hakobu.LevelGen, easiest first: one free pack (40 levels: 20 easy, 10 medium, 10 hard), then the paid ones.
-// A paid pack shows up in the app once its file is in Resources/Raw/Levels.
+// Every pack is Hakobu's own, made by Hakobu.LevelGen, easiest first (documentation/iap.md): two free packs,
+// Hajime (40 levels: 20 easy, 10 medium, 10 hard) and Ocha (60 levels), then the ten paid ones (80 levels each).
+// A pack shows up in the app once its file is in Resources/Raw/Levels.
 // Every level is solvable by Solver within its normal budget, so hints and stars work everywhere.
 public static class PackCatalog {
     public const string AllPacksProductId = "pack_all";
@@ -30,6 +31,7 @@ public static class PackCatalog {
 
     public static readonly IReadOnlyList<PackInfo> All = new PackInfo[] {
         new("hajime", "Hajime.skbn", "Hajime", "", 1, "matcha", "ic_play", null, ""),
+        new("ocha", "Ocha.skbn", "Ocha", "", 2, "matcha", "ic_cup", null, ""),
         new("niwa", "Niwa.skbn", "Niwa", "", 2, "niwa", "ic_leaf", "pack_niwa", "€1.99"),
         new("minato", "Minato.skbn", "Minato", "", 2, "matcha", "ic_globe", "pack_minato", "€1.99"),
         new("yuki", "Yuki.skbn", "Yuki", "", 3, "kami", "ic_sun", "pack_yuki", "€1.99"),
@@ -53,6 +55,10 @@ public static class PackCatalog {
         4 => AppLanguages.Difficulty_Hard,
         _ => AppLanguages.Difficulty_Expert,
     };
+
+    // The pack's one-line tagline (Pack_<Name>_Tagline in the resx files), or "" when it has none.
+    public static string Tagline(PackInfo pack) =>
+        AppLanguages.ResourceManager.GetString($"Pack_{pack.Name}_Tagline", AppLanguages.Culture) ?? "";
 
     // "by David W. Skinner · Easy", or just "Expert" when the author is not known.
     public static string Byline(PackInfo pack) => pack.Author.Length > 0

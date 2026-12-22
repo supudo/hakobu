@@ -104,7 +104,9 @@ public partial class Store : ContentPage, PageCache.IReopenable {
         var title = PanelLabel(AppLanguages.Store_AllPacks, "RoundedExtraBold", 26, muted: false);
         SemanticProperties.SetHeadingLevel(title, SemanticHeadingLevel.Level2);
         stack.Children.Add(title);
-        var desc = PanelLabel(string.Format(AppLanguages.Store_AllPacksDescFormat, paid.Count, paid.Sum(p => p.Levels.Count)), "Atkinson", 15, muted: true);
+        int levels = paid.Sum(p => p.Levels.Count);
+        string tagline = string.Format(AppLanguages.Pack_All_TaglineFormat, levels);
+        var desc = PanelLabel(string.Format(AppLanguages.Store_AllPacksDescFormat, paid.Count, levels, tagline), "Atkinson", 15, muted: true);
         desc.MaximumWidthRequest = 240;
         desc.HorizontalOptions = LayoutOptions.Start;
         desc.LineHeight = 1.25;
@@ -178,7 +180,12 @@ public partial class Store : ContentPage, PageCache.IReopenable {
         bool owned = Purchases.Owns(info);
         var name = new Label { Text = info.Name, FontFamily = "RoundedExtraBold", FontSize = 17, LineBreakMode = LineBreakMode.TailTruncation };
         name.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("TextLight"), Sheet.Res("TextDark"));
+        // "80 levels · Easy · Move the stones…": the design's description slot holds the pack's tagline.
         string meta = string.Format(AppLanguages.Store_MetaFormat, pack.Levels.Count, PackCatalog.Byline(info));
+        string tagline = PackCatalog.Tagline(info);
+        if (tagline.Length > 0) {
+            meta = string.Format(AppLanguages.Store_MetaTaglineFormat, meta, tagline);
+        }
         var sub = new Label { Text = meta, FontFamily = "Atkinson", FontSize = 13 };
         sub.SetAppThemeColor(Label.TextColorProperty, Sheet.Res("TextMutedLight"), Sheet.Res("TextMutedDark"));
         var text = new VerticalStackLayout { Spacing = 3, VerticalOptions = LayoutOptions.Center, Children = { name, sub } };
