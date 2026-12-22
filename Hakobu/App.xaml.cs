@@ -12,11 +12,14 @@ public partial class App : Application {
     protected override Window CreateWindow(IActivationState? activationState) {
         var window = new Window(new AppShell()) { Title = "Hakobu" };
         // Going to the background: the app icon follows the Settings choice (Android switches its launcher entry only
-        // now, Services/AppIcons), and the app shortcuts are brought up to date (Navigation/AppShortcuts).
+        // now, Services/AppIcons), and the app shortcuts and the widget are brought up to date
+        // (Navigation/AppShortcuts, Services/WidgetPublisher). Coming back: the widget again (the day may have changed).
         window.Stopped += (_, _) => {
             _ = AppIcons.ApplyAsync();
             AppShortcuts.Request(TimeSpan.Zero);
+            WidgetPublisher.Request(TimeSpan.Zero);
         };
+        window.Resumed += (_, _) => WidgetPublisher.Request();
 #if WINDOWS
         // A phone-shaped window by default, so the desktop build matches the mockups.
         window.Width = 430;

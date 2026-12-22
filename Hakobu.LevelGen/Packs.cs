@@ -90,17 +90,21 @@ public static class Packs {
     // The shipped packs, easiest first, filled by "import" from the output of the external
     // level generator (only its levels are used).
     public static readonly IReadOnlyList<ImportSpec> Imported = new ImportSpec[] {
-        // The free pack: 20 easy (difficulty 1 and 2), 10 medium (4) and 10 hard (6).
+        // The free packs, 100 levels in all (documentation/generate-paid-packs.md).
+        // Hajime: 20 easy (difficulty 1 and 2), 10 medium (4) and 10 hard (6). Done: do not import it again.
         new("Hajime", "Hajime.skbn", new[] { (1, 10), (2, 10), (4, 10), (6, 10) }),
-        new("Niwa", "Niwa.skbn", new[] { (3, 40) }),
-        new("Minato", "Minato.skbn", new[] { (3, 20), (4, 20) }),
-        new("Yuki", "Yuki.skbn", new[] { (4, 40) }),
-        new("Hoshi", "Hoshi.skbn", new[] { (5, 40) }),
-        new("Mori", "Mori.skbn", new[] { (5, 20), (6, 20) }),
-        new("Kura", "Kura.skbn", new[] { (6, 40) }),
-        new("Tsuki", "Tsuki.skbn", new[] { (7, 40) }),
-        new("Yoru", "Yoru.skbn", new[] { (7, 20), (8, 20) }),
-        new("Kaze", "Kaze.skbn", new[] { (8, 40) }),
-        new("Oni", "Oni.skbn", new[] { (9, 20), (10, 20) }),
+        // Ocha: the second free pack, medium.
+        new("Ocha", "Ocha.skbn", new[] { (3, 20), (4, 20), (5, 20) }),
+        // The paid packs, 80 levels each.
+        new("Niwa", "Niwa.skbn", new[] { (3, 80) }),
+        new("Minato", "Minato.skbn", new[] { (3, 40), (4, 40) }),
+        new("Yuki", "Yuki.skbn", new[] { (4, 80) }),
+        new("Hoshi", "Hoshi.skbn", new[] { (5, 80) }),
+        new("Mori", "Mori.skbn", new[] { (5, 40), (6, 40) }),
+        new("Kura", "Kura.skbn", new[] { (6, 80) }),
+        new("Tsuki", "Tsuki.skbn", new[] { (7, 80) }),
+        new("Yoru", "Yoru.skbn", new[] { (7, 40), (8, 40) }),
+        new("Kaze", "Kaze.skbn", new[] { (8, 80) }),
+        new("Oni", "Oni.skbn", new[] { (9, 40), (10, 40) }),
     };
 }

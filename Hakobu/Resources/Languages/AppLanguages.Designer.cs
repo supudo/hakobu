@@ -1987,6 +1987,15 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Daily puzzle.
+        /// </summary>
+        internal static string Shortcut_Daily {
+            get {
+                return ResourceManager.GetString("Shortcut_Daily", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Next: {0}.
         /// </summary>
         internal static string Shortcut_NextFormat {

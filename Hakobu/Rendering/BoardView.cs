@@ -366,7 +366,6 @@ public sealed class BoardView : SKCanvasView {
     // =====================================================================
 
     private bool Dark => (Application.Current?.RequestedTheme ?? AppTheme.Light) == AppTheme.Dark;
-    private string Mode => Dark ? "dark" : "light";
 
     protected override void OnPaintSurface(SKPaintSurfaceEventArgs e) {
         base.OnPaintSurface(e);
@@ -442,8 +441,12 @@ public sealed class BoardView : SKCanvasView {
         return img;
     }
 
-    private string TilePath(string name) => $"Art/tiles/{Theme.Id}_{Mode}_{name}.svg";
-    private string MascotPath(string pose, Dir d) => $"Art/mascot/mascot_{pose}_{d.ToString().ToLowerInvariant()}_{Mode}.svg";
+    private string TilePath(string name) => TileFile(Theme.Id, Dark, name);
+    private string MascotPath(string pose, Dir d) => MascotFile(pose, d, Dark);
+
+    // The art files, also for still pictures of a board (Rendering/BoardPicture).
+    public static string TileFile(string theme, bool dark, string name) => $"Art/tiles/{theme}_{(dark ? "dark" : "light")}_{name}.svg";
+    public static string MascotFile(string pose, Dir d, bool dark) => $"Art/mascot/mascot_{pose}_{d.ToString().ToLowerInvariant()}_{(dark ? "dark" : "light")}.svg";
 
     // The tile SVG files of one theme, for SvgCache.PreloadAsync.
     public static IEnumerable<string> TilePaths(string theme) {
@@ -468,34 +471,47 @@ public sealed class BoardView : SKCanvasView {
         yield return "Art/icons/ic_x.svg";
     }
 
-    private SKRect TileRect(float col, float row) => new(_ox + col * _tile, _oy + row * _tile, _ox + (col + 1) * _tile, _oy + (row + 1) * _tile);
+    private SKRect TileRect(float col, float row) => TileRect(_tile, _ox, _oy, col, row);
+
+    public static SKRect TileRect(float tile, float ox, float oy, float col, float row) =>
+        new(ox + col * tile, oy + row * tile, ox + (col + 1) * tile, oy + (row + 1) * tile);
+
+    // The mascot is 41/45 of a tile, centred; its SVG already shifts the face toward the facing direction.
+    public static SKRect MascotRect(SKRect tileRect, float tile) {
+        float size = tile * 41f / 45f;
+        return SKRect.Create(tileRect.MidX - size / 2, tileRect.MidY - size / 2, size, size);
+    }
 
     private SKPicture BuildStaticLayer() {
         var level = _game!.Level;
         using var rec = new SKPictureRecorder();
         var canvas = rec.BeginRecording(new SKRect(0, 0, _lastSize.Width, _lastSize.Height));
         int px = (int)_tile;
-        var floorA = Img(TilePath("floor_a"), px);
-        var floorB = Img(TilePath("floor_b"), px);
-        var goal = Img(TilePath("goal"), px);
-        var wall = Img(TilePath("wall"), px);
+        DrawGround(canvas, level, _tile, _ox, _oy, Dark,
+            Img(TilePath("floor_a"), px), Img(TilePath("floor_b"), px), Img(TilePath("wall"), px), Img(TilePath("goal"), px));
+        return rec.EndRecording();
+    }
 
+    // Floor, walls (with the board's one soft shadow) and goal rings: the part of the board that never moves. Also
+    // drawn for still pictures of a board (Rendering/BoardPicture, the widget).
+    public static void DrawGround(SKCanvas canvas, Level level, float tile, float ox, float oy, bool dark,
+        SKImage? floorA, SKImage? floorB, SKImage? wall, SKImage? goal) {
         // The board casts one soft shadow (drop-shadow 0 .22em .3em).
         using var layerPaint = new SKPaint {
-            ImageFilter = SKImageFilter.CreateDropShadow(0, 0.22f * _tile, 0.15f * _tile, 0.15f * _tile,
-                new SKColor(30, 40, 20, (byte)(Dark ? 90 : 41))),
+            ImageFilter = SKImageFilter.CreateDropShadow(0, 0.22f * tile, 0.15f * tile, 0.15f * tile,
+                new SKColor(30, 40, 20, (byte)(dark ? 90 : 41))),
         };
         var sampling = new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None);
         canvas.SaveLayer(layerPaint);
         foreach (var p in level.Floor) {
             var img = (p.R + p.C) % 2 == 0 ? floorA : floorB;
             if (img != null) {
-                canvas.DrawImage(img, TileRect(p.C, p.R), sampling);
+                canvas.DrawImage(img, TileRect(tile, ox, oy, p.C, p.R), sampling);
             }
         }
         foreach (var p in level.Walls) {
             if (wall != null) {
-                canvas.DrawImage(wall, TileRect(p.C, p.R), sampling);
+                canvas.DrawImage(wall, TileRect(tile, ox, oy, p.C, p.R), sampling);
             }
         }
 
@@ -504,11 +520,9 @@ public sealed class BoardView : SKCanvasView {
         // Goal rings sit on the floor, under the boxes.
         foreach (var p in level.Goals) {
             if (goal != null) {
-                canvas.DrawImage(goal, TileRect(p.C, p.R), sampling);
+                canvas.DrawImage(goal, TileRect(tile, ox, oy, p.C, p.R), sampling);
             }
         }
-
-        return rec.EndRecording();
     }
 
     private void DrawBoxes(SKCanvas canvas, double now) {
@@ -725,9 +739,8 @@ public sealed class BoardView : SKCanvasView {
         }
 
         var rect = TileRect(col, row);
-        // The mascot is 41/45 of a tile, centred; its SVG already shifts the face toward the facing direction.
-        float size = _tile * 41f / 45f;
-        var mrect = SKRect.Create(rect.MidX - size / 2, rect.MidY - size / 2, size, size);
+        var mrect = MascotRect(rect, _tile);
+        float size = mrect.Width;
         var path = MascotPath(pose, dir);
         var img = blink
             ? Img(path, (int)size, "blink", CloseEyes)

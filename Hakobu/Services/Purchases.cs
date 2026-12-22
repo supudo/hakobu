@@ -55,6 +55,14 @@ public static class Purchases {
 #endif
     }
 
+#if DEBUG
+    // Settings › About "Own every pack" (Debug only): the All packs bundle, as a simulated purchase gives it.
+    public static Task GrantAllForTesting() {
+        Grant(PackCatalog.AllPacksProductId);
+        return Task.CompletedTask;
+    }
+#endif
+
     private static HashSet<string> Owned() =>
         [.. Preferences.Default.Get(OwnedKey, "", StoreFile).Split(',', StringSplitOptions.RemoveEmptyEntries)];
 

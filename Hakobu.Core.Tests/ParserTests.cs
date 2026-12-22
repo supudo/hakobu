@@ -46,7 +46,8 @@ public class ParserTests {
         Assert.Contains("25 boxes but 24 goals", error);
     }
 
-    // Every pack the app ships: 30 to 50 levels, none skipped, and each level's stored solution solves it.
+    // Every pack the app ships: 40 to 100 levels (documentation/generate-paid-packs.md), none skipped, and each
+    // level's stored solution solves it.
     public static TheoryData<string> ShippedPacks => [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Levels", "Shipped"), "*.skbn")
         .Select(f => "Shipped/" + Path.GetFileName(f))];
 
@@ -56,7 +57,7 @@ public class ParserTests {
         var errors = new List<string>();
         var levels = TestLevels.Pack(file, errors);
         Assert.Empty(errors);
-        Assert.InRange(levels.Count, 30, 50);
+        Assert.InRange(levels.Count, 40, 100);
         Assert.All(levels, level => {
             Assert.NotNull(level.Solution);
             var game = new GameState(level);

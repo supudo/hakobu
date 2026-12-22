@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Store pill (widget_spec.md): btn fill with a 1 dp btnLine inner line, 34 dp high, radius 17. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/widget_btn" />
+    <stroke android:width="1dp" android:color="@color/widget_btn_line" />
+    <corners android:radius="17dp" />
+</shape>

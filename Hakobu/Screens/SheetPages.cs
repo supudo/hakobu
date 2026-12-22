@@ -89,6 +89,35 @@ public static class SheetPages {
             return Task.CompletedTask;
         }));
         rows.Add(Sheet.LinkRow("ic_star", "Ask for a review now", "Debug only", StoreReview.ForceAsync));
+        // The daily puzzle widget (Services/WidgetPublisher): move its date a day ahead or back to today, and reach its
+        // "nothing left" states. Marking every level solved can't be undone (clear the app's data).
+        rows.Add(Sheet.LinkRow("ic_cal", "Widget: next day", $"Debug only · day +{DailyPuzzle.DayOffset}", () => {
+            DailyPuzzle.DayOffset++;
+            WidgetPublisher.Request(TimeSpan.Zero);
+            return reopen();   // the row shows the new offset
+        }));
+        rows.Add(Sheet.LinkRow("ic_cal", "Widget: back to today", "Debug only", () => {
+            DailyPuzzle.DayOffset = 0;
+            WidgetPublisher.Request(TimeSpan.Zero);
+            return reopen();
+        }));
+        rows.Add(Sheet.LinkRow("ic_check", "Mark every level solved", "Debug only · can't be undone", async () => {
+            foreach (var pack in await LevelLibrary.GetAllAsync()) {
+                if (!Purchases.Owns(pack.Info)) {
+                    continue;
+                }
+                for (int i = 0; i < pack.Levels.Count; i++) {
+                    if (!Progress.IsSolved(pack.Id, i) && pack.Levels[i].Solution is { } solution) {
+                        Progress.RecordSolved(pack.Id, i, solution.Length, solution.Count(char.IsUpper));
+                    }
+                }
+            }
+        }));
+        rows.Add(Sheet.LinkRow("ic_bag", "Own every pack", "Debug only", Purchases.GrantAllForTesting));
+#if ANDROID
+        rows.Add(Sheet.LinkRow("ic_plus", "Widget: add 2 × 2 to home screen", "Debug only", () => Hakobu.Widgets.DailyWidgets.RequestPinAsync(wide: false)));
+        rows.Add(Sheet.LinkRow("ic_plus", "Widget: add 4 × 2 to home screen", "Debug only", () => Hakobu.Widgets.DailyWidgets.RequestPinAsync(wide: true)));
+#endif
 #endif
         return Sheet.Group([.. rows]);
     }

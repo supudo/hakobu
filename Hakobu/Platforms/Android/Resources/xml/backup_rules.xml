@@ -9,6 +9,8 @@
      - hakobu_store.xml (Services/Purchases): owned packs come back from the store (Restore purchases), never from a
        backup, so a restored backup can't mark a pack as owned.
      - the crash log (files/crash.log, Services/CrashLogger): it belongs to the old device.
+     - the daily puzzle widget's snapshot (the widget Preferences file) and board pictures (files/widget/): the app
+       writes them again at start.
      - caches (share cards, rendered art) and the .NET runtime files: rebuilt by the app.
      Any new file or Preferences file that holds the player's data must be added here and in data_extraction_rules.xml. -->
 <full-backup-content>

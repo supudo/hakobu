@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The extension's Info.plist. Xcode adds the bundle keys (GENERATE_INFOPLIST_FILE = YES in the xcconfig). -->
+	<key>CFBundleDisplayName</key>
+	<string>Hakobu</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<!-- The design's strings: en.lproj and bg.lproj (Widget.strings) -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>bg</string>
+	</array>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.widgetkit-extension</string>
+	</dict>
+	<!-- The app's two fonts: M PLUS Rounded 1c ExtraBold and Atkinson Hyperlegible (copies from the design handoff) -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>MPLUSRounded1c-ExtraBold.ttf</string>
+		<string>AtkinsonHyperlegible-Regular.ttf</string>
+		<string>AtkinsonHyperlegible-Bold.ttf</string>
+	</array>
+</dict>
+</plist>

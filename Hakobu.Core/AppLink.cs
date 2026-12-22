@@ -9,13 +9,16 @@ public enum LinkTarget {
     Achievements,
     Pack,    // a pack's level select (Pack)
     Level,   // a level in Play (Pack, Number)
+    Daily,   // today's daily puzzle in Play (Hakobu.Core/DailyPick)
 }
 
 // A link into the app, parsed from a URL or an action. An action is the part after "hakobu://":
-//   home, continue, packs, store, achievements, pack/<id>, level/<pack>/<number> (numbered from 1, as shown)
+//   home, continue, packs, store, achievements, daily, pack/<id>, level/<pack>/<number> (numbered from 1, as shown)
 // App shortcut ids are actions too. The same actions come from the website's links (not claimed by the app yet):
 //   https://hakobu.supudo.net/app/?open=<action>, or ?pack=<id> with an optional &level=<number>.
-// Later actions (daily, surprise) are parsed as unknown until they are built: add them to LinkTarget and Parse.
+// The widget design's form hakobu://play?pack=<id>&level=<number> is the same as level/<pack>/<number>.
+// A from=<source> parameter (the widget adds from=widget) is accepted and ignored: nothing is counted.
+// Later actions (surprise) are parsed as unknown until they are built: add them to LinkTarget and Parse.
 // Whether a pack exists, is owned or the level is unlocked is for the app to decide; this only checks the form.
 public sealed record AppLink(LinkTarget Target, string? Pack = null, int Number = 0) {
     public const string Scheme = "hakobu";
@@ -59,6 +62,8 @@ public sealed record AppLink(LinkTarget Target, string? Pack = null, int Number 
                 return new AppLink(LinkTarget.Store);
             case "achievements" when parts.Length == 1:
                 return new AppLink(LinkTarget.Achievements);
+            case "daily" when parts.Length == 1:
+                return new AppLink(LinkTarget.Daily);
             case "pack" when parts.Length == 2 && IsPackId(parts[1]):
                 return ForPack(parts[1].ToLowerInvariant());
             case "level" when parts.Length == 3 && IsPackId(parts[1]) && TryNumber(parts[2], out int number):
@@ -76,6 +81,10 @@ public sealed record AppLink(LinkTarget Target, string? Pack = null, int Number 
         if (string.Equals(uri.Scheme, Scheme, StringComparison.OrdinalIgnoreCase)) {
             if (string.Equals(uri.Host, "app", StringComparison.OrdinalIgnoreCase) && uri.Query.Length > 1) {
                 return ParseQuery(uri.Query);
+            }
+            // hakobu://play?pack=<id>&level=<number> (the widget design's form): only with a pack.
+            if (string.Equals(uri.Host, "play", StringComparison.OrdinalIgnoreCase) && uri.AbsolutePath is "" or "/") {
+                return ParseQuery(uri.Query) is { Target: LinkTarget.Pack or LinkTarget.Level } play ? play : null;
             }
             return ParseAction(uri.Host + uri.AbsolutePath);
         }
@@ -100,6 +109,8 @@ public sealed record AppLink(LinkTarget Target, string? Pack = null, int Number 
             string value = eq < 0 ? "" : Uri.UnescapeDataString(part[(eq + 1)..].Replace('+', ' '));
             values.TryAdd(key, value);
         }
+        // Where the link came from (from=widget): not used.
+        values.Remove("from");
         if (values.TryGetValue("pack", out var pack)) {
             if (!IsPackId(pack)) {
                 return null;

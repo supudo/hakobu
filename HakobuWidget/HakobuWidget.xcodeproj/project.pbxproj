@@ -1,0 +1,290 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B003D9DCA09AD55D4662A124 /* HakobuWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60EAD15E9B8EC498B1B72A5C /* HakobuWidget.swift */; };
+		FF962DBD3D447E19493DFED0 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01F8A8E43845121C3257225F /* Snapshot.swift */; };
+		A55376DB9A850FBEC27D5DCD /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72E5D15B542CECD5967F2F27 /* Theme.swift */; };
+		B6D7514AA295D384B01105AB /* AtkinsonHyperlegible-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5AF9EAEF46D8F75A9A68010A /* AtkinsonHyperlegible-Bold.ttf */; };
+		2877CA49F6DE3BE9A743CB23 /* AtkinsonHyperlegible-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 720476A5DF7B15D949CC06E5 /* AtkinsonHyperlegible-Regular.ttf */; };
+		D42303A4727CFF5AEBEA31CC /* MPLUSRounded1c-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 24219DD8C76AA8C061E2AFDF /* MPLUSRounded1c-ExtraBold.ttf */; };
+		B69926B2989B5B3DD9C14AE0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 40198D3173257A1C07D9271A /* PrivacyInfo.xcprivacy */; };
+		121B2F4179DFD18DB91D6010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 42D35BC73752536E532BE199 /* Assets.xcassets */; };
+		D4C1D04ED5A4FFA7397A8A6A /* Widget.strings in Resources */ = {isa = PBXBuildFile; fileRef = EAB629170EAA07BACD9CE152 /* Widget.strings */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		60EAD15E9B8EC498B1B72A5C /* HakobuWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HakobuWidget.swift"; sourceTree = "<group>"; };
+		01F8A8E43845121C3257225F /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Snapshot.swift"; sourceTree = "<group>"; };
+		72E5D15B542CECD5967F2F27 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme.swift"; sourceTree = "<group>"; };
+		40198D3173257A1C07D9271A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		42D35BC73752536E532BE199 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		5AF9EAEF46D8F75A9A68010A /* AtkinsonHyperlegible-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegible-Bold.ttf"; sourceTree = "<group>"; };
+		720476A5DF7B15D949CC06E5 /* AtkinsonHyperlegible-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegible-Regular.ttf"; sourceTree = "<group>"; };
+		24219DD8C76AA8C061E2AFDF /* MPLUSRounded1c-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "MPLUSRounded1c-ExtraBold.ttf"; sourceTree = "<group>"; };
+		F677020655DD40B4D89FC01B /* HakobuWidget.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "HakobuWidget.xcconfig"; sourceTree = "<group>"; };
+		7ECA4F52C504D53520A02786 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		1729C8539C1ED82C5A489B6D /* HakobuWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "HakobuWidget.entitlements"; sourceTree = "<group>"; };
+		13D4BC169B137F1B0D402F52 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = "bg.lproj/Widget.strings"; sourceTree = "<group>"; };
+		2ECCFE828AE830C128C65D12 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = "en.lproj/Widget.strings"; sourceTree = "<group>"; };
+		F5BF48AA40CAD7891EB709FC /* HakobuWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HakobuWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4F6F5CC3FCCF73F75AE9CCF4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		FAD58DE7366495DB4650CFEF /* HakobuWidget project */ = {
+			isa = PBXGroup;
+			children = (
+				99C3D29FF69B71EC423AF729,
+				B05FCF8F6EB20943385C8593,
+				4688211A81A62493654CF8D7,
+			);
+			sourceTree = "<group>";
+		};
+		99C3D29FF69B71EC423AF729 /* HakobuWidget */ = {
+			isa = PBXGroup;
+			children = (
+				60EAD15E9B8EC498B1B72A5C,
+				01F8A8E43845121C3257225F,
+				72E5D15B542CECD5967F2F27,
+				40198D3173257A1C07D9271A,
+				42D35BC73752536E532BE199,
+				EAB629170EAA07BACD9CE152,
+				4C91F6781076E12DF7AA8FFE,
+			);
+			path = HakobuWidget;
+			sourceTree = "<group>";
+		};
+		4C91F6781076E12DF7AA8FFE /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				5AF9EAEF46D8F75A9A68010A,
+				720476A5DF7B15D949CC06E5,
+				24219DD8C76AA8C061E2AFDF,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		B05FCF8F6EB20943385C8593 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				F677020655DD40B4D89FC01B,
+				7ECA4F52C504D53520A02786,
+				1729C8539C1ED82C5A489B6D,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		4688211A81A62493654CF8D7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F5BF48AA40CAD7891EB709FC,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXVariantGroup section */
+		EAB629170EAA07BACD9CE152 /* Widget.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				13D4BC169B137F1B0D402F52 /* bg */,
+				2ECCFE828AE830C128C65D12 /* en */,
+			);
+			name = Widget.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* HakobuWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0C42E992F8137C5B02B02528;
+			buildPhases = (
+				F2AB5FB218DA8B84623F4557 /* Sources */,
+				4F6F5CC3FCCF73F75AE9CCF4 /* Frameworks */,
+				55B558C7EF820E6E00E5993B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HakobuWidgetExtension;
+			productName = HakobuWidgetExtension;
+			productReference = F5BF48AA40CAD7891EB709FC /* HakobuWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					42AEFBAE01D2DFD981F7DA7D = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 24DF83E70DFC898B71CD8E2E;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				bg,
+				en,
+				Base,
+			);
+			mainGroup = FAD58DE7366495DB4650CFEF;
+			productRefGroup = 4688211A81A62493654CF8D7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* HakobuWidgetExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		55B558C7EF820E6E00E5993B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B6D7514AA295D384B01105AB /* AtkinsonHyperlegible-Bold.ttf in Resources */,
+				2877CA49F6DE3BE9A743CB23 /* AtkinsonHyperlegible-Regular.ttf in Resources */,
+				D42303A4727CFF5AEBEA31CC /* MPLUSRounded1c-ExtraBold.ttf in Resources */,
+				B69926B2989B5B3DD9C14AE0 /* PrivacyInfo.xcprivacy in Resources */,
+				121B2F4179DFD18DB91D6010 /* Assets.xcassets in Resources */,
+				D4C1D04ED5A4FFA7397A8A6A /* Widget.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F2AB5FB218DA8B84623F4557 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B003D9DCA09AD55D4662A124 /* HakobuWidget.swift in Sources */,
+				FF962DBD3D447E19493DFED0 /* Snapshot.swift in Sources */,
+				A55376DB9A850FBEC27D5DCD /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		BC0C578A78F9474E0CDA87FE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		6D6CAFF5A1DAB852A0BAC22D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		3E6CC2D2D3A97FCF27D88019 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F677020655DD40B4D89FC01B /* HakobuWidget.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		C9573ACD67DEFAA550F0680B /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A96D8221669E7F549384E0A3 /* Active.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		24DF83E70DFC898B71CD8E2E /* Build configuration list for PBXProject "HakobuWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0C578A78F9474E0CDA87FE /* Debug */,
+				6D6CAFF5A1DAB852A0BAC22D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0C42E992F8137C5B02B02528 /* Build configuration list for PBXNativeTarget "HakobuWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3E6CC2D2D3A97FCF27D88019 /* Debug */,
+				C9573ACD67DEFAA550F0680B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}

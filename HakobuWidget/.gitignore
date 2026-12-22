@@ -1,0 +1,7 @@
+# Build output of build.sh and Xcode
+out/
+build/
+DerivedData/
+*.xcuserdatad/
+xcuserdata/
+.DS_Store

@@ -79,10 +79,42 @@
 		<AndroidLaunchActivity>com.supudo.net.apps.Hakobu.MainActivity</AndroidLaunchActivity>
 	</PropertyGroup>
 
-	<!-- Game Center needs its entitlement on iOS -->
+	<!-- iOS entitlements: Game Center (Entitlements.plist); with the widget extension in the build, Game Center and the
+	     App Group (WidgetEntitlements.plist, below). -->
 	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
 		<CodesignEntitlements>Platforms\iOS\Entitlements.plist</CodesignEntitlements>
 	</PropertyGroup>
+
+	<!-- iOS daily puzzle widget (feature-ideas.md idea 3): the Swift WidgetKit extension in github/HakobuWidget, built on
+	     the Mac with its build.sh (README there). Embedded, together with the App Group entitlement
+	     (Platforms/iOS/WidgetEntitlements.plist), only once its build output exists, so the app still builds and signs
+	     before the App Group and the widget's profiles are set up. build.sh writes
+	     out/build/Release-iphoneos/HakobuWidgetExtension.appex + out/HakobuWidgetExtension.entitlements (App Store signed)
+	     and the same under out/dev for Debug-iphoneos (development signed: a device refuses an App Store-signed
+	     extension in a development-signed app). Debug builds of the app take the dev one.
+	     - Building on the Mac itself: leave HakobuWidgetMacDir empty; ../HakobuWidget/out is used once built.
+	     - Pair-to-Mac from Windows: pass -p:HakobuWidgetMacDir=<the HakobuWidget folder's path on the Mac> (the build
+	       copies the extension on the Mac; a copy in the Windows repo is ignored). -->
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<HakobuWidgetConfig Condition="'$(Configuration)' == 'Debug'">Debug</HakobuWidgetConfig>
+		<HakobuWidgetConfig Condition="'$(Configuration)' != 'Debug'">Release</HakobuWidgetConfig>
+		<HakobuWidgetRoot Condition="'$(HakobuWidgetMacDir)' != ''">$(HakobuWidgetMacDir)/out</HakobuWidgetRoot>
+		<HakobuWidgetRoot Condition="'$(HakobuWidgetMacDir)' == ''">$(MSBuildProjectDirectory)/../HakobuWidget/out</HakobuWidgetRoot>
+		<HakobuWidgetCandidate Condition="'$(HakobuWidgetConfig)' == 'Debug'">$(HakobuWidgetRoot)/dev</HakobuWidgetCandidate>
+		<HakobuWidgetCandidate Condition="'$(HakobuWidgetConfig)' == 'Release'">$(HakobuWidgetRoot)</HakobuWidgetCandidate>
+		<HakobuWidgetDir Condition="'$(HakobuWidgetMacDir)' != ''">$(HakobuWidgetCandidate)</HakobuWidgetDir>
+		<HakobuWidgetDir Condition="'$(HakobuWidgetMacDir)' == '' And Exists('$(HakobuWidgetCandidate)/build/$(HakobuWidgetConfig)-iphoneos/HakobuWidgetExtension.appex')">$(HakobuWidgetCandidate)</HakobuWidgetDir>
+		<!-- Not Entitlements.plist itself: then every build would ask for a profile with the App Group. -->
+		<CodesignEntitlements Condition="'$(HakobuWidgetDir)' != ''">Platforms\iOS\WidgetEntitlements.plist</CodesignEntitlements>
+	</PropertyGroup>
+	<!-- Simulator builds leave the extension out: build.sh builds it for devices only (-sdk iphoneos). -->
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(HakobuWidgetDir)' != '' And !$(RuntimeIdentifier.StartsWith('iossimulator'))">
+		<AdditionalAppExtensions Include="$(HakobuWidgetDir)">
+			<Name>HakobuWidgetExtension</Name>
+			<BuildOutput>build/$(HakobuWidgetConfig)-iphoneos</BuildOutput>
+			<CodesignEntitlements>$(HakobuWidgetDir)/HakobuWidgetExtension.entitlements</CodesignEntitlements>
+		</AdditionalAppExtensions>
+	</ItemGroup>
 
 	<!-- Google Play Games Services v2 (achievements, leaderboards): Android only -->
 	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">

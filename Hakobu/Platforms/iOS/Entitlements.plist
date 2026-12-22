@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- With the widget extension in the build, WidgetEntitlements.plist is used instead (Hakobu.csproj): add every
+	     new entitlement to both files. -->
 	<!-- Game Center (achievements, leaderboards) -->
 	<key>com.apple.developer.game-center</key>
 	<true/>

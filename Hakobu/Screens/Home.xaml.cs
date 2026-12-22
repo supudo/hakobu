@@ -85,6 +85,8 @@ public partial class Home : ContentPage {
             _ = StartGameServicesAsync();
             // App icon shortcuts, kept up to date from now on (Navigation/AppShortcuts).
             AppShortcuts.Attach();
+            // The daily puzzle widget, kept up to date from now on (Services/WidgetPublisher).
+            WidgetPublisher.Attach();
             // iOS: an app icon choice restored from a backup is put back (Android does it when the app is left).
             if (DeviceInfo.Platform == DevicePlatform.iOS) {
                 _ = AppIcons.ApplyAsync();

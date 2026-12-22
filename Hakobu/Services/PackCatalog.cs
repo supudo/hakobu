@@ -36,10 +36,10 @@ public static class PackCatalog {
         new("hoshi", "Hoshi.skbn", "Hoshi", "", 3, "hoshi", "ic_star", "pack_hoshi", "€1.99"),
         new("mori", "Mori.skbn", "Mori", "", 3, "niwa", "ic_shield", "pack_mori", "€1.99"),
         new("kura", "Kura.skbn", "Kura", "", 4, "kami", "ic_box", "pack_kura", "€1.99"),
-        new("tsuki", "Tsuki.skbn", "Tsuki", "", 4, "yoru", "ic_moon", "pack_tsuki", "€1.99"),
+        new("tsuki", "Tsuki.skbn", "Tsuki", "", 4, "hoshi", "ic_moon", "pack_tsuki", "€1.99"),
         new("yoru", "Yoru.skbn", "Yoru", "", 4, "yoru", "ic_streak", "pack_yoru", "€1.99"),
         new("kaze", "Kaze.skbn", "Kaze", "", 5, "hoshi", "ic_swipe", "pack_kaze", "€1.99"),
-        new("oni", "Oni.skbn", "Oni", "", 5, "hoshi", "ic_medal", "pack_oni", "€1.99"),
+        new("oni", "Oni.skbn", "Oni", "", 5, "yoru", "ic_medal", "pack_oni", "€1.99"),
     };
 
     public static IEnumerable<PackInfo> Paid => All.Where(p => !p.IsFree);

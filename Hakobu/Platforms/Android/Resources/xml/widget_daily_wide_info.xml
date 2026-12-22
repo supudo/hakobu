@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Daily puzzle widget, placed as 4 x 2 (Widgets/DailyWidget.Android.cs, DailyWideWidget): the same widget as
+     widget_daily_info.xml, offered in the picker at its wide size; resizable down to 2 x 2. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp" android:minHeight="110dp"
+    android:minResizeWidth="110dp" android:minResizeHeight="110dp"
+    android:maxResizeWidth="420dp" android:maxResizeHeight="200dp"
+    android:targetCellWidth="4" android:targetCellHeight="2"
+    android:resizeMode="horizontal"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_daily_medium"
+    android:previewImage="@drawable/widget_preview_wide"
+    android:description="@string/widget_picker_desc"
+    android:widgetCategory="home_screen" />

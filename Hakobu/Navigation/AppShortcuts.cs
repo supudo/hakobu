@@ -7,8 +7,9 @@ using System.Diagnostics;
 //   1. Continue: <pack> <level>, the saved game of the pack played last, while there is one (action "continue").
 //   2. Next level, the first unsolved, unlocked level of the pack played last, when there is no saved game; left out
 //      when that pack is finished (action "level/<pack>/<n>").
-//   3. Packs. 4. Achievements.
-// When the daily puzzle and "Surprise me" are built, they take slots 3 and 4 (Packs and Achievements move out).
+//   3. Daily puzzle: today's level (action "daily", Services/DailyPuzzle), also once it is solved.
+//   4. Packs. 5. Achievements.
+// 1 and 2 never show together, so the menu has four. When "Surprise me" is built it takes slot 4 (Packs moves out).
 // Each id is a Navigation/DeepLinks action (MauiProgram's OnAppAction; on iOS the SceneDelegate), so a tap follows the
 // link rules: it waits for Home on a cold start and never interrupts a game.
 // Refreshed after a solve and a saved-game change (Progress.Changed, Play when it is left), a purchase
@@ -104,7 +105,8 @@ public static class AppShortcuts {
                         Fit(string.Format(AppLanguages.Shortcut_NextFormat, $"{pack.Name} {next + 1}")), "shortcut_next"));
             }
         }
-        // Slots 3 and 4: the daily puzzle and "Surprise me" take them once they are built.
+        // Slot 3: the daily puzzle. Slot 4 is kept for "Surprise me".
+        actions.Add(Action(new AppLink(LinkTarget.Daily), AppLanguages.Shortcut_Daily, null, "shortcut_daily"));
         actions.Add(Action(new AppLink(LinkTarget.Packs), AppLanguages.Home_Packs, null, "shortcut_packs"));
         actions.Add(Action(new AppLink(LinkTarget.Achievements), AppLanguages.Home_Achievements, null, "shortcut_achievements"));
         return actions;

@@ -1,0 +1,18 @@
+// The Hakobu widget extension's settings. The target's base configuration; build.sh passes it too (-xcconfig).
+// Paths are relative to the folder of HakobuWidget.xcodeproj (github/HakobuWidget).
+
+INFOPLIST_FILE = Config/Info.plist
+GENERATE_INFOPLIST_FILE = YES
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+TARGETED_DEVICE_FAMILY = 1,2
+SWIFT_VERSION = 5.0
+DEVELOPMENT_TEAM = LG4UH4M6Y9
+SKIP_INSTALL = YES
+ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO
+
+PRODUCT_BUNDLE_IDENTIFIER = com.supudo.net.apps.Hakobu.widget
+CODE_SIGN_ENTITLEMENTS = Config/HakobuWidget.entitlements
+// Must match ApplicationDisplayVersion / ApplicationVersion in github/Hakobu/Hakobu.csproj (build.sh passes the
+// csproj values, so these only matter for builds started from Xcode itself or when this folder is copied alone).
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1

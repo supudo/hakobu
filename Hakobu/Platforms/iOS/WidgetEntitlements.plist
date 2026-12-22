@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Used instead of Entitlements.plist once the widget extension is in the build (Hakobu.csproj): the same
+	     entitlements plus the App Group the widget reads (github/HakobuWidget/Config/HakobuWidget.entitlements,
+	     WidgetBridge.AppGroupId in Platforms/iOS/Widgets/WidgetBridge.iOS.cs). Keep it in step with Entitlements.plist. -->
+	<!-- Game Center (achievements, leaderboards) -->
+	<key>com.apple.developer.game-center</key>
+	<true/>
+	<!-- The daily puzzle widget's shared data -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.supudo.net.apps.Hakobu</string>
+	</array>
+</dict>
+</plist>

@@ -18,6 +18,8 @@ public partial class AppShell : Shell {
         base.OnNavigated(args);
         // The screen named in a crash report (Services/CrashLogger).
         CrashLogger.Screen = CurrentPage?.GetType().Name ?? "";
-        _ = DeepLinks.RunPendingAsync();
+        // Delayed until the page transition has ended: the link may push the kept page that was just popped
+        // (Screens/PageCache), and pushing it while it is still leaving shows nothing.
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(400), () => _ = DeepLinks.RunPendingAsync());
     }
 }

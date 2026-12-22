@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Daily puzzle widget, 4 x 2 (Widgets/DailyWidget.Android.cs; widget_spec.md "Medium"): padding 12, the board frame
+     square at full height, then 14 dp of space and the text column, which takes the rest. The frame and the column's
+     text are bitmaps drawn for the widget's size, light and dark; the Play or Store pill below them (10 dp gap) is a
+     rounded rectangle with a glyph and its label. The pills are only cues: the whole widget is the one tap target. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="horizontal" android:importantForAccessibility="noHideDescendants">
+        <ImageView android:id="@+id/widget_frame"
+            android:layout_width="wrap_content" android:layout_height="match_parent"
+            android:adjustViewBounds="true" android:scaleType="fitCenter" />
+
+        <LinearLayout
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="14dp" android:orientation="vertical">
+            <ImageView android:id="@+id/widget_column"
+                android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+                android:scaleType="fitStart" />
+
+            <LinearLayout android:id="@+id/widget_play"
+                android:layout_width="wrap_content" android:layout_height="34dp" android:layout_marginTop="10dp"
+                android:background="@drawable/widget_pill_play" android:gravity="center_vertical"
+                android:orientation="horizontal" android:paddingStart="14dp" android:paddingEnd="16dp"
+                android:visibility="gone">
+                <ImageView
+                    android:layout_width="12dp" android:layout_height="12dp"
+                    android:src="@drawable/widget_play_glyph" />
+                <ImageView android:id="@+id/widget_play_label"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/widget_store"
+                android:layout_width="wrap_content" android:layout_height="34dp" android:layout_marginTop="10dp"
+                android:background="@drawable/widget_pill_store" android:gravity="center_vertical"
+                android:orientation="horizontal" android:paddingStart="14dp" android:paddingEnd="16dp"
+                android:visibility="gone">
+                <ImageView
+                    android:layout_width="15dp" android:layout_height="15dp"
+                    android:src="@drawable/widget_store_glyph" />
+                <ImageView android:id="@+id/widget_store_label"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

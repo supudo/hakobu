@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Daily puzzle widget (Widgets/DailyWidget.Android.cs; design/daily-widgets/widgets/widget_spec.md). Android 11 and
+     earlier: our own corner radii (widget 24 dp, board frame 12 dp); Android 12+ uses the system's (values-v31). -->
+<resources>
+    <dimen name="widget_radius">24dp</dimen>
+    <dimen name="widget_inner_radius">12dp</dimen>
+</resources>
