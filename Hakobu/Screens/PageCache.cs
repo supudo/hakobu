@@ -1,6 +1,6 @@
 namespace Hakobu.Screens;
 
-// Built pages are kept after they are left (Levels and Play per pack, Achievements, Packs, Store), so a later visit
+// Built pages are kept after they are left (Levels and Play per pack, Achievements, Packs, Store, Daily), so a later visit
 // shows them at once instead of building them again behind a skeleton. A kept page refreshes only what
 // changed while it was away, and a new visit starts the way a new page would (Reopen).
 // The pages keep their native views too (manual disconnect policy): rebuilding those is most of the cost.
@@ -11,6 +11,7 @@ public static class PageCache {
     private static Achievements? _achievements;
     private static Packs? _packs;
     private static Store? _store;
+    private static Daily? _daily;
 
     // A page that is kept and opened again: it goes back to its starting state (filter, scroll position).
     public interface IReopenable {
@@ -50,6 +51,8 @@ public static class PageCache {
     public static Packs PacksPage(INavigation navigation) => Reuse(ref _packs, navigation, () => new Packs());
 
     public static Store StorePage(INavigation navigation) => Reuse(ref _store, navigation, () => new Store());
+
+    public static Daily DailyPage(INavigation navigation) => Reuse(ref _daily, navigation, () => new Daily());
 
     private static T Reuse<T>(ref T? page, INavigation navigation, Func<T> make) where T : Page, IReopenable {
         if (page != null && !navigation.NavigationStack.Contains(page)) {

@@ -347,6 +347,7 @@ public partial class Play : ContentPage {
         var pack = _pack!;
         int index = _index;
         Progress.RecordSolved(pack.Id, index, _game!.Moves, _game.Pushes);
+        DailyPuzzle.NoteSolved(pack.Id, index);   // today's daily puzzle: the streak and the calendar
         AchievementBook.RecordSolve(_usedUndo, _usedHint);
         Progress.ClearSaved(pack.Id);
         var level = pack.Levels[index];
@@ -356,6 +357,7 @@ public partial class Play : ContentPage {
                 if (pushes != null) {
                     MainThread.BeginInvokeOnMainThread(() => {
                         Progress.SetFewestPushes(pack.Id, index, pushes.Count);
+                        DailyPuzzle.NoteSolved(pack.Id, index);   // solved in the fewest pushes, if it was today's
                         _ = CheckAchievementsAsync();   // the stars may complete one
                     });
                 }

@@ -227,9 +227,9 @@ public partial class Levels : ContentPage {
                 var row = new HorizontalStackLayout { Spacing = 6, HorizontalOptions = LayoutOptions.Center };
                 for (int s = 0; s < 2; s++) {
                     bool filled = !pending && s < stars;
-                    var star = new SvgIcon { Source = "ic_star", WidthRequest = 12, HeightRequest = 12 };
-                    star.SetAppThemeColor(SvgIcon.ColorProperty,
-                        Sheet.Res(filled ? "GoalLight" : "TrackLight"), Sheet.Res(filled ? "GoalDark" : "TrackDark"));
+                    // An empty star is the muted text colour, faded: SvgIcon tints without the colour's alpha (so not Track).
+                    var star = new SvgIcon { Source = "ic_star", WidthRequest = 12, HeightRequest = 12, Opacity = filled ? 1 : .3 };
+                    Sheet.Themed(star, SvgIcon.ColorProperty, filled ? "Goal" : "TextMuted");
                     row.Children.Add(star);
                 }
                 content.Children.Add(row);

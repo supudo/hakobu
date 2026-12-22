@@ -1528,6 +1528,24 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} boxes.
+        /// </summary>
+        internal static string Count_BoxesFormat {
+            get {
+                return ResourceManager.GetString("Count_BoxesFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 box.
+        /// </summary>
+        internal static string Count_BoxOne {
+            get {
+                return ResourceManager.GetString("Count_BoxOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 1 move.
         /// </summary>
         internal static string Count_MoveOne {
@@ -1650,6 +1668,294 @@ namespace Hakobu.Resources.Languages {
         internal static string Credits_Text {
             get {
                 return ResourceManager.GetString("Credits_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to More packs are waiting in the Store..
+        /// </summary>
+        internal static string Daily_AllSolvedText {
+            get {
+                return ResourceManager.GetString("Daily_AllSolvedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Every level solved.
+        /// </summary>
+        internal static string Daily_AllSolvedTitle {
+            get {
+                return ResourceManager.GetString("Daily_AllSolvedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Best {0}.
+        /// </summary>
+        internal static string Daily_BestFormat {
+            get {
+                return ResourceManager.GetString("Daily_BestFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to dddd, MMMM d.
+        /// </summary>
+        internal static string Daily_DateFormat {
+            get {
+                return ResourceManager.GetString("Daily_DateFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MMMM d.
+        /// </summary>
+        internal static string Daily_DayA11yDateFormat {
+            get {
+                return ResourceManager.GetString("Daily_DayA11yDateFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, solved in the fewest pushes.
+        /// </summary>
+        internal static string Daily_DayFewestFormat {
+            get {
+                return ResourceManager.GetString("Daily_DayFewestFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, not solved.
+        /// </summary>
+        internal static string Daily_DayMissedFormat {
+            get {
+                return ResourceManager.GetString("Daily_DayMissedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens that day&apos;s level.
+        /// </summary>
+        internal static string Daily_DayOpenHint {
+            get {
+                return ResourceManager.GetString("Daily_DayOpenHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, solved.
+        /// </summary>
+        internal static string Daily_DaySolvedFormat {
+            get {
+                return ResourceManager.GetString("Daily_DaySolvedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, today.
+        /// </summary>
+        internal static string Daily_DayTodayFormat {
+            get {
+                return ResourceManager.GetString("Daily_DayTodayFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to solved today.
+        /// </summary>
+        internal static string Daily_DoneToday {
+            get {
+                return ResourceManager.GetString("Daily_DoneToday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to play today to keep it.
+        /// </summary>
+        internal static string Daily_KeepIt {
+            get {
+                return ResourceManager.GetString("Daily_KeepIt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Optimal.
+        /// </summary>
+        internal static string Daily_LegendFewest {
+            get {
+                return ResourceManager.GetString("Daily_LegendFewest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Missed.
+        /// </summary>
+        internal static string Daily_LegendMissed {
+            get {
+                return ResourceManager.GetString("Daily_LegendMissed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved.
+        /// </summary>
+        internal static string Daily_LegendSolved {
+            get {
+                return ResourceManager.GetString("Daily_LegendSolved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · level {1}.
+        /// </summary>
+        internal static string Daily_LevelFormat {
+            get {
+                return ResourceManager.GetString("Daily_LevelFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MMMM yyyy.
+        /// </summary>
+        internal static string Daily_MonthFormat {
+            get {
+                return ResourceManager.GetString("Daily_MonthFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next month.
+        /// </summary>
+        internal static string Daily_NextMonth {
+            get {
+                return ResourceManager.GetString("Daily_NextMonth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A puzzle a day.
+        /// </summary>
+        internal static string Daily_NoStreak {
+            get {
+                return ResourceManager.GetString("Daily_NoStreak", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · {1}.
+        /// </summary>
+        internal static string Daily_PartsFormat {
+            get {
+                return ResourceManager.GetString("Daily_PartsFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Play today&apos;s puzzle.
+        /// </summary>
+        internal static string Daily_Play {
+            get {
+                return ResourceManager.GetString("Daily_Play", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Play it again.
+        /// </summary>
+        internal static string Daily_PlayAgain {
+            get {
+                return ResourceManager.GetString("Daily_PlayAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Previous month.
+        /// </summary>
+        internal static string Daily_PreviousMonth {
+            get {
+                return ResourceManager.GetString("Daily_PreviousMonth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ddd, MMM d.
+        /// </summary>
+        internal static string Daily_ShortDateFormat {
+            get {
+                return ResourceManager.GetString("Daily_ShortDateFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved · next puzzle tomorrow.
+        /// </summary>
+        internal static string Daily_SolvedLine {
+            get {
+                return ResourceManager.GetString("Daily_SolvedLine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved, {0} of 2 stars. Next puzzle tomorrow..
+        /// </summary>
+        internal static string Daily_StarsA11yFormat {
+            get {
+                return ResourceManager.GetString("Daily_StarsA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to solve today&apos;s puzzle to start a streak.
+        /// </summary>
+        internal static string Daily_StartOne {
+            get {
+                return ResourceManager.GetString("Daily_StartOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}-day streak.
+        /// </summary>
+        internal static string Daily_StreakFormat {
+            get {
+                return ResourceManager.GetString("Daily_StreakFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Daily puzzle.
+        /// </summary>
+        internal static string Daily_Title {
+            get {
+                return ResourceManager.GetString("Daily_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Today.
+        /// </summary>
+        internal static string Daily_Today {
+            get {
+                return ResourceManager.GetString("Daily_Today", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have solved every level in Hakobu..
+        /// </summary>
+        internal static string Daily_WellDoneText {
+            get {
+                return ResourceManager.GetString("Daily_WellDoneText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Well done.
+        /// </summary>
+        internal static string Daily_WellDoneTitle {
+            get {
+                return ResourceManager.GetString("Daily_WellDoneTitle", resourceCulture);
             }
         }
         
@@ -2212,20 +2518,29 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Levels.
+        ///   Looks up a localized string similar to all solved.
         /// </summary>
-        internal static string Home_Levels {
+        internal static string Home_DailyAllSolved {
             get {
-                return ResourceManager.GetString("Home_Levels", resourceCulture);
+                return ResourceManager.GetString("Home_DailyAllSolved", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} · {1} of {2} solved.
+        ///   Looks up a localized string similar to not played.
         /// </summary>
-        internal static string Home_LevelsSubFormat {
+        internal static string Home_DailyNotPlayed {
             get {
-                return ResourceManager.GetString("Home_LevelsSubFormat", resourceCulture);
+                return ResourceManager.GetString("Home_DailyNotPlayed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to solved.
+        /// </summary>
+        internal static string Home_DailySolved {
+            get {
+                return ResourceManager.GetString("Home_DailySolved", resourceCulture);
             }
         }
         

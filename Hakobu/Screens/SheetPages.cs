@@ -91,12 +91,12 @@ public static class SheetPages {
         rows.Add(Sheet.LinkRow("ic_star", "Ask for a review now", "Debug only", StoreReview.ForceAsync));
         // The daily puzzle widget (Services/WidgetPublisher): move its date a day ahead or back to today, and reach its
         // "nothing left" states. Marking every level solved can't be undone (clear the app's data).
-        rows.Add(Sheet.LinkRow("ic_cal", "Widget: next day", $"Debug only · day +{DailyPuzzle.DayOffset}", () => {
+        rows.Add(Sheet.LinkRow("ic_cal", "Daily: next day", $"Debug only · day +{DailyPuzzle.DayOffset}", () => {
             DailyPuzzle.DayOffset++;
             WidgetPublisher.Request(TimeSpan.Zero);
             return reopen();   // the row shows the new offset
         }));
-        rows.Add(Sheet.LinkRow("ic_cal", "Widget: back to today", "Debug only", () => {
+        rows.Add(Sheet.LinkRow("ic_cal", "Daily: back to today", "Debug only", () => {
             DailyPuzzle.DayOffset = 0;
             WidgetPublisher.Request(TimeSpan.Zero);
             return reopen();

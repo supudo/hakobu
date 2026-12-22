@@ -1,8 +1,8 @@
 namespace Hakobu.Screens;
 
 // The first screen (Home.dc.html): progress over the owned packs, the level to continue (in the pack played
-// last) with a small board, and tiles for that pack's levels, the pack library, the store and the credits.
-// The design's Daily puzzle and Achievements tiles come in later phases.
+// last) with a small board, and tiles for the daily puzzle (with the streak badge), the pack library, the store and
+// the achievements. A pack's level select is reached from Packs.
 // On a cold start the packs and the art take a moment: a skeleton stands in for the progress line, the
 // Continue card's text, board and button, and the tiles (Controls/Skeleton).
 public partial class Home : ContentPage {
@@ -12,7 +12,10 @@ public partial class Home : ContentPage {
     private IReadOnlyList<LevelPack> _all = [];
     private int _next;
     private bool _loaded;
-    private Label? _levelsSub;
+    private Label? _dailySub;
+    private Border? _dailyBadge;
+    private Label? _dailyBadgeText;
+    private PieceButton? _dailyTile;
     private Label? _packsSub;
     private Label? _achievementsSub;
 
@@ -175,7 +178,7 @@ public partial class Home : ContentPage {
         return Math.Max(132, 16 + 44 + 10 + 19 * 1.3 * scale + 10 + 14 * 1.3 * scale + 16);
     }
 
-    // Two rows of two tiles: the first on the panel green like Levels, the others on the surface colour.
+    // Two rows of two tiles: the first (Daily puzzle) on the panel green, the others on the surface colour.
     private static void DrawTiles(SkeletonPainter p, SKRect r) {
         float w = (r.Width - (float)TileSpacing) / 2, h = (r.Height - (float)TileSpacing) / 2;
         float scale = (float)Skeleton.FontScale;
@@ -257,13 +260,29 @@ public partial class Home : ContentPage {
         var button = Sheet.PrimaryButton(resume ? AppLanguages.Pause_Resume : AppLanguages.Common_Play, "ic_play", OpenNextAsync);
         button.Description = $"{(resume ? AppLanguages.Pause_Resume : AppLanguages.Common_Play)}, {_pack.Name}, {string.Format(AppLanguages.Play_LevelFormat, _next + 1)}";
         ContinueHost.Content = button;
-        if (_levelsSub != null) {
-            _levelsSub.Text = string.Format(AppLanguages.Home_LevelsSubFormat, _pack.Name, Progress.SolvedCount(_pack), _pack.Levels.Count);
-        }
         if (_packsSub != null) {
             _packsSub.Text = string.Format(AppLanguages.Home_PacksSubFormat, owned.Count, _all.Count);
         }
         _ = UpdateAchievementsAsync();
+        _ = UpdateDailyAsync();
+    }
+
+    // The Daily puzzle tile: "Sun, Dec 20 · not played", and the streak badge while there is a streak.
+    private async Task UpdateDailyAsync() {
+        var daily = await DailyPuzzle.GetAsync();
+        var summary = DailyStreak.Summary(DailyPuzzle.History(), daily.Today);
+        if (_dailySub == null || _dailyBadge == null || _dailyBadgeText == null || _dailyTile == null) {
+            return;
+        }
+        string date = daily.Today.ToString(AppLanguages.Daily_ShortDateFormat, System.Globalization.CultureInfo.CurrentCulture);
+        string state = daily.NothingLeft ? AppLanguages.Home_DailyAllSolved
+            : daily.PickSolved ? AppLanguages.Home_DailySolved
+            : AppLanguages.Home_DailyNotPlayed;
+        _dailySub.Text = string.Format(AppLanguages.Daily_PartsFormat, date, state);
+        _dailyBadge.IsVisible = summary.Current > 0;
+        _dailyBadgeText.Text = summary.Current.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        string streak = summary.Current > 0 ? $", {string.Format(AppLanguages.Daily_StreakFormat, summary.Current)}" : "";
+        _dailyTile.Description = $"{AppLanguages.Daily_Title}{streak}, {_dailySub.Text}";
     }
 
     // Game Center / Play Games sign-in once per launch, after the first, quiet achievement check.
@@ -297,11 +316,11 @@ public partial class Home : ContentPage {
         await Sheet.ShowAsync(page);
     }
 
-    // Levels (the current pack's level select) in the panel green; Packs, Store and Achievements on the surface colour.
-    // Credits are in Settings.
+    // Daily puzzle in the panel green; Packs, Store and Achievements on the surface colour. Credits are in Settings.
     private void BuildTiles() {
-        var levels = Tile("ic_box", AppLanguages.Home_Levels, "", panel: true, out _levelsSub);
-        levels.Activated += async (_, _) => await Navigation.PushAsync(PageCache.LevelsFor(_pack!, Navigation));
+        var daily = Tile("ic_cal", AppLanguages.Daily_Title, "", panel: true, out _dailySub, StreakBadge());
+        daily.Activated += async (_, _) => await Navigation.PushAsync(PageCache.DailyPage(Navigation));
+        _dailyTile = daily;
         var packs = Tile("ic_grid", AppLanguages.Home_Packs, "", panel: false, out _packsSub);
         packs.Activated += async (_, _) => await Navigation.PushAsync(PageCache.PacksPage(Navigation));
         var store = Tile("ic_bag", AppLanguages.Home_Store, AppLanguages.Home_StoreSub, panel: false, out _);
@@ -309,14 +328,32 @@ public partial class Home : ContentPage {
         var achievements = Tile("ic_trophy", AppLanguages.Home_Achievements, "", panel: false, out _achievementsSub);
         achievements.Activated += async (_, _) => await Navigation.PushAsync(PageCache.AchievementsPage(Navigation));
         Tiles.RowDefinitions = new RowDefinitionCollection(new(GridLength.Auto), new(GridLength.Auto));
-        Tiles.Add(levels, 0, 0);
+        Tiles.Add(daily, 0, 0);
         Tiles.Add(packs, 1, 0);
         Tiles.Add(store, 0, 1);
         Tiles.Add(achievements, 1, 1);
         Art.Redraw(Tiles);
     }
 
-    private static PieceButton Tile(string icon, string title, string subtitle, bool panel, out Label subtitleLabel) {
+    // The red pill with a flame and the streak's days, top right on the Daily puzzle tile. Hidden with no streak.
+    private View StreakBadge() {
+        var flame = new SvgIcon { Source = "ic_streak", Color = Colors.White, WidthRequest = 14, HeightRequest = 14, VerticalOptions = LayoutOptions.Center };
+        _dailyBadgeText = new Label { FontFamily = "AtkinsonBold", FontSize = 13, TextColor = Colors.White, VerticalOptions = LayoutOptions.Center };
+        _dailyBadge = new Border {
+            StrokeThickness = 0,
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 13 },
+            HeightRequest = 26,
+            Padding = new Thickness(10, 0),
+            HorizontalOptions = LayoutOptions.End,
+            VerticalOptions = LayoutOptions.Start,
+            IsVisible = false,
+            Content = new HorizontalStackLayout { Spacing = 4, VerticalOptions = LayoutOptions.Center, Children = { flame, _dailyBadgeText } },
+        };
+        _dailyBadge.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("GoalLight"), Sheet.Res("GoalDark"));
+        return _dailyBadge;
+    }
+
+    private static PieceButton Tile(string icon, string title, string subtitle, bool panel, out Label subtitleLabel, View? badge = null) {
         var glyph = new SvgIcon { Source = icon, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
         var well = new Border {
             StrokeThickness = 0,
@@ -335,6 +372,9 @@ public partial class Home : ContentPage {
             RowDefinitions = new RowDefinitionCollection(new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Auto)),
         };
         content.Add(well, 0, 0);
+        if (badge != null) {
+            content.Add(badge, 0, 0);
+        }
         content.Add(name, 0, 1);
         content.Add(sub, 0, 2);
         var tile = new PieceButton(content, 22, 3) { MinimumHeightRequest = 132, Description = title };

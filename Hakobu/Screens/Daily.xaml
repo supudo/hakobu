@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="Hakobu.Screens.Daily"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Hakobu.Controls"
+             xmlns:rendering="clr-namespace:Hakobu.Rendering"
+             Shell.NavBarIsVisible="False"
+             SafeAreaEdges="None"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <!-- Daily.dc.html: header, the streak banner, today's card, then the month calendar -->
+    <Grid SafeAreaEdges="None">
+        <ScrollView x:Name="Scroller" SafeAreaEdges="Container">
+            <VerticalStackLayout Padding="0,8,0,24">
+
+                <!-- Header: back and title -->
+                <Grid Padding="16,0" HeightRequest="56" ColumnDefinitions="48,*" ColumnSpacing="12">
+                    <ContentView x:Name="BackHost" WidthRequest="48" HeightRequest="48" VerticalOptions="Center" />
+                    <Label x:Name="TitleLabel" Grid.Column="1" FontFamily="RoundedExtraBold" FontSize="26" VerticalOptions="Center"
+                           SemanticProperties.HeadingLevel="Level1"
+                           TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                </Grid>
+
+                <!-- The streak banner -->
+                <Grid Margin="16,8,16,12">
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 20" TranslationY="3" BackgroundColor="#2E000000"
+                            AutomationProperties.IsInAccessibleTree="False" />
+                    <Border x:Name="Banner" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="16,14"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CounterPanelLight}, Dark={StaticResource CounterPanelDark}}">
+                        <Grid ColumnDefinitions="52,*" ColumnSpacing="14">
+                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 16" WidthRequest="52" HeightRequest="52" VerticalOptions="Center"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource GoalLight}, Dark={StaticResource GoalDark}}">
+                                <controls:SvgIcon Source="ic_streak" Color="White" WidthRequest="28" HeightRequest="28"
+                                                  HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label x:Name="StreakTitle" FontFamily="AtkinsonBold" FontSize="24" LineHeight="1.1"
+                                       TextColor="{AppThemeBinding Light={StaticResource CounterPanelTextLight}, Dark={StaticResource CounterPanelTextDark}}" />
+                                <Label x:Name="StreakLine" FontFamily="Atkinson" FontSize="14"
+                                       TextColor="{AppThemeBinding Light={StaticResource CounterPanelLabelLight}, Dark={StaticResource CounterPanelLabelDark}}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Today's card -->
+                <Grid Margin="16,0">
+                    <!-- The soft shadow is on its own shape behind the card: on Android a Shadow on the card
+                         itself hides the board canvas inside it. -->
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 24" InputTransparent="True"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                        <Border.Shadow>
+                            <Shadow Brush="{AppThemeBinding Light={StaticResource ShadowLight}, Dark={StaticResource ShadowDark}}" Offset="0,12" Radius="28" Opacity="1" />
+                        </Border.Shadow>
+                    </Border>
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 24" TranslationY="3"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource HairlineLight}, Dark={StaticResource HairlineDark}}" />
+                    <Border Padding="16" StrokeThickness="1" StrokeShape="RoundRectangle 24"
+                            Stroke="{AppThemeBinding Light={StaticResource HairlineLight}, Dark={StaticResource HairlineDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                        <VerticalStackLayout Spacing="14">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                <Border x:Name="BoardFrame" Padding="8" StrokeThickness="0" StrokeShape="RoundRectangle 16" VerticalOptions="Center"
+                                        AutomationProperties.IsInAccessibleTree="False">
+                                    <Grid WidthRequest="126" HeightRequest="126">
+                                        <rendering:BoardView x:Name="Board" InputTransparent="True" />
+                                        <controls:SvgIcon x:Name="DoneMascot" Folder="mascot" Tinted="False" IsVisible="False"
+                                                          WidthRequest="88" HeightRequest="88" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                    <Label x:Name="TodayCaption" FontFamily="AtkinsonBold" FontSize="12" CharacterSpacing="1.7"
+                                           TextColor="{AppThemeBinding Light={StaticResource GoalLight}, Dark={StaticResource GoalDark}}" />
+                                    <Label x:Name="TodayTitle" FontFamily="RoundedExtraBold" FontSize="20" LineHeight="1.1"
+                                           SemanticProperties.HeadingLevel="Level2"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                                    <Label x:Name="TodayDetail" FontFamily="Atkinson" FontSize="14"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <ContentView x:Name="ActionHost" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- The month calendar -->
+                <Grid Margin="16,12,16,0">
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 24" TranslationY="3"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource HairlineLight}, Dark={StaticResource HairlineDark}}" />
+                    <Border Padding="14,14,14,12" StrokeThickness="1" StrokeShape="RoundRectangle 24"
+                            Stroke="{AppThemeBinding Light={StaticResource HairlineLight}, Dark={StaticResource HairlineDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                        <VerticalStackLayout Spacing="10">
+                            <Grid ColumnDefinitions="44,*,44">
+                                <ContentView x:Name="PreviousHost" WidthRequest="44" HeightRequest="44" />
+                                <Label x:Name="MonthTitle" Grid.Column="1" FontFamily="AtkinsonBold" FontSize="17"
+                                       HorizontalTextAlignment="Center" VerticalOptions="Center"
+                                       SemanticProperties.HeadingLevel="Level2"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                                <ContentView x:Name="NextHost" Grid.Column="2" WidthRequest="44" HeightRequest="44" />
+                            </Grid>
+                            <Grid x:Name="DayGrid" ColumnSpacing="4" RowSpacing="4" />
+                            <HorizontalStackLayout x:Name="Legend" Spacing="14" HorizontalOptions="Center"
+                                                   AutomationProperties.IsInAccessibleTree="False" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:Sheet x:Name="Sheet" />
+    </Grid>
+</ContentPage>

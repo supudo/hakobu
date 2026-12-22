@@ -38,6 +38,22 @@ public sealed record DailyResult(DateOnly Today, LevelRef? Pick, bool PickSolved
 // What the app stores after a pick: the day it was made and the days ahead it showed. Stored as one line,
 // "2026-12-22=hajime/3;2026-12-23=hajime/1;…" ("-" for a day with no level). Anything it cannot read is skipped.
 public sealed record DailyRecord(IReadOnlyList<DailyDay> Days) {
+    // The level the record holds for a date: the pick made that day, or one promised for it on an earlier day.
+    public LevelRef? LevelFor(DateOnly date) {
+        if (Days.Count == 0) {
+            return null;
+        }
+        if (Days[0].Date == date) {
+            return Days[0].Level;
+        }
+        return Days.Skip(1).FirstOrDefault(d => d.Date == date)?.Level;
+    }
+
+    // The record with the date's pick fixed as made that day (a promised level solved before the app made the day's
+    // pick), keeping the days promised after it.
+    public DailyRecord MadeOn(DateOnly date, LevelRef level) =>
+        new([new DailyDay(date, level), .. Days.Where(d => d.Date > date)]);
+
     public string Serialize() => string.Join(';', Days.Select(d =>
         $"{d.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}={(d.Level is { } l ? $"{l.Pack}/{l.Index.ToString(CultureInfo.InvariantCulture)}" : "-")}"));
 
