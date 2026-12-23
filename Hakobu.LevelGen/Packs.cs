@@ -94,7 +94,7 @@ public static class Packs {
         // Hajime: 20 easy (difficulty 1 and 2), 10 medium (4) and 20 hard (6). Done: do not import it again.
         // Levels 1 to 40 came from import; levels 41 to 50 (difficulty 6) were added with append.
         new("Hajime", "Hajime.skbn", new[] { (1, 10), (2, 10), (4, 10), (6, 20) }),
-        // Ocha: the second free pack, medium.
+        // Ocha: the second free pack, medium: 20 each of difficulty 3, 4 and 5. Done on 2026-12-23: do not import it again.
         new("Ocha", "Ocha.skbn", new[] { (3, 20), (4, 20), (5, 20) }),
         // The paid packs, 80 levels each.
         new("Niwa", "Niwa.skbn", new[] { (3, 80) }),

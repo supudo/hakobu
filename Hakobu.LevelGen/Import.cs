@@ -25,9 +25,19 @@ public static partial class Import {
         var written = packs.Select(p => p.File).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var seen = KnownMaps(outputFolder, written);
         int skipped = 0;
+        int checkedCount = 0;
+        var checks = new Stopwatch();
         foreach (var file in OutputFiles(inputFolder)) {
             foreach (var c in Read(file)) {
-                if (!seen.Add(Key(c.Level)) || Check(c, out _) != null) {
+                if (!seen.Add(Key(c.Level))) {
+                    skipped++;
+                    continue;
+                }
+                checkedCount++;
+                checks.Start();
+                string? reason = Check(c, out _);
+                checks.Stop();
+                if (reason != null) {
                     skipped++;
                     continue;
                 }
@@ -38,6 +48,8 @@ public static partial class Import {
             }
         }
         Console.WriteLine($"usable: {string.Join(", ", pools.OrderBy(p => p.Key).Select(p => $"d{p.Key} {p.Value.Count}"))}; skipped {skipped}");
+        Console.WriteLine($"checks: {checks.Elapsed.TotalSeconds:F1} s for {checkedCount} levels"
+            + (checkedCount > 0 ? $" ({checks.Elapsed.TotalSeconds / checkedCount:F2} s a level)" : ""));
 
         foreach (var pack in packs) {
             var levels = new List<Candidate>();
