@@ -1,5 +1,7 @@
 namespace Hakobu;
 
+using Hakobu.Screens;
+
 public partial class App : Application {
     public App() {
         InitializeComponent();
@@ -10,6 +12,8 @@ public partial class App : Application {
     }
 
     protected override Window CreateWindow(IActivationState? activationState) {
+        // Pages kept for an earlier window can't be shown in this one (Screens/PageCache).
+        PageCache.Clear();
         var window = new Window(new AppShell()) { Title = "Hakobu" };
         // Sound effects (Services/Sfx): loaded once off the UI thread; nothing in the background.
         Sfx.Load();

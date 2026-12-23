@@ -134,16 +134,19 @@ public class GameStateTests {
     }
 
     [Fact]
-    public void Restart_resets_everything() {
+    public void Restart_resets_the_position_and_clears_redo() {
         var game = new GameState(TestLevels.Microban5);
         game.Replay("LuR");
         game.Undo();
         game.Restart();
         Assert.Equal(game.Level.Start, game.Player);
         Assert.Equal(game.Level.StartBoxes, game.Boxes);
+        Assert.Equal(Dir.Down, game.Facing);
         Assert.Equal(0, game.Moves);
         Assert.Equal(0, game.Pushes);
-        Assert.False(game.CanUndo);
+        Assert.Equal("", game.Lurd());
+        Assert.True(game.CanUndo);
+        Assert.True(game.UndoRestoresAttempt);
         Assert.False(game.CanRedo);
     }
 

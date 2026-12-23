@@ -64,6 +64,28 @@ public static class PageCache {
         return page;
     }
 
+    // A new window (Android recreates the activity, for example when the font size changes): the kept pages belong to
+    // the old window's Shell and native views, and pushing one again fails ("Page must not already have a parent").
+    // They are all let go; the new window builds its own.
+    public static void Clear() {
+        foreach (var page in LevelPages.Values) {
+            Release(page);
+        }
+        foreach (var page in PlayPages.Values) {
+            Release(page);
+        }
+        LevelPages.Clear();
+        PlayPages.Clear();
+        Release(_achievements);
+        Release(_packs);
+        Release(_store);
+        Release(_daily);
+        _achievements = null;
+        _packs = null;
+        _store = null;
+        _daily = null;
+    }
+
     // A kept page that is replaced goes back to the usual policy: its views are let go when it leaves the
     // stack, or now if it is not in it.
     private static void Release(Page? page) {

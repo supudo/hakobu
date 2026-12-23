@@ -2,10 +2,12 @@ namespace Hakobu.Core;
 
 using System.Text;
 
-public enum MoveKind { Walk, Push, Blocked }
+// Restore: a whole position changed at once (a restart undone or redone); the view syncs to it.
+public enum MoveKind { Walk, Push, Blocked, Restore }
 
 // What one step did, for the view to animate. For an undo, From/To describe the
 // reverse motion and Dir is the original direction (the player keeps facing it).
+// For a Restore, From/To are the player before and after and Dir is the new facing.
 public sealed record MoveResult(
     MoveKind Kind,
     Dir Dir,
@@ -22,15 +24,24 @@ public sealed record MoveResult(
 }
 
 // The rules of play for one level: moves and pushes, LURD history, undo and redo, and the win check.
-// Pure C#, no UI types.
+// A restart is a step in the undo history: it keeps the attempt it threw away (a restart point), and an
+// undo at the start of an attempt brings that attempt back. Moves, Lurd() and Replay() cover only the
+// current attempt. Pure C#, no UI types.
 public sealed partial class GameState {
-    private readonly record struct Step(Dir Dir, int BoxIndex) // BoxIndex = -1 for a walk
+    private readonly record struct Step(Dir Dir, int BoxIndex) // BoxIndex = -1 for a walk, -2 for a restart (redo only)
     {
         public bool IsPush => BoxIndex >= 0;
+        public bool IsRestart => BoxIndex == RestartMark;
     }
 
-    private readonly List<Step> _history = [];
+    private const int RestartMark = -2;
+
+    // An attempt a restart threw away: its steps from the start and where the player faced.
+    private sealed record Attempt(Step[] Steps, Dir Facing);
+
+    private readonly List<Step> _history = [];   // the current attempt
     private readonly List<Step> _redo = [];
+    private readonly List<Attempt> _attempts = [];   // restart points, oldest first
     private readonly Pos[] _boxes;
     private readonly Dictionary<Pos, int> _boxAt = [];
 
@@ -42,16 +53,28 @@ public sealed partial class GameState {
     public int Pushes { get; private set; }
     public int BoxesOnGoals { get; private set; }
     public bool IsSolved => BoxesOnGoals == _boxes.Length;
-    public bool CanUndo => _history.Count > 0;
+    public bool CanUndo => _history.Count > 0 || _attempts.Count > 0;
+    // The next Undo brings back the attempt before a restart (no move left in this one).
+    public bool UndoRestoresAttempt => _history.Count == 0 && _attempts.Count > 0;
+    // Earlier attempts that Undo can bring back.
+    public int RestartPoints => _attempts.Count;
     public bool CanRedo => _redo.Count > 0;
 
     public GameState(Level level) {
         Level = level;
         _boxes = new Pos[level.StartBoxes.Count];
-        Reset();
+        ResetToStart();
     }
 
-    private void Reset() {
+    // Back to the start with no history at all: no undo, no redo, no restart point (a new game).
+    public void ResetToStart() {
+        _attempts.Clear();
+        _redo.Clear();
+        ResetPosition();
+    }
+
+    // The start position with an empty current attempt; the redo list and restart points are kept.
+    private void ResetPosition() {
         Player = Level.Start;
         _boxAt.Clear();
         for (int i = 0; i < _boxes.Length; i++) {
@@ -59,7 +82,6 @@ public sealed partial class GameState {
             _boxAt[_boxes[i]] = i;
         }
         _history.Clear();
-        _redo.Clear();
         Pushes = 0;
         Facing = Dir.Down;
         BoxesOnGoals = _boxes.Count(Level.IsGoal);
@@ -135,9 +157,23 @@ public sealed partial class GameState {
     }
 
     // Takes back the last move, or returns null when there is none. The result describes the reverse motion.
+    // With no move left in this attempt, it undoes the restart: the attempt before it comes back (Restore).
     public MoveResult? Undo() {
         if (_history.Count == 0) {
-            return null;
+            if (_attempts.Count == 0) {
+                return null;
+            }
+
+            var attempt = _attempts[^1];
+            _attempts.RemoveAt(_attempts.Count - 1);
+            _redo.Add(new Step(Dir.Down, RestartMark));
+            var before = Player;
+            foreach (var s in attempt.Steps) {
+                Apply(s.Dir, clearRedo: false);
+            }
+
+            Facing = attempt.Facing;
+            return new(MoveKind.Restore, Facing, before, Player, Solved: IsSolved, IsUndo: true);
         }
 
         var step = _history[^1];
@@ -169,10 +205,29 @@ public sealed partial class GameState {
 
         var step = _redo[^1];
         _redo.RemoveAt(_redo.Count - 1);
+        if (step.IsRestart) {
+            var before = Player;
+            KeepAttempt();
+            return new(MoveKind.Restore, Facing, before, Player);
+        }
+
         return Apply(step.Dir, clearRedo: false);
     }
 
-    public void Restart() => Reset();
+    // Back to the start. With moves made, the attempt becomes a restart point that Undo can bring back;
+    // on an empty board nothing is added. Clears the redo list, as a new move does.
+    public void Restart() {
+        _redo.Clear();
+        KeepAttempt();
+    }
+
+    private void KeepAttempt() {
+        if (_history.Count > 0) {
+            _attempts.Add(new Attempt([.. _history], Facing));
+        }
+
+        ResetPosition();
+    }
 
     // The moves so far in LURD notation (lower case = walk, upper case = push).
     public string Lurd() {

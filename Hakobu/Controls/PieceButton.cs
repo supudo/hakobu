@@ -13,6 +13,8 @@ public sealed class PieceButton : Grid {
     public bool HoldRepeat { get; set; }
     public uint RepeatDelay { get; set; } = HakobuDurations.UndoRepeatDelay;
     public uint RepeatEvery { get; set; } = HakobuDurations.UndoRepeatEvery;
+    // True while Activated fires from the hold timer (a repeat), false for the press itself.
+    public bool IsRepeating { get; private set; }
 
     private readonly Border _edge;
     private readonly Border _face;
@@ -94,7 +96,12 @@ public sealed class PieceButton : Grid {
         t.Tick += (_, _) => {
             if (!IsEnabled) { StopRepeat(); return; }
             t.Interval = TimeSpan.FromMilliseconds(RepeatEvery);
-            Activated?.Invoke(this, EventArgs.Empty);
+            IsRepeating = true;
+            try {
+                Activated?.Invoke(this, EventArgs.Empty);
+            } finally {
+                IsRepeating = false;
+            }
         };
         return t;
     }

@@ -10,7 +10,7 @@ using Hakobu.Theming;
 // The page is kept for later games in the same pack (PageCache): Open names the level, and the page loads it
 // when it appears, as a new page would.
 public partial class Play : ContentPage {
-    private enum ToastKind { Stuck, Hint, Solved, Info }
+    private enum ToastKind { Stuck, Hint, Solved, Info, Restarted }
 
     private readonly MoveQueue _queue = new();
     private readonly Stopwatch _elapsed = new();
@@ -122,6 +122,7 @@ public partial class Play : ContentPage {
         AppSettings.LastPack = _pack.Id;
         var level = _pack.Levels[_index];
         _game = new GameState(level);
+        _restartPoints.Clear();
         _usedUndo = _usedHint = false;
         _restarted = _stuckWarned = false;
         _solving = false;
@@ -133,7 +134,7 @@ public partial class Play : ContentPage {
             _game.Replay(saved.Moves);
             _timeBase = saved.Time;
             if (_game.IsSolved) {
-                _game.Restart();
+                _game.ResetToStart();
                 _timeBase = TimeSpan.Zero;
             }
         }
@@ -218,8 +219,15 @@ public partial class Play : ContentPage {
         }
     }
 
-    private void EnqueueUndo() => _queue.Enqueue(async () => {
+    // An undo. A held Undo (button repeat or key auto-repeat) stops at the start of the attempt:
+    // bringing back the attempt before a restart needs a new tap.
+    private void EnqueueUndo() => EnqueueUndo(held: false);
+
+    private void EnqueueUndo(bool held) => _queue.Enqueue(async () => {
         if (_game == null || _solving) {
+            return;
+        }
+        if (held && _game.UndoRestoresAttempt) {
             return;
         }
         var r = _game.Undo();
@@ -227,6 +235,13 @@ public partial class Play : ContentPage {
             return;
         }
         PlayStepSound(r);
+        if (r.Kind == MoveKind.Restore) {
+            // An undone restart: the earlier attempt's whole position, its time and hint flag come back.
+            RestoreAttempt();
+            Board.Sync();   // before AfterStep, which marks the stuck boxes
+            AfterStep(r);
+            return;
+        }
         AfterStep(r);
         await Board.AnimateAsync(r);
     });
@@ -237,6 +252,14 @@ public partial class Play : ContentPage {
         }
         var r = _game.Redo();
         if (r == null) {
+            return;
+        }
+        if (r.Kind == MoveKind.Restore) {
+            // Redo of an undone restart: the restart again.
+            Sfx.Play(Sound.Restart);
+            KeepAttempt();
+            Board.Sync();
+            AfterStep(r);
             return;
         }
         PlayStepSound(r);
@@ -261,13 +284,18 @@ public partial class Play : ContentPage {
         } else if (r.Kind == MoveKind.Push) {
             AchievementBook.AddPush();
         }
-        StartClock();
+        if (r.Kind != MoveKind.Restore || r.IsUndo) {
+            StartClock();   // a redone restart waits for the first move, as a restart does
+        }
         SaveGame();
         Board.SetHint(null, null);
         if (Toast.IsVisible && _toastKind != ToastKind.Solved) {
             HideToast();
         }
-        if (r.Kind == MoveKind.Push && _game != null) {
+        if (r.Kind == MoveKind.Restore) {
+            SetSelection(null);
+        }
+        if ((r.Kind is MoveKind.Push or MoveKind.Restore) && _game != null) {
             var stuck = AppSettings.StuckWarning ? _game.CornerDeadlocks().ToHashSet() : [];
             Board.StuckBoxes = stuck;
             if (!r.IsUndo && r.BoxIndex is int bi && stuck.Contains(bi)) {
@@ -324,6 +352,34 @@ public partial class Play : ContentPage {
     private bool _usedUndo, _usedHint;
     // A restart or a stuck-box warning in this attempt (the review rule).
     private bool _restarted, _stuckWarned;
+
+    // What each of the game's restart points had before the restart: the time and whether a hint was used.
+    // They live only in memory, next to GameState's restart points (one each); a new level drops them.
+    private readonly List<(TimeSpan Time, bool UsedHint)> _restartPoints = [];
+
+    // The game just kept the current attempt (a restart, or a redone one): keep its clock and hint flag,
+    // then start the new attempt with a fresh clock.
+    private void KeepAttempt() {
+        if (_game != null && _game.RestartPoints > _restartPoints.Count) {
+            _restartPoints.Add((_timeBase + _elapsed.Elapsed, _usedHint));
+        }
+        _usedUndo = _usedHint = false;
+        _restarted = true;
+        _elapsed.Reset();
+        _timeBase = TimeSpan.Zero;
+    }
+
+    // An undone restart: the attempt's time and hint flag come back. The undo itself is counted in AfterStep.
+    private void RestoreAttempt() {
+        if (_restartPoints.Count == 0) {
+            return;
+        }
+        var (time, usedHint) = _restartPoints[^1];
+        _restartPoints.RemoveAt(_restartPoints.Count - 1);
+        _elapsed.Reset();
+        _timeBase = time;
+        _usedHint = usedHint;
+    }
 
     // The review rule's view of this solve (Hakobu.Core/ReviewRule, Services/StoreReview).
     private async Task MarkReviewMomentAsync(int index, int pushes, bool usedHint) {
@@ -570,19 +626,21 @@ public partial class Play : ContentPage {
         }
         _queue.Clear();
         _queue.Enqueue(() => {
-            if (_game.Moves > 0) {
+            bool threwAway = _game.Moves > 0;
+            if (threwAway) {
                 Sfx.Play(Sound.Restart);
             }
             _game.Restart();
-            _usedUndo = _usedHint = false;
-            _restarted = true;
-            _elapsed.Reset();
-            _timeBase = TimeSpan.Zero;
+            KeepAttempt();
             SaveGame();
             Board.Sync();
             HideToast();
             SetSelection(null);
             Refresh();
+            // Restart is undoable: say so, with Undo at hand.
+            if (threwAway) {
+                ShowToast(ToastKind.Restarted, AppLanguages.Play_RestartedToast, AppLanguages.Play_Undo, EnqueueUndo);
+            }
         });
     }
 
@@ -601,10 +659,12 @@ public partial class Play : ContentPage {
             ToastKind.Stuck => "ic_warn",
             ToastKind.Hint => "ic_hint",
             ToastKind.Solved => "ic_star",
+            ToastKind.Restarted => "ic_restart",
             _ => "ic_check",
         };
-        string iconLight = warn ? "WarningLight" : kind == ToastKind.Hint ? "UndoLight" : "PositiveLight";
-        string iconDark = warn ? "WarningDark" : kind == ToastKind.Hint ? "UndoDark" : "PositiveDark";
+        bool undoTint = kind is ToastKind.Hint or ToastKind.Restarted;
+        string iconLight = warn ? "WarningLight" : undoTint ? "UndoLight" : "PositiveLight";
+        string iconDark = warn ? "WarningDark" : undoTint ? "UndoDark" : "PositiveDark";
         ToastIcon.SetAppThemeColor(SvgIcon.ColorProperty, Res(iconLight), Res(iconDark));
         ToastText.Text = text;
         ToastAction.Text = action ?? "";
@@ -614,7 +674,7 @@ public partial class Play : ContentPage {
         SemanticScreenReader.Default.Announce(text);
 
         _toastTimer?.Stop();
-        if (kind is ToastKind.Info or ToastKind.Solved) {
+        if (kind is ToastKind.Info or ToastKind.Solved or ToastKind.Restarted) {
             _toastTimer ??= CreateToastTimer();
             _toastTimer.Start();
         }
@@ -719,7 +779,7 @@ public partial class Play : ContentPage {
         _undo.Activated += (_, _) => {
             // A held button adds a step only when the queue is empty, so releasing stops at once.
             if (_queue.Count == 0) {
-                EnqueueUndo();
+                EnqueueUndo(held: _undo.IsRepeating);
             }
         };
 
@@ -894,6 +954,8 @@ public partial class Play : ContentPage {
     // a key press is dropped only while this many steps already wait. KeyStatus.WasKeyDown can't be
     // used for this: it reports quick taps of the same key (Left, Left) as repeats.
     private const int KeyQueueLimit = 2;
+    // An undo key is down (Z or Backspace): its auto-repeats are a held Undo, which stops at a restart point.
+    private bool _undoKeyDown;
 
     private void HookKeyboard() {
         if (_keysHooked) {
@@ -906,7 +968,15 @@ public partial class Play : ContentPage {
         // Preview (tunnelling) so the arrows reach the game before focus navigation takes them.
         root.AddHandler(Microsoft.UI.Xaml.UIElement.PreviewKeyDownEvent,
             new Microsoft.UI.Xaml.Input.KeyEventHandler(OnKeyDown), handledEventsToo: true);
+        root.AddHandler(Microsoft.UI.Xaml.UIElement.PreviewKeyUpEvent,
+            new Microsoft.UI.Xaml.Input.KeyEventHandler(OnKeyUp), handledEventsToo: true);
 
+    }
+
+    private void OnKeyUp(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e) {
+        if (e.Key is Windows.System.VirtualKey.Z or Windows.System.VirtualKey.Back) {
+            _undoKeyDown = false;
+        }
     }
 
     private void OnKeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e) {
@@ -941,8 +1011,10 @@ public partial class Play : ContentPage {
             case Windows.System.VirtualKey.Z:
             case Windows.System.VirtualKey.Back:
                 e.Handled = true;
+                bool held = _undoKeyDown;
+                _undoKeyDown = true;
                 if (!full) {
-                    EnqueueUndo();
+                    EnqueueUndo(held);
                 }
                 break;
             case Windows.System.VirtualKey.Y:

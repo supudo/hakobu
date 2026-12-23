@@ -153,6 +153,11 @@ public sealed class BoardView : SKCanvasView {
         Hint = null;
         _hintDots = [];
 
+        if (r.Kind == MoveKind.Restore) {
+            Sync();   // a whole position (a restart undone or redone): no animation
+            return Task.CompletedTask;
+        }
+
         if (r.Kind == MoveKind.Blocked) {
             if (ReduceMotion) { Redraw(); return Task.CompletedTask; }
             StartPlayer(PlayerMode.Blocked, r.From, r.From, now, HakobuDurations.Blocked);

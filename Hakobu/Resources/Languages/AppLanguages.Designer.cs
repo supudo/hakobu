@@ -2455,7 +2455,7 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Undo takes back your last move, and there is no limit: hold the button to take back many moves quickly. Redo puts back a move you took back, until you make a new one. Restart takes the level back to the start.  Undo is free. It never costs a star..
+        ///   Looks up a localized string similar to Undo takes back your last move, and there is no limit: hold the button to take back many moves quickly. Redo puts back a move you took back, until you make a new one. Restart takes the level back to the start, and Undo right after it brings your moves back.  Undo is free. It never costs a star..
         /// </summary>
         internal static string Help_Undo_Body {
             get {
@@ -3234,6 +3234,15 @@ namespace Hakobu.Resources.Languages {
         internal static string Play_RestartA11y {
             get {
                 return ResourceManager.GetString("Play_RestartA11y", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Level restarted.
+        /// </summary>
+        internal static string Play_RestartedToast {
+            get {
+                return ResourceManager.GetString("Play_RestartedToast", resourceCulture);
             }
         }
         

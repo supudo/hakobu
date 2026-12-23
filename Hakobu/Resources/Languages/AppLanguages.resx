@@ -95,6 +95,9 @@
   <data name="Play_CancelTapToPush" xml:space="preserve">
     <value>Cancel tap to push</value>
   </data>
+  <data name="Play_RestartedToast" xml:space="preserve">
+    <value>Level restarted</value>
+  </data>
   <data name="Play_StuckToast" xml:space="preserve">
     <value>This box is stuck. It's in a corner and can't reach a goal.</value>
   </data>
@@ -662,7 +665,7 @@ Each way to move can be turned on or off in Settings, and at least one always st
     <value>Take back any move, as often as you like.</value>
   </data>
   <data name="Help_Undo_Body" xml:space="preserve">
-    <value>Undo takes back your last move, and there is no limit: hold the button to take back many moves quickly. Redo puts back a move you took back, until you make a new one. Restart takes the level back to the start.
+    <value>Undo takes back your last move, and there is no limit: hold the button to take back many moves quickly. Redo puts back a move you took back, until you make a new one. Restart takes the level back to the start, and Undo right after it brings your moves back.
 
 Undo is free. It never costs a star.</value>
   </data>
