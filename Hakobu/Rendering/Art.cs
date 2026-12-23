@@ -9,7 +9,7 @@ public static class Art {
         "ic_menu", "ic_undo", "ic_redo", "ic_restart", "ic_hint", "ic_x", "ic_warn", "ic_check", "ic_chev", "ic_star",
         "ic_play", "ic_grid", "ic_gear", "ic_heart", "ic_back", "ic_swipe", "ic_tap", "ic_box", "ic_dpad", "ic_hand",
         "ic_eye", "ic_moon", "ic_home", "ic_lock", "ic_bag", "ic_leaf", "ic_refresh", "ic_cloud_off", "ic_globe", "ic_medal", "ic_cup", "ic_sun", "ic_shield", "ic_streak", "ic_trophy", "ic_share", "ic_user",
-        "ic_info", "ic_mail", "ic_clock", "ic_cal", "ic_plus", "ic_shuffle",
+        "ic_info", "ic_mail", "ic_clock", "ic_cal", "ic_plus", "ic_shuffle", "ic_sound", "ic_haptic",
         // Achievement badges (design/achievements/icons)
         "ic_ach_flag", "ic_ach_two_crates", "ic_ach_three_crates", "ic_ach_five_hundred", "ic_ach_all_levels", "ic_ach_nohint",
         "ic_ach_fewest", "ic_ach_night", "ic_ach_streak", "ic_ach_push", "ic_ach_undo", "ic_ach_complete", "ic_ach_pack_start",

@@ -30,6 +30,12 @@ public static class SheetPages {
         };
         return Sheet.Page(
             Sheet.BackHeader(AppLanguages.Pause_Settings, close ? AppLanguages.Common_Close : AppLanguages.Common_Back, back, close ? "ic_x" : "ic_back"),
+            Sheet.Caption(AppLanguages.Settings_SoundAndFeel),
+            Sheet.Group(
+                Sheet.SwitchRow("ic_sound", AppLanguages.Settings_SoundEffects, AppLanguages.Settings_SoundEffectsDesc, AppSettings.SoundEffects,
+                    Control(v => AppSettings.SoundEffects = v, () => AppSettings.SoundEffects)),
+                Sheet.SwitchRow("ic_haptic", AppLanguages.Settings_Haptics, AppLanguages.Settings_HapticsDesc, AppSettings.Haptics,
+                    Control(v => AppSettings.Haptics = v, () => AppSettings.Haptics))),
             Sheet.Caption(AppLanguages.Settings_Controls),
             Sheet.Group(
                 Sheet.SwitchRow("ic_swipe", AppLanguages.Settings_Swipe, AppLanguages.Settings_SwipeDesc, AppSettings.Swipe,

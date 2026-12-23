@@ -143,6 +143,8 @@ public sealed class AchievementToast : ContentView {
         try {
             // Let the solve animation and the results settle first (board 05, "With other toasts")
             await Task.Delay((int)HakobuDurations.ResultsAfter);
+            // and the solve sound: the pop-up comes with its own sound after it
+            await Sfx.RewardIdleAsync();
             int shown = 0;
             while (_queue.Count > 0) {
                 await WaitForSlotAsync();
@@ -213,13 +215,15 @@ public sealed class AchievementToast : ContentView {
             TranslationY = 0;
             badge.Scale = 1;
             IsVisible = true;
+            Sfx.Reward(Sound.Achievement);
             await this.FadeToAsync(1, HakobuDurations.AchReducedFade, HakobuEasing.EaseOut);
-            Haptic();
+            Haptics.Success();
         } else {
             Opacity = 0;
             TranslationY = Away;
             badge.Scale = .6;
             IsVisible = true;
+            Sfx.Reward(Sound.Achievement);
             await Task.WhenAll(ArriveAsync(), PopBadgeAsync(badge));
         }
         SemanticScreenReader.Default.Announce(spoken);
@@ -277,7 +281,7 @@ public sealed class AchievementToast : ContentView {
     // From 180 ms the badge pops 60 % → 112 % → 100 % (Settle) with the haptic; from 260 ms six sparks fly out.
     private async Task PopBadgeAsync(View badge) {
         await Task.Delay((int)HakobuDurations.AchBadgePopDelay);
-        Haptic();
+        Haptics.Success();
         _ = SparksAsync();
         var done = new TaskCompletionSource();
         new Microsoft.Maui.Controls.Animation {
@@ -352,26 +356,5 @@ public sealed class AchievementToast : ContentView {
 #else
         return false;
 #endif
-    }
-
-    // A success haptic: iOS notification success, Android CONFIRM (API 30+; a click before).
-    private static void Haptic() {
-        try {
-#if IOS || MACCATALYST
-            using var generator = new UIKit.UINotificationFeedbackGenerator();
-            generator.NotificationOccurred(UIKit.UINotificationFeedbackType.Success);
-#else
-#if ANDROID
-            var view = Platform.CurrentActivity?.Window?.DecorView;
-            if (view != null && OperatingSystem.IsAndroidVersionAtLeast(30)) {
-                view.PerformHapticFeedback(Android.Views.FeedbackConstants.Confirm);
-                return;
-            }
-#endif
-            HapticFeedback.Default.Perform(HapticFeedbackType.Click);
-#endif
-        } catch {
-            // Not supported on this device (Windows).
-        }
     }
 }

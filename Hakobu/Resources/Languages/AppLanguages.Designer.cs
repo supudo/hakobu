@@ -3589,6 +3589,24 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Haptics.
+        /// </summary>
+        internal static string Settings_Haptics {
+            get {
+                return ResourceManager.GetString("Settings_Haptics", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A soft tap when a box reaches a goal..
+        /// </summary>
+        internal static string Settings_HapticsDesc {
+            get {
+                return ResourceManager.GetString("Settings_HapticsDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Left-handed layout.
         /// </summary>
         internal static string Settings_LeftHanded {
@@ -3657,6 +3675,33 @@ namespace Hakobu.Resources.Languages {
         internal static string Settings_SendFeedback {
             get {
                 return ResourceManager.GetString("Settings_SendFeedback", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sound and feel.
+        /// </summary>
+        internal static string Settings_SoundAndFeel {
+            get {
+                return ResourceManager.GetString("Settings_SoundAndFeel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sound effects.
+        /// </summary>
+        internal static string Settings_SoundEffects {
+            get {
+                return ResourceManager.GetString("Settings_SoundEffects", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Follows your phone&apos;s volume and silent mode..
+        /// </summary>
+        internal static string Settings_SoundEffectsDesc {
+            get {
+                return ResourceManager.GetString("Settings_SoundEffectsDesc", resourceCulture);
             }
         }
         

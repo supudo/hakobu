@@ -48,6 +48,7 @@ public static class PurchaseSheet {
     private static async Task ShowResultAsync(Sheet sheet, PurchaseItem item, PurchaseResult result) {
         switch (result) {
             case PurchaseResult.Bought:
+                Sfx.Reward(Sound.Purchase);
                 await sheet.SwapAsync(Done(sheet, item));
                 SemanticScreenReader.Default.Announce(AppLanguages.Purchase_Done);
                 break;

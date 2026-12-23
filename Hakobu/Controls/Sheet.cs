@@ -79,6 +79,9 @@ public sealed class Sheet : Grid {
 
     // Opens the card with this page.
     public async Task ShowAsync(View page) {
+        if (!IsVisible) {
+            Sfx.Play(Sound.SheetOpen);
+        }
         _closing = false;
         SetPage(page);
         IsVisible = true;

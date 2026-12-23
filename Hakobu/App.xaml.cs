@@ -11,16 +11,20 @@ public partial class App : Application {
 
     protected override Window CreateWindow(IActivationState? activationState) {
         var window = new Window(new AppShell()) { Title = "Hakobu" };
+        // Sound effects (Services/Sfx): loaded once off the UI thread; nothing in the background.
+        Sfx.Load();
         // Going to the background: the app icon follows the Settings choice (Android switches its launcher entry only
         // now, Services/AppIcons), and the app shortcuts and the widget are brought up to date
         // (Navigation/AppShortcuts, Services/WidgetPublisher). Coming back: the widget again (the day may have changed) and the
         // store's purchases.
         window.Stopped += (_, _) => {
+            Sfx.Release();
             _ = AppIcons.ApplyAsync();
             AppShortcuts.Request(TimeSpan.Zero);
             WidgetPublisher.Request(TimeSpan.Zero);
         };
         window.Resumed += (_, _) => {
+            Sfx.Load();
             // The system's reduce-motion setting may have changed while the app was away.
             AppSettings.RefreshSystemMotion();
             WidgetPublisher.Request();

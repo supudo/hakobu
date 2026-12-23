@@ -13,6 +13,8 @@ public static class AppSettings {
     private const string LeftHandedKey = "left_handed";
     private const string ReduceMotionKey = "reduce_motion";
     private const string StuckWarningKey = "stuck_warning";
+    private const string SoundEffectsKey = "sound_effects";
+    private const string HapticsKey = "haptics";
     private const string AppearanceKey = "appearance";
     private const string LastLevelKeyPrefix = "last_level_";
     private const string LastPackKey = "last_pack";
@@ -90,6 +92,23 @@ public static class AppSettings {
     public static bool StuckWarning {
         get => Preferences.Default.Get(StuckWarningKey, true);
         set => Set(StuckWarningKey, value);
+    }
+
+    // Settings › Sound effects (Services/Sfx). Turning it off stops any sound playing.
+    public static bool SoundEffects {
+        get => Preferences.Default.Get(SoundEffectsKey, true);
+        set {
+            Set(SoundEffectsKey, value);
+            if (!value) {
+                Sfx.StopAll();
+            }
+        }
+    }
+
+    // Settings › Haptics (Services/Haptics): every haptic of the app.
+    public static bool Haptics {
+        get => Preferences.Default.Get(HapticsKey, true);
+        set => Set(HapticsKey, value);
     }
 
     public static Appearance Appearance {

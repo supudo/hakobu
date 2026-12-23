@@ -200,8 +200,9 @@ public partial class Play : ContentPage {
             return;
         }
         var r = _game.Move(d);
+        PlayStepSound(r);
         if (r.Kind == MoveKind.Blocked) {
-            Haptic();
+            Haptics.Click();
         } else {
             AfterStep(r);
         }
@@ -225,6 +226,7 @@ public partial class Play : ContentPage {
         if (r == null) {
             return;
         }
+        PlayStepSound(r);
         AfterStep(r);
         await Board.AnimateAsync(r);
     });
@@ -237,6 +239,7 @@ public partial class Play : ContentPage {
         if (r == null) {
             return;
         }
+        PlayStepSound(r);
         AfterStep(r);
         await Board.AnimateAsync(r);
         if (r.Solved) {
@@ -269,6 +272,7 @@ public partial class Play : ContentPage {
             Board.StuckBoxes = stuck;
             if (!r.IsUndo && r.BoxIndex is int bi && stuck.Contains(bi)) {
                 _stuckWarned = true;
+                Sfx.Play(Sound.Stuck);
                 ShowToast(ToastKind.Stuck, AppLanguages.Play_StuckToast, AppLanguages.Play_Undo, EnqueueUndo);
             }
         }
@@ -287,6 +291,8 @@ public partial class Play : ContentPage {
         Refresh();
         SemanticScreenReader.Default.Announce(string.Format(AppLanguages.Play_SolvedAnnounceFormat, Counts.Moves(_game.Moves), Counts.Pushes(_game.Pushes)));
         bool usedHint = _usedHint;
+        // Timed with the solve animation: pack complete, else best (the fewest pushes), else solved.
+        Sfx.Reward(SolvedSound());
         RecordSolved();
         await MarkReviewMomentAsync(_index, _game.Pushes, usedHint);
         _ = CheckAchievementsAsync();
@@ -364,12 +370,45 @@ public partial class Play : ContentPage {
         }
     }
 
-    private static void Haptic() {
-        try {
-            HapticFeedback.Default.Perform(HapticFeedbackType.Click);
-        } catch {
-            // Not supported on this device (Windows).
+    // The step's sound, started with its animation. Redo plays what the move played; an undo plays undo.
+    private static void PlayStepSound(MoveResult r) {
+        if (r.IsUndo) {
+            Sfx.Undo();
+            return;
         }
+        switch (r.Kind) {
+            case MoveKind.Blocked:
+                Sfx.Play(Sound.Blocked);
+                break;
+            case MoveKind.Walk:
+                Sfx.Step();
+                break;
+            case MoveKind.Push when r.BoxLandedOnGoal:
+                Sfx.Play(Sound.BoxOnGoal);
+                Haptics.Light();
+                break;
+            case MoveKind.Push when r.BoxLeftGoal:
+                Sfx.Play(Sound.BoxOffGoal);
+                break;
+            default:
+                Sfx.Play(Sound.Push);
+                break;
+        }
+    }
+
+    // The solve's reward: pack complete when this solve finishes the pack, best in the fewest pushes, else solved.
+    // Called before RecordSolved, so "already solved" is still the old state.
+    private Sound SolvedSound() {
+        var pack = _pack!;
+        int index = _index;
+        bool completes = !Progress.IsSolved(pack.Id, index)
+            && Enumerable.Range(0, pack.Levels.Count).All(i => i == index || Progress.IsSolved(pack.Id, i));
+        if (completes) {
+            return Sound.PackComplete;
+        }
+        var solution = pack.Levels[index].Solution;
+        int? fewest = Progress.FewestPushes(pack.Id, index) ?? (string.IsNullOrEmpty(solution) ? null : solution.Count(char.IsUpper));
+        return fewest is int f && _game!.Pushes <= f ? Sound.Best : Sound.Solved;
     }
 
     // ---------------------------------------------------------------------
@@ -510,6 +549,7 @@ public partial class Play : ContentPage {
             return;
         }
         _usedHint = true;
+        Sfx.Play(Sound.Hint);
         var walk = game.PathTo(hint.Stand);
         Board.SetHint(hint, walk);
         var dir = hint.Dir switch {
@@ -530,6 +570,9 @@ public partial class Play : ContentPage {
         }
         _queue.Clear();
         _queue.Enqueue(() => {
+            if (_game.Moves > 0) {
+                Sfx.Play(Sound.Restart);
+            }
             _game.Restart();
             _usedUndo = _usedHint = false;
             _restarted = true;

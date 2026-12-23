@@ -219,6 +219,21 @@ Fonts: M PLUS Rounded 1c and Atkinson Hyperlegible (SIL Open Font License).</val
   <data name="Settings_ControlsNote" xml:space="preserve">
     <value>At least one control has to stay on.</value>
   </data>
+  <data name="Settings_SoundAndFeel" xml:space="preserve">
+    <value>Sound and feel</value>
+  </data>
+  <data name="Settings_SoundEffects" xml:space="preserve">
+    <value>Sound effects</value>
+  </data>
+  <data name="Settings_SoundEffectsDesc" xml:space="preserve">
+    <value>Follows your phone's volume and silent mode.</value>
+  </data>
+  <data name="Settings_Haptics" xml:space="preserve">
+    <value>Haptics</value>
+  </data>
+  <data name="Settings_HapticsDesc" xml:space="preserve">
+    <value>A soft tap when a box reaches a goal.</value>
+  </data>
   <data name="Settings_Stuck" xml:space="preserve">
     <value>Stuck-box warnings</value>
   </data>
