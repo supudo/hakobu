@@ -16,6 +16,8 @@ public partial class Play : ContentPage {
     private readonly Stopwatch _elapsed = new();
     // Time played before this session (a resumed game); the clock shows it plus _elapsed.
     private TimeSpan _timeBase;
+    // The part of _elapsed already added to the time played counter (AchievementBook.AddPlayTime).
+    private TimeSpan _counted;
     private IDispatcherTimer? _clockTimer;
     private IDispatcherTimer? _toastTimer;
 
@@ -127,7 +129,7 @@ public partial class Play : ContentPage {
         _restarted = _stuckWarned = false;
         _solving = false;
         _solverSolution = null;
-        _elapsed.Reset();
+        ResetClock();
         _timeBase = TimeSpan.Zero;
         // Resume the saved game of this level: its moves are replayed (undo still works) and its time kept.
         if (resume && Progress.Saved(_pack.Id) is { } saved && saved.Index == _index && saved.Moves.Length > 0) {
@@ -172,6 +174,20 @@ public partial class Play : ContentPage {
     private void UpdateTime() {
         var t = _timeBase + _elapsed.Elapsed;
         TimeValue.Text = t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : $"{(int)t.TotalMinutes}:{t.Seconds:00}";
+    }
+
+    // Adds the clock's increase since it was last counted to the time played (Statistics). Each second counts once: a
+    // resumed game's earlier time was counted when it was played.
+    private void CountTime() {
+        var elapsed = _elapsed.Elapsed;
+        AchievementBook.AddPlayTime(elapsed - _counted);
+        _counted = elapsed;
+    }
+
+    private void ResetClock() {
+        CountTime();
+        _elapsed.Reset();
+        _counted = TimeSpan.Zero;
     }
 
     private void StartClock() {
@@ -272,6 +288,7 @@ public partial class Play : ContentPage {
 
     // The game in progress is saved after every step, so it can be resumed from Home or Level select.
     private void SaveGame() {
+        CountTime();
         if (_pack != null && _game != null && !_game.IsSolved) {
             Progress.Save(_pack.Id, _index, _game.Lurd(), _timeBase + _elapsed.Elapsed);
         }
@@ -283,6 +300,9 @@ public partial class Play : ContentPage {
             AchievementBook.AddUndo();
         } else if (r.Kind == MoveKind.Push) {
             AchievementBook.AddPush();
+        }
+        if (!r.IsUndo && r.Kind is MoveKind.Walk or MoveKind.Push) {
+            AchievementBook.AddMove();
         }
         if (r.Kind != MoveKind.Restore || r.IsUndo) {
             StartClock();   // a redone restart waits for the first move, as a restart does
@@ -314,6 +334,7 @@ public partial class Play : ContentPage {
         }
         _solving = true;
         _elapsed.Stop();
+        CountTime();
         UpdateTime();
         _queue.Clear();
         Refresh();
@@ -365,7 +386,7 @@ public partial class Play : ContentPage {
         }
         _usedUndo = _usedHint = false;
         _restarted = true;
-        _elapsed.Reset();
+        ResetClock();
         _timeBase = TimeSpan.Zero;
     }
 
@@ -376,7 +397,7 @@ public partial class Play : ContentPage {
         }
         var (time, usedHint) = _restartPoints[^1];
         _restartPoints.RemoveAt(_restartPoints.Count - 1);
-        _elapsed.Reset();
+        ResetClock();
         _timeBase = time;
         _usedHint = usedHint;
     }
@@ -890,6 +911,7 @@ public partial class Play : ContentPage {
         }
         _clockWasRunning = _elapsed.IsRunning;
         _elapsed.Stop();
+        CountTime();
         SetSelection(null);
         await Sheet.ShowAsync(PausePage());
     }

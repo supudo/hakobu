@@ -1420,4 +1420,133 @@ In Settings you can move the arrows and buttons for the left hand, use short fad
   <data name="Home_DailyAllSolved" xml:space="preserve">
     <value>all solved</value>
   </data>
+  <data name="Stats_Title" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="Stats_LevelsSolved" xml:space="preserve">
+    <value>Levels solved</value>
+  </data>
+  <data name="Stats_OfFormat" xml:space="preserve">
+    <value>of {0}</value>
+  </data>
+  <data name="Stats_FewestPushes" xml:space="preserve">
+    <value>Fewest pushes</value>
+  </data>
+  <data name="Stats_FewestShareFormat" xml:space="preserve">
+    <value>{0}% of solves</value>
+  </data>
+  <data name="Stats_Daily" xml:space="preserve">
+    <value>Daily puzzle</value>
+  </data>
+  <data name="Stats_DaySolved" xml:space="preserve">
+    <value>day solved</value>
+  </data>
+  <data name="Stats_DaysSolved" xml:space="preserve">
+    <value>days solved</value>
+  </data>
+  <data name="Stats_InFewestFormat" xml:space="preserve">
+    <value>{0} in fewest pushes</value>
+  </data>
+  <data name="Stats_Streak" xml:space="preserve">
+    <value>Streak</value>
+  </data>
+  <data name="Stats_BestStreak" xml:space="preserve">
+    <value>Best streak</value>
+  </data>
+  <data name="Stats_Day" xml:space="preserve">
+    <value>day</value>
+  </data>
+  <data name="Stats_Days" xml:space="preserve">
+    <value>days</value>
+  </data>
+  <data name="Stats_BestFormat" xml:space="preserve">
+    <value>best {0}</value>
+  </data>
+  <data name="Stats_Longest" xml:space="preserve">
+    <value>your longest so far</value>
+  </data>
+  <data name="Stats_NewStreak" xml:space="preserve">
+    <value>Today's puzzle starts a new one</value>
+  </data>
+  <data name="Stats_TotalMoves" xml:space="preserve">
+    <value>Total moves</value>
+  </data>
+  <data name="Stats_TimePlayed" xml:space="preserve">
+    <value>Time played</value>
+  </data>
+  <data name="Stats_HoursFormat" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="Stats_MinutesFormat" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Stats_HoursA11yFormat" xml:space="preserve">
+    <value>{0} hours</value>
+  </data>
+  <data name="Stats_MinutesA11yFormat" xml:space="preserve">
+    <value>{0} minutes</value>
+  </data>
+  <data name="Stats_SinceFormat" xml:space="preserve">
+    <value>Since {0}</value>
+  </data>
+  <data name="Stats_SinceDateFormat" xml:space="preserve">
+    <value>d MMM</value>
+  </data>
+  <data name="Stats_SinceA11yFormat" xml:space="preserve">
+    <value>Counted since {0}</value>
+  </data>
+  <data name="Stats_SinceA11yDateFormat" xml:space="preserve">
+    <value>d MMMM</value>
+  </data>
+  <data name="Stats_DaysPlayed" xml:space="preserve">
+    <value>Days played</value>
+  </data>
+  <data name="Stats_DayWithSolve" xml:space="preserve">
+    <value>day with a solve</value>
+  </data>
+  <data name="Stats_DaysWithSolve" xml:space="preserve">
+    <value>days with a solve</value>
+  </data>
+  <data name="Stats_Undos" xml:space="preserve">
+    <value>Undos</value>
+  </data>
+  <data name="Stats_CleanOne" xml:space="preserve">
+    <value>1 solve without undo</value>
+  </data>
+  <data name="Stats_CleanFormat" xml:space="preserve">
+    <value>{0} solves without undo</value>
+  </data>
+  <data name="Stats_CardA11yFormat" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Stats_CardValueA11yFormat" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Stats_PackCompletion" xml:space="preserve">
+    <value>Pack completion</value>
+  </data>
+  <data name="Stats_Complete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="Stats_PackCountFormat" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="Stats_StarsFormat" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Stats_PackA11yFormat" xml:space="preserve">
+    <value>{0}: {1} of {2} levels, {3} of {4} stars</value>
+  </data>
+  <data name="Stats_PackCompleteA11yFormat" xml:space="preserve">
+    <value>{0}: {1} of {2} levels, complete, {3} of {4} stars</value>
+  </data>
+  <data name="Stats_Footer" xml:space="preserve">
+    <value>Counted on this phone. Nothing is sent anywhere.</value>
+  </data>
+  <data name="Stats_EmptyTitle" xml:space="preserve">
+    <value>Nothing counted yet</value>
+  </data>
+  <data name="Stats_EmptyBody" xml:space="preserve">
+    <value>Solve a level to see your numbers here.</value>
+  </data>
 </root>

@@ -10,7 +10,7 @@ using Hakobu.Screens;
 // What each link opens, with the back stack the player would have reached by normal navigation:
 //   home: Home.
 //   continue: the saved game of the pack played last, as Continue on Home does (Home → Play); Home if there is none.
-//   packs, store, achievements: Home → that screen.
+//   packs, store, achievements, stats: Home → that screen.
 //   pack/<id>: Home → Packs → its level select. A pack that is not owned opens its purchase card in the Store (Home → Store).
 //   level/<pack>/<n>: Home → Packs → Level select → Play, when the level is unlocked and the pack owned. A locked level
 //     opens the level select with a card that says why; a pack that is not owned opens the Store as above.
@@ -104,6 +104,9 @@ public static class DeepLinks {
                 return;
             case LinkTarget.Achievements:
                 await ShowAsync(navigation, PageCache.AchievementsPage(navigation));
+                return;
+            case LinkTarget.Stats:
+                await ShowAsync(navigation, PageCache.StatsPage(navigation));
                 return;
             case LinkTarget.Pack:
             case LinkTarget.Level:

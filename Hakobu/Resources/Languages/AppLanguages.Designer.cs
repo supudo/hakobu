@@ -3832,6 +3832,393 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to best {0}.
+        /// </summary>
+        internal static string Stats_BestFormat {
+            get {
+                return ResourceManager.GetString("Stats_BestFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Best streak.
+        /// </summary>
+        internal static string Stats_BestStreak {
+            get {
+                return ResourceManager.GetString("Stats_BestStreak", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}.
+        /// </summary>
+        internal static string Stats_CardA11yFormat {
+            get {
+                return ResourceManager.GetString("Stats_CardA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}.
+        /// </summary>
+        internal static string Stats_CardValueA11yFormat {
+            get {
+                return ResourceManager.GetString("Stats_CardValueA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} solves without undo.
+        /// </summary>
+        internal static string Stats_CleanFormat {
+            get {
+                return ResourceManager.GetString("Stats_CleanFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 solve without undo.
+        /// </summary>
+        internal static string Stats_CleanOne {
+            get {
+                return ResourceManager.GetString("Stats_CleanOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Complete.
+        /// </summary>
+        internal static string Stats_Complete {
+            get {
+                return ResourceManager.GetString("Stats_Complete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Daily puzzle.
+        /// </summary>
+        internal static string Stats_Daily {
+            get {
+                return ResourceManager.GetString("Stats_Daily", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to day.
+        /// </summary>
+        internal static string Stats_Day {
+            get {
+                return ResourceManager.GetString("Stats_Day", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to days.
+        /// </summary>
+        internal static string Stats_Days {
+            get {
+                return ResourceManager.GetString("Stats_Days", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to day solved.
+        /// </summary>
+        internal static string Stats_DaySolved {
+            get {
+                return ResourceManager.GetString("Stats_DaySolved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Days played.
+        /// </summary>
+        internal static string Stats_DaysPlayed {
+            get {
+                return ResourceManager.GetString("Stats_DaysPlayed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to days solved.
+        /// </summary>
+        internal static string Stats_DaysSolved {
+            get {
+                return ResourceManager.GetString("Stats_DaysSolved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to days with a solve.
+        /// </summary>
+        internal static string Stats_DaysWithSolve {
+            get {
+                return ResourceManager.GetString("Stats_DaysWithSolve", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to day with a solve.
+        /// </summary>
+        internal static string Stats_DayWithSolve {
+            get {
+                return ResourceManager.GetString("Stats_DayWithSolve", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solve a level to see your numbers here..
+        /// </summary>
+        internal static string Stats_EmptyBody {
+            get {
+                return ResourceManager.GetString("Stats_EmptyBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing counted yet.
+        /// </summary>
+        internal static string Stats_EmptyTitle {
+            get {
+                return ResourceManager.GetString("Stats_EmptyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fewest pushes.
+        /// </summary>
+        internal static string Stats_FewestPushes {
+            get {
+                return ResourceManager.GetString("Stats_FewestPushes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}% of solves.
+        /// </summary>
+        internal static string Stats_FewestShareFormat {
+            get {
+                return ResourceManager.GetString("Stats_FewestShareFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Counted on this phone. Nothing is sent anywhere..
+        /// </summary>
+        internal static string Stats_Footer {
+            get {
+                return ResourceManager.GetString("Stats_Footer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} hours.
+        /// </summary>
+        internal static string Stats_HoursA11yFormat {
+            get {
+                return ResourceManager.GetString("Stats_HoursA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} h.
+        /// </summary>
+        internal static string Stats_HoursFormat {
+            get {
+                return ResourceManager.GetString("Stats_HoursFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} in fewest pushes.
+        /// </summary>
+        internal static string Stats_InFewestFormat {
+            get {
+                return ResourceManager.GetString("Stats_InFewestFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Levels solved.
+        /// </summary>
+        internal static string Stats_LevelsSolved {
+            get {
+                return ResourceManager.GetString("Stats_LevelsSolved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to your longest so far.
+        /// </summary>
+        internal static string Stats_Longest {
+            get {
+                return ResourceManager.GetString("Stats_Longest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} minutes.
+        /// </summary>
+        internal static string Stats_MinutesA11yFormat {
+            get {
+                return ResourceManager.GetString("Stats_MinutesA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} min.
+        /// </summary>
+        internal static string Stats_MinutesFormat {
+            get {
+                return ResourceManager.GetString("Stats_MinutesFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Today&apos;s puzzle starts a new one.
+        /// </summary>
+        internal static string Stats_NewStreak {
+            get {
+                return ResourceManager.GetString("Stats_NewStreak", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to of {0}.
+        /// </summary>
+        internal static string Stats_OfFormat {
+            get {
+                return ResourceManager.GetString("Stats_OfFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1} of {2} levels, {3} of {4} stars.
+        /// </summary>
+        internal static string Stats_PackA11yFormat {
+            get {
+                return ResourceManager.GetString("Stats_PackA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1} of {2} levels, complete, {3} of {4} stars.
+        /// </summary>
+        internal static string Stats_PackCompleteA11yFormat {
+            get {
+                return ResourceManager.GetString("Stats_PackCompleteA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pack completion.
+        /// </summary>
+        internal static string Stats_PackCompletion {
+            get {
+                return ResourceManager.GetString("Stats_PackCompletion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}/{1}.
+        /// </summary>
+        internal static string Stats_PackCountFormat {
+            get {
+                return ResourceManager.GetString("Stats_PackCountFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to d MMMM.
+        /// </summary>
+        internal static string Stats_SinceA11yDateFormat {
+            get {
+                return ResourceManager.GetString("Stats_SinceA11yDateFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Counted since {0}.
+        /// </summary>
+        internal static string Stats_SinceA11yFormat {
+            get {
+                return ResourceManager.GetString("Stats_SinceA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to d MMM.
+        /// </summary>
+        internal static string Stats_SinceDateFormat {
+            get {
+                return ResourceManager.GetString("Stats_SinceDateFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Since {0}.
+        /// </summary>
+        internal static string Stats_SinceFormat {
+            get {
+                return ResourceManager.GetString("Stats_SinceFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1}.
+        /// </summary>
+        internal static string Stats_StarsFormat {
+            get {
+                return ResourceManager.GetString("Stats_StarsFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Streak.
+        /// </summary>
+        internal static string Stats_Streak {
+            get {
+                return ResourceManager.GetString("Stats_Streak", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Time played.
+        /// </summary>
+        internal static string Stats_TimePlayed {
+            get {
+                return ResourceManager.GetString("Stats_TimePlayed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Statistics.
+        /// </summary>
+        internal static string Stats_Title {
+            get {
+                return ResourceManager.GetString("Stats_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Total moves.
+        /// </summary>
+        internal static string Stats_TotalMoves {
+            get {
+                return ResourceManager.GetString("Stats_TotalMoves", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Undos.
+        /// </summary>
+        internal static string Stats_Undos {
+            get {
+                return ResourceManager.GetString("Stats_Undos", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to You own every pack. Thank you!.
         /// </summary>
         internal static string Store_AllOwned {

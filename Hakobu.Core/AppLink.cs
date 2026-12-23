@@ -11,10 +11,11 @@ public enum LinkTarget {
     Level,   // a level in Play (Pack, Number)
     Daily,   // today's daily puzzle in Play (Hakobu.Core/DailyPick)
     Surprise,   // a random open, unsolved level in Play (Hakobu.Core/SurprisePick)
+    Stats,      // the Statistics screen
 }
 
 // A link into the app, parsed from a URL or an action. An action is the part after "hakobu://":
-//   home, continue, packs, store, achievements, daily, surprise, pack/<id>, level/<pack>/<number> (numbered from 1, as shown)
+//   home, continue, packs, store, achievements, stats, daily, surprise, pack/<id>, level/<pack>/<number> (numbered from 1, as shown)
 // App shortcut ids are actions too. The same actions come from the website's links (not claimed by the app yet):
 //   https://hakobu.supudo.net/app/?open=<action>, or ?pack=<id> with an optional &level=<number>.
 // The widget design's form hakobu://play?pack=<id>&level=<number> is the same as level/<pack>/<number>.
@@ -63,6 +64,8 @@ public sealed record AppLink(LinkTarget Target, string? Pack = null, int Number 
                 return new AppLink(LinkTarget.Store);
             case "achievements" when parts.Length == 1:
                 return new AppLink(LinkTarget.Achievements);
+            case "stats" when parts.Length == 1:
+                return new AppLink(LinkTarget.Stats);
             case "daily" when parts.Length == 1:
                 return new AppLink(LinkTarget.Daily);
             case "surprise" when parts.Length == 1:

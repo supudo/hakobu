@@ -28,9 +28,16 @@ public static class AchievementBook {
     private const string StreakKey = "ach_streak";            // days in a row, up to that day
     private const string BestStreakKey = "ach_best_streak";
     private const string SolveDaysKey = "ach_solve_days";     // different days with a solve (the review rule)
+    // The Statistics screen's two counters (Screens/Stats), begun with that version; player progress, so they are in the
+    // default Preferences file and the backup.
+    private const string MovesKey = "stats_moves";            // every step, walks and pushes, not undos
+    private const string TimeKey = "stats_time";              // seconds with Play's clock running
+    private const string SinceKey = "stats_since";            // yyyy-MM-dd they began, or "all" (a fresh install)
+    private const string SinceAll = "all";
 
     private static readonly SemaphoreSlim Lock = new(1, 1);
-    private static int _pushes, _undos;   // not yet written to Preferences
+    private static int _pushes, _undos, _moves;   // not yet written to Preferences
+    private static double _seconds;
 
     // Raised after unlocks are stored (Home's tile, the Achievements screen).
     public static event Action? Changed;
@@ -42,6 +49,42 @@ public static class AchievementBook {
     public static void AddPush() => _pushes++;
 
     public static void AddUndo() => _undos++;
+
+    // A step forward (a walk or a push, also a redone one).
+    public static void AddMove() => _moves++;
+
+    // Time with Play's clock running, added once: Play adds the clock's increase since it last counted.
+    public static void AddPlayTime(TimeSpan time) {
+        if (time > TimeSpan.Zero) {
+            _seconds += time.TotalSeconds;
+        }
+    }
+
+    // Marks the day the move and time counters began, once, at the first start of the version that has them. With no
+    // play before (a fresh install) they cover all play, and the Statistics screen shows no "since" note.
+    public static void StartCounters() {
+        var prefs = Preferences.Default;
+        if (prefs.ContainsKey(SinceKey)) {
+            return;
+        }
+        bool played = prefs.Get(PushesKey, 0) > 0 || prefs.Get(UndosKey, 0) > 0 || prefs.Get(StreakDayKey, "").Length > 0;
+        prefs.Set(SinceKey, played ? DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : SinceAll);
+    }
+
+    // The counters the Statistics screen shows, with what is not yet written.
+    public static StatsCounters Counters() {
+        var prefs = Preferences.Default;
+        DateOnly? since = DateOnly.TryParseExact(prefs.Get(SinceKey, SinceAll), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+            ? day : null;
+        return new StatsCounters(
+            prefs.Get(MovesKey, 0L) + _moves,
+            prefs.Get(PushesKey, 0) + _pushes,
+            TimeSpan.FromSeconds(prefs.Get(TimeKey, 0.0) + _seconds),
+            SolveDays,
+            prefs.Get(UndosKey, 0) + _undos,
+            prefs.Get(CleanKey, 0),
+            since);
+    }
 
     // A level was solved now; usedUndo / usedHint: during this attempt.
     public static void RecordSolve(bool usedUndo, bool usedHint) {
@@ -78,9 +121,17 @@ public static class AchievementBook {
         }
     }
 
-    // Writes the push and undo counts kept in memory (after a solve, when Play goes away).
+    // Writes the counts kept in memory (after a solve, when Play goes away, when the app is left).
     public static void Flush() {
         var prefs = Preferences.Default;
+        if (_moves > 0) {
+            prefs.Set(MovesKey, prefs.Get(MovesKey, 0L) + _moves);
+            _moves = 0;
+        }
+        if (_seconds > 0) {
+            prefs.Set(TimeKey, prefs.Get(TimeKey, 0.0) + _seconds);
+            _seconds = 0;
+        }
         if (_pushes > 0) {
             prefs.Set(PushesKey, prefs.Get(PushesKey, 0) + _pushes);
             _pushes = 0;

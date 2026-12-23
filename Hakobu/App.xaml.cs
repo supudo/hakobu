@@ -6,6 +6,8 @@ public partial class App : Application {
     public App() {
         InitializeComponent();
         Purchases.MoveOutOfBackup();
+        // The Statistics screen's move and time counters: the day they began (Services/AchievementBook).
+        AchievementBook.StartCounters();
         ApplyAppearance();
         AppSettings.Changed += ApplyAppearance;
         RequestedThemeChanged += (_, _) => SystemBars.Apply();
@@ -23,6 +25,8 @@ public partial class App : Application {
         // store's purchases.
         window.Stopped += (_, _) => {
             Sfx.Release();
+            // The play counters kept in memory, in case the app is closed in the background.
+            AchievementBook.Flush();
             _ = AppIcons.ApplyAsync();
             AppShortcuts.Request(TimeSpan.Zero);
             WidgetPublisher.Request(TimeSpan.Zero);

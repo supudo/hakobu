@@ -34,6 +34,14 @@ public partial class Home : ContentPage {
         settings.Activated += async (_, _) => await OpenSheetAsync(SheetPages.Settings(Sheet, Sheet.CloseAsync, close: true));
         SettingsHost.Content = settings;
 
+        // Statistics (Screens/Stats), left of Settings: the same secondary button, the icon at the gear's size.
+        var chart = new SvgIcon { Source = "ic_stats", HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+        chart.SetAppThemeColor(SvgIcon.ColorProperty, Sheet.Res("SecondaryButtonIconLight"), Sheet.Res("SecondaryButtonIconDark"));
+        var stats = new PieceButton(chart, 16, 2) { WidthRequest = 48, HeightRequest = 48, Description = AppLanguages.Stats_Title };
+        StyleSecondary(stats);
+        stats.Activated += async (_, _) => await Navigation.PushAsync(PageCache.StatsPage(Navigation));
+        StatsHost.Content = stats;
+
         if (Application.Current != null) {
             Application.Current.RequestedThemeChanged += (_, _) => {
                 UpdateMascot();
