@@ -27,7 +27,7 @@ public sealed record AppLink(LinkTarget Target, string? Pack = null, int Number 
     public const string WebHost = "hakobu.supudo.net";
     public const string WebPath = "/app";
 
-    // Level numbers in links are at most this (packs have 40 levels).
+    // Level numbers in links are at most this (packs have 40 to 100 levels).
     public const int MaxNumber = 9999;
 
     public static readonly AppLink Home = new(LinkTarget.Home);

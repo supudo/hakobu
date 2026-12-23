@@ -4,6 +4,8 @@
 //       prints sample levels for one setting
 //   dotnet run -c Release --project Hakobu.LevelGen -- import <generatorOutputFolder> <outputFolder> [name …]
 //       writes the shipped packs (Packs.Imported, or only the named ones) from level generator output
+//   dotnet run -c Release --project Hakobu.LevelGen -- append <generatorOutputFolder> <packFile> <difficulty> <count> [seedFrom]
+//       adds count checked levels of one difficulty to the end of a pack, leaving its levels as they are
 //   dotnet run -c Release --project Hakobu.LevelGen -- packs <outputFolder> [name …]
 //       writes every pack in Packs.All (or only the named ones) as <File>.skbn
 using System.Collections.Concurrent;
@@ -38,6 +40,11 @@ if (args.Length >= 3 && args[0] == "import") {
     return;
 }
 
+if (args.Length >= 5 && args[0] == "append") {
+    Import.Append(args[1], args[2], int.Parse(args[3]), int.Parse(args[4]), args.Length >= 6 ? int.Parse(args[5]) : 0);
+    return;
+}
+
 if (args.Length >= 2 && args[0] == "packs") {
     Directory.CreateDirectory(args[1]);
     var only = args.Skip(2).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -64,7 +71,7 @@ if (args.Length >= 2 && args[0] == "packs") {
     return;
 }
 
-Console.WriteLine("usage: try <rows> <cols> <boxes> <density> <minPushes> <count> | import <generatorOutput> <outputFolder> | packs <outputFolder> [name …]");
+Console.WriteLine("usage: try <rows> <cols> <boxes> <density> <minPushes> <count> | import <generatorOutput> <outputFolder> | append <generatorOutput> <packFile> <difficulty> <count> [seedFrom] | packs <outputFolder> [name …]");
 
 // Generates count different levels on all cores; skips maps already in avoid.
 static List<GeneratedLevel> Generate(GeneratorSettings s, int count, int seed, IReadOnlyList<GeneratedLevel>? avoid = null) {

@@ -90,9 +90,10 @@ public static class Packs {
     // The shipped packs, easiest first, filled by "import" from the output of the external
     // level generator (only its levels are used).
     public static readonly IReadOnlyList<ImportSpec> Imported = new ImportSpec[] {
-        // The free packs, 100 levels in all (documentation/generate-paid-packs.md).
-        // Hajime: 20 easy (difficulty 1 and 2), 10 medium (4) and 10 hard (6). Done: do not import it again.
-        new("Hajime", "Hajime.skbn", new[] { (1, 10), (2, 10), (4, 10), (6, 10) }),
+        // The free packs, 110 levels in all (documentation/generate-paid-packs.md).
+        // Hajime: 20 easy (difficulty 1 and 2), 10 medium (4) and 20 hard (6). Done: do not import it again.
+        // Levels 1 to 40 came from import; levels 41 to 50 (difficulty 6) were added with append.
+        new("Hajime", "Hajime.skbn", new[] { (1, 10), (2, 10), (4, 10), (6, 20) }),
         // Ocha: the second free pack, medium.
         new("Ocha", "Ocha.skbn", new[] { (3, 20), (4, 20), (5, 20) }),
         // The paid packs, 80 levels each.

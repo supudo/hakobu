@@ -23,7 +23,7 @@ public sealed record PackInfo(
 }
 
 // Every pack is Hakobu's own, made by Hakobu.LevelGen, easiest first (documentation/stores/iap.md): two free packs,
-// Hajime (40 levels: 20 easy, 10 medium, 10 hard) and Ocha (60 levels), then the ten paid ones (80 levels each).
+// Hajime (50 levels: 20 easy, 10 medium, 20 hard) and Ocha (60 levels), then the ten paid ones (80 levels each).
 // A pack shows up in the app once its file is in Resources/Raw/Levels.
 // Every level is solvable by Solver within its normal budget, so hints and stars work everywhere.
 public static class PackCatalog {
@@ -31,7 +31,7 @@ public static class PackCatalog {
     public const string AllPacksPrice = "€9.99";
 
     public static readonly IReadOnlyList<PackInfo> All = new PackInfo[] {
-        new("hajime", "Hajime.skbn", "Hajime", "", 1, "matcha", "ic_play", null, "", 40),
+        new("hajime", "Hajime.skbn", "Hajime", "", 1, "matcha", "ic_play", null, "", 50),
         new("ocha", "Ocha.skbn", "Ocha", "", 2, "matcha", "ic_cup", null, "", 60),
         new("niwa", "Niwa.skbn", "Niwa", "", 2, "niwa", "ic_leaf", "pack_niwa", "€1.99", 80),
         new("minato", "Minato.skbn", "Minato", "", 2, "matcha", "ic_globe", "pack_minato", "€1.99", 80),
