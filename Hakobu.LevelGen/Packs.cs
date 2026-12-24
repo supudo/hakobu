@@ -96,7 +96,8 @@ public static class Packs {
         new("Hajime", "Hajime.skbn", new[] { (1, 10), (2, 10), (4, 10), (6, 20) }),
         // Ocha: the second free pack, medium: 20 each of difficulty 3, 4 and 5. Done on 2026-12-23: do not import it again.
         new("Ocha", "Ocha.skbn", new[] { (3, 20), (4, 20), (5, 20) }),
-        // The paid packs, 80 levels each.
+        // The paid packs, 80 levels each. All done (Niwa to Yoru on 2026-12-23, Kaze and Oni on 2026-12-24):
+        // do not import them again; add levels with append.
         new("Niwa", "Niwa.skbn", new[] { (3, 80) }),
         new("Minato", "Minato.skbn", new[] { (3, 40), (4, 40) }),
         new("Yuki", "Yuki.skbn", new[] { (4, 80) }),
