@@ -40,7 +40,7 @@ public partial class Packs : ContentPage, PageCache.IReopenable {
             Application.Current.RequestedThemeChanged += OnThemeChanged;
         }
         _packs = await LevelLibrary.GetAllAsync();
-        await Art.LoadAsync(_packs.Select(p => p.Theme.Id));
+        await Task.WhenAll(Art.LoadAsync(_packs.Select(p => p.Theme.Id)), PackArt.PrepareAsync(_packs.Select(p => p.Info), "thumb"));
         Refresh();
         Art.Redraw(this);
         if (_reopened) {
@@ -74,7 +74,7 @@ public partial class Packs : ContentPage, PageCache.IReopenable {
     private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => Refresh();
 
     private void Refresh() {
-        string key = $"{_filter}|{Application.Current?.RequestedTheme}|" + string.Join(",", _packs.Select(p =>
+        string key = $"{_filter}|{Application.Current?.RequestedTheme}|{AppSettings.BoardStyle}|" + string.Join(",", _packs.Select(p =>
             $"{p.Id}:{Purchases.Owns(p.Info)}:{Progress.SolvedCount(p)}:{Purchases.Price(p.Info)}"));
         if (key == _key) {
             return;

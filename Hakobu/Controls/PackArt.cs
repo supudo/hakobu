@@ -1,19 +1,43 @@
 namespace Hakobu.Controls;
 
+using Hakobu.Rendering;
 using Hakobu.Theming;
 using Microsoft.Maui.Controls.Shapes;
 
-// The small picture of a pack in the Packs and Store screens (Packs.dc.html, Store.dc.html): the design's
-// mini board drawn in the pack's theme, on the theme's background, with an optional icon badge.
-// Pack banners from the design will replace the board later.
+// The pictures of a pack. The pack art from the design (design/packs/assets/packs, written into the app by
+// tools/make_pack_art.py) is looked up here by pack, in one place: the thumbnail (Packs, Store, purchase sheet) and
+// the banner (Store, Levels), light or dark with the app, and for the free packs under the Kami board style the
+// _kami files when they exist. A pack without its art keeps the drawn look: the design's mini board in the pack's
+// theme on the theme's background. Screens await PackPictures.LoadAsync before they build, so the lookup knows
+// which files there are.
 public static class PackArt {
     private static readonly Lazy<Level> Mini = new(() => new Level(new[] { "######", "#. $ #", "# @  #", "#  * #", "######" }));
 
-    public static View Thumbnail(PackInfo pack, double size, double tile, double radius, bool badge) {
+    // The art file of a pack for the appearance, or null when it has none. artId: the id the art is filed under
+    // (the pack's own, or "all" for the bundle).
+    public static string? File(PackInfo pack, string kind, bool dark, string? artId = null) =>
+        PackPictures.PackFile(artId ?? pack.Id, kind, dark, kami: artId == null && pack.IsFree && AppSettings.BoardStyle == PackThemes.Kami.Id);
+
+    // Before a screen builds: the list of art files. The pictures it will show (kinds: "thumb", "banner") start being
+    // read and parsed off the UI thread, for the current appearance, while the screen builds: waiting for them made
+    // the first visit to Packs and Store about 200 ms slower on the Galaxy A51.
+    public static async Task PrepareAsync(IEnumerable<PackInfo> packs, params string[] kinds) {
+        await PackPictures.LoadAsync();
+        bool dark = Application.Current?.RequestedTheme == AppTheme.Dark;
+        foreach (var file in packs.SelectMany(p => kinds.Select(k => File(p, k, dark))).OfType<string>().Distinct()) {
+            _ = PackPictures.PictureAsync(file);
+        }
+    }
+
+    // The square picture: the pack's thumbnail art, or the mini board. badge adds the pack's icon in a well.
+    public static View Thumbnail(PackInfo pack, double size, double tile, double radius, bool badge, string? artId = null) {
         var theme = pack.Theme;
-        var board = MiniBoard(theme, tile);
         var grid = new Grid { WidthRequest = size, HeightRequest = size, InputTransparent = true };
-        grid.Children.Add(board);
+        if (PackPictures.PackFile(artId ?? pack.Id, "thumb", false, false) != null) {
+            grid.Children.Add(new PackPicture(dark => File(pack, "thumb", dark, artId)));
+        } else {
+            grid.Children.Add(MiniBoard(theme, tile));
+        }
         if (badge) {
             var icon = new SvgIcon { Source = pack.Icon, Color = Colors.White, WidthRequest = 18, HeightRequest = 18, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
             var well = new Border {
@@ -41,6 +65,40 @@ public static class PackArt {
         frame.SetAppThemeColor(VisualElement.BackgroundColorProperty, theme.Light.Background, theme.Dark.Background);
         AutomationProperties.SetIsInAccessibleTree(frame, false);
         return frame;
+    }
+
+    // The pack's banner on a rounded frame, as wide as its place and 1 / aspect of that tall (aspect from 4:3 to
+    // PackPictures.BannerWidest; the picture is cropped to fit, never squeezed). Where that would be taller than
+    // maxHeight, the banner keeps its aspect and gets narrower, centred. Null when the pack has no banner, so the
+    // screen keeps its old look.
+    public static View? Banner(PackInfo pack, CornerRadius corners, double aspect, double maxHeight) {
+        if (PackPictures.PackFile(pack.Id, "banner", false, false) == null) {
+            return null;
+        }
+        aspect = Math.Clamp(aspect, 4.0 / 3.0, PackPictures.BannerWidest);
+        var frame = new Border {
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = corners },
+            Content = new PackPicture(dark => File(pack, "banner", dark)),
+            InputTransparent = true,
+            HorizontalOptions = LayoutOptions.Center,
+        };
+        frame.SetAppThemeColor(VisualElement.BackgroundColorProperty, pack.Theme.Light.Background, pack.Theme.Dark.Background);
+        var host = new Grid { InputTransparent = true, HeightRequest = Math.Min(maxHeight, 120), Children = { frame } };
+        host.SizeChanged += (_, _) => {
+            if (host.Width <= 0) {
+                return;
+            }
+            double height = Math.Round(Math.Min(host.Width / aspect, maxHeight));
+            double width = Math.Min(host.Width, Math.Round(height * aspect));
+            if (Math.Abs(host.HeightRequest - height) > .5) {
+                host.HeightRequest = height;
+            }
+            frame.WidthRequest = width;
+            frame.HeightRequest = height;
+        };
+        AutomationProperties.SetIsInAccessibleTree(host, false);
+        return host;
     }
 
     // The mini board drawn in a theme (pack pictures and the board style preview in Settings).

@@ -6,20 +6,27 @@ using Microsoft.Maui.Controls.Shapes;
 // and a light inner ring around a cream icon; locked, a dashed circle around a muted icon. General badges are
 // shu red (the Goal tokens); a pack's badges take its theme's accent, with the accent at 68 % over black as
 // the edge. The cream icon keeps at least 3 : 1 on every accent, light and dark.
-// The large pack badges (badge_<pack>_<type>, from documentation/prompt-design-pack-art.md) drop in without code
-// changes: when Resources/Raw/Art/badges/badge_<pack>_<type>.png exists, an earned badge shows that picture.
+// The large pack badges (design/packs/assets/packs, badge_<pack>_<type>.svg through tools/make_pack_art.py) show in
+// the large places only, which pass artSize: the detail sheet, the unlock pop-up and (drawn by ShareCard) the share
+// cards. An earned pack achievement with its art there shows the art in place of the drawn badge, artSize pt square
+// (sized so the art's widest frame, radius 452 of its 1024, is as wide as the drawn disc; the first-level token is
+// smaller by design: every later frame adds rings around the same token). The list keeps the small
+// drawn badge, and a locked achievement the dashed circle.
 public sealed class AchievementBadge : Grid {
-    private static readonly Dictionary<string, bool> PictureExists = [];
+    // The share of the art's square its widest frame takes (radius 452 of 512).
+    public const double ArtDisc = 452.0 / 512.0;
 
     private readonly double _size;
     private readonly Ellipse _edge = new() { InputTransparent = true };
     private readonly Ellipse _disc = new() { InputTransparent = true };
     private readonly Ellipse _ring = new() { InputTransparent = true };
     private readonly SvgIcon _icon = new() { HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
-    private readonly Image _picture = new() { IsVisible = false, Aspect = Aspect.AspectFit, InputTransparent = true };
+    private readonly PackPicture? _picture;
     private string? _pictureFile;
+    private int _shown;   // counts Show calls, so a late list read does not show an old achievement's art
 
-    public AchievementBadge(double size = 48) {
+    // artSize: 0 for the small badge (the list), or the size of the large art.
+    public AchievementBadge(double size = 48, double artSize = 0) {
         _size = size;
         WidthRequest = size;
         HeightRequest = size;
@@ -29,7 +36,17 @@ public sealed class AchievementBadge : Grid {
         Children.Add(_disc);
         Children.Add(_ring);
         Children.Add(_icon);
-        Children.Add(_picture);
+        if (artSize > 0) {
+            _picture = new PackPicture(_ => _pictureFile) {
+                IsVisible = false,
+                WidthRequest = artSize,
+                HeightRequest = artSize,
+                Margin = (size - artSize) / 2,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+            };
+            Children.Add(_picture);
+        }
         AutomationProperties.SetIsInAccessibleTree(this, false);
     }
 
@@ -62,42 +79,32 @@ public sealed class AchievementBadge : Grid {
             _ring.StrokeDashArray = new DoubleCollection { dash, dash };
             _icon.SetAppThemeColor(SvgIcon.ColorProperty, Sheet.Res("TextMutedLight"), Sheet.Res("TextMutedDark"));
         }
-        ShowPicture(earned && achievement.Pack != null ? PictureFile(achievement) : null);
+        int shown = ++_shown;
+        _pictureFile = null;
+        SetDrawn(true);
+        if (_picture == null || !earned || achievement.Pack == null) {
+            return;
+        }
+        if (PackPictures.IsLoaded) {
+            ShowPicture(PackPictures.BadgeFile(achievement.Id));
+        } else {
+            _ = ShowPictureLaterAsync(achievement.Id, shown);
+        }
     }
 
-    // The badge's own art for a pack achievement, by its type: badge_hoshi_summit for "hoshi_summit".
-    private static string PictureFile(Achievement a) => $"Art/badges/badge_{a.Id}.png";
+    private async Task ShowPictureLaterAsync(string id, int shown) {
+        await PackPictures.LoadAsync();
+        if (shown == _shown) {
+            ShowPicture(PackPictures.BadgeFile(id));
+        }
+    }
 
     private void ShowPicture(string? file) {
+        if (file == null || _picture == null) {
+            return;
+        }
         _pictureFile = file;
-        SetDrawn(true);
-        if (file == null) {
-            return;
-        }
-        if (PictureExists.TryGetValue(file, out bool exists)) {
-            if (exists) {
-                Use(file);
-            }
-            return;
-        }
-        _ = CheckAsync(file);
-    }
-
-    private async Task CheckAsync(string file) {
-        bool exists;
-        try {
-            exists = await FileSystem.AppPackageFileExistsAsync(file);
-        } catch (Exception) {
-            exists = false;
-        }
-        PictureExists[file] = exists;
-        if (exists && _pictureFile == file) {
-            Use(file);
-        }
-    }
-
-    private void Use(string file) {
-        _picture.Source = ImageSource.FromStream(async _ => await FileSystem.OpenAppPackageFileAsync(file));
+        _picture.InvalidateSurface();
         SetDrawn(false);
     }
 
@@ -105,7 +112,9 @@ public sealed class AchievementBadge : Grid {
     private void SetDrawn(bool drawn) {
         _disc.IsVisible = _ring.IsVisible = _icon.IsVisible = drawn;
         _edge.IsVisible = drawn && _edge.IsVisible;
-        _picture.IsVisible = !drawn;
+        if (_picture != null) {
+            _picture.IsVisible = !drawn;
+        }
     }
 
     // The badge's edge: the accent at 68 % over black.

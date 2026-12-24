@@ -67,12 +67,25 @@ public partial class Levels : ContentPage {
         // The grid scrolls under the detail card: room for it below the last row.
         DetailHost.SizeChanged += (_, _) => LevelGrid.Padding = new Thickness(16, 8, 16, DetailHost.Height + 16);
 
+        ShowBanner();
         GridSkeleton.Draw(LevelGrid, DrawGrid);
         _pulseStars = () => {
             foreach (var stars in _pendingStars) {
                 stars.Opacity = SkeletonClock.Opacity;
             }
         };
+    }
+
+    // The pack's banner at the top, once the list of art files is in (it usually is: Packs read it). Modest: as wide
+    // as it may be (PackPictures.BannerWidest) and at most 150 pt tall (full width on a phone), 96 with large text, so the grid keeps its room.
+    private void ShowBanner() {
+        if (BannerHost.Content != null || !PackPictures.IsLoaded) {
+            return;
+        }
+        if (PackArt.Banner(_pack.Info, new CornerRadius(20), aspect: PackPictures.BannerWidest, maxHeight: TextScale.Large ? 96 : 150) is { } banner) {
+            BannerHost.Content = banner;
+            BannerHost.IsVisible = true;
+        }
     }
 
     protected override async void OnAppearing() {
@@ -101,7 +114,8 @@ public partial class Levels : ContentPage {
     }
 
     private async Task ShowAsync() {
-        await Art.LoadAsync();
+        await Task.WhenAll(Art.LoadAsync(), PackArt.PrepareAsync(new[] { _pack.Info }, "banner"));
+        ShowBanner();
         _selected = Progress.NextLevel(_pack);
         Refresh();
         Art.Redraw(this);

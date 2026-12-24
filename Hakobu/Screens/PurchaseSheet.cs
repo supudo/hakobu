@@ -216,7 +216,7 @@ public static class PurchaseSheet {
         var sub = new Label { Text = item.Subtitle, FontFamily = "Atkinson", FontSize = 14 };
         Sheet.Themed(sub, Label.TextColorProperty, "TextMuted");
         var text = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center, Children = { title, sub } };
-        return Row(PackArt.Thumbnail(item.Art, 64, 9, 16, badge: false), text);
+        return Row(PackArt.Thumbnail(item.Art, 64, 9, 16, badge: false, artId: item.ProductId == PackCatalog.AllPacksProductId ? "all" : null), text);
     }
 
     private static Grid Row(View lead, View body) {

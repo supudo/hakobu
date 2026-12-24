@@ -7,7 +7,8 @@ using System.Globalization;
 // 1080 × 1920, with everything 250 px clear of the top and bottom. The card is always on paper (it is seen
 // outside the app): a halo, the badge, the happy mascot and sparks, the title, the description in the past tense,
 // the date and the Hakobu footer. A general achievement is shu red on a matcha halo; a pack achievement takes the
-// pack's accent, its background as the halo, and a pack chip. Nothing is uploaded: the file stays in the cache
+// pack's accent, its background as the halo, and a pack chip; when the pack has its large badge art
+// (Rendering/PackPictures), that art is drawn from its vector in place of the drawn badge. Nothing is uploaded: the file stays in the cache
 // folder and is replaced by the next share.
 public static class ShareCard {
     private const int Width = 1080;
@@ -29,7 +30,7 @@ public static class ShareCard {
     private static readonly Spec Square = new(1080, 30, 360, 16, 14, 170, 190, 26, 84, 40, 64, 40, 32, 32);
     private static readonly Spec Story = new(1920, 35, 425, 19, 17, 200, 224, 31, 99, 47, 76, 46, 38, 38);
 
-    private sealed record Faces(SKTypeface Rounded, SKTypeface Bold, SKTypeface Regular, SKTypeface Japanese, SKBitmap? AppIcon);
+    private sealed record Faces(SKTypeface Rounded, SKTypeface Bold, SKTypeface Regular, SKTypeface Japanese, SKBitmap? AppIcon, SKPicture? Badge);
 
     public static async Task ShareAsync(AchievementState state, bool story) {
         try {
@@ -39,7 +40,8 @@ public static class ShareCard {
                 await FontAsync("AtkinsonHyperlegible-Bold.ttf", SKFontStyle.Bold),
                 await FontAsync("AtkinsonHyperlegible-Regular.ttf", SKFontStyle.Normal),
                 await FontAsync("MPLUSRounded1c-Medium.ttf", SKFontStyle.Normal),
-                await AppIconAsync());
+                await AppIconAsync(),
+                await BadgeArtAsync(state.Achievement));
             string folder = Path.Combine(FileSystem.CacheDirectory, "share");
             Directory.CreateDirectory(folder);
             foreach (var old in Directory.GetFiles(folder, "*.png")) {
@@ -116,21 +118,18 @@ public static class ShareCard {
         foreach (var (dx, dy, size, first) in sparks) {
             DrawSpark(canvas, cx + dx * k, badgeY + dy * k, size * k, first ? sparkA : sparkB);
         }
-        using (var p = new SKPaint { IsAntialias = true }) {
-            p.Color = edge;
-            canvas.DrawCircle(cx, badgeY + spec.Edge, r, p);
-            p.Color = accent;
-            canvas.DrawCircle(cx, badgeY, r, p);
-            p.Color = new SKColor(255, 255, 255, 56);
-            p.Style = SKPaintStyle.Stroke;
-            p.StrokeWidth = spec.Ring;
-            canvas.DrawCircle(cx, badgeY, r - spec.Ring / 2, p);
-        }
-        int iconPx = (int)spec.Icon;
-        using (var icon = SvgCache.Render($"Art/icons/{a.Icon}.svg", iconPx, "share", SvgCache.Tint(Cream))) {
-            if (icon != null) {
-                canvas.DrawImage(icon, cx - iconPx / 2f, badgeY - iconPx / 2f, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
-            }
+        if (faces.Badge is { } art) {
+            // The pack's large badge art, drawn from its vector at the card's size: its disc as wide as the drawn one.
+            float side = (float)(spec.Badge / Controls.AchievementBadge.ArtDisc);
+            var bounds = art.CullRect;
+            canvas.Save();
+            canvas.Translate(cx - side / 2, badgeY - side / 2);
+            canvas.Scale(side / bounds.Width, side / bounds.Height);
+            canvas.Translate(-bounds.Left, -bounds.Top);
+            canvas.DrawPicture(art);
+            canvas.Restore();
+        } else {
+            DrawBadge(canvas, a, spec, cx, badgeY, r, edge, accent);
         }
         int mascotPx = (int)spec.Mascot;
         using (var mascot = SvgCache.Render("Art/mascot/mascot_happy_down_light.svg", mascotPx)) {
@@ -219,6 +218,35 @@ public static class ShareCard {
         using var data = image.Encode(SKEncodedImageFormat.Png, 100);
         using var file = File.Create(path);
         data.SaveTo(file);
+    }
+
+    // The drawn badge: the accent disc with its edge, the light ring and the cream icon.
+    private static void DrawBadge(SKCanvas canvas, Achievement a, Spec spec, float cx, float badgeY, float r, SKColor edge, SKColor accent) {
+        using (var p = new SKPaint { IsAntialias = true }) {
+            p.Color = edge;
+            canvas.DrawCircle(cx, badgeY + spec.Edge, r, p);
+            p.Color = accent;
+            canvas.DrawCircle(cx, badgeY, r, p);
+            p.Color = new SKColor(255, 255, 255, 56);
+            p.Style = SKPaintStyle.Stroke;
+            p.StrokeWidth = spec.Ring;
+            canvas.DrawCircle(cx, badgeY, r - spec.Ring / 2, p);
+        }
+        int iconPx = (int)spec.Icon;
+        using (var icon = SvgCache.Render($"Art/icons/{a.Icon}.svg", iconPx, "share", SvgCache.Tint(Cream))) {
+            if (icon != null) {
+                canvas.DrawImage(icon, cx - iconPx / 2f, badgeY - iconPx / 2f, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
+            }
+        }
+    }
+
+    // The pack achievement's large badge art, when there is one.
+    private static async Task<SKPicture?> BadgeArtAsync(Achievement a) {
+        if (a.Pack == null) {
+            return null;
+        }
+        await PackPictures.LoadAsync();
+        return PackPictures.BadgeFile(a.Id) is { } file ? await PackPictures.PictureAsync(file) : null;
     }
 
     // Centred text; spacing is the letter tracking as a share of the size.

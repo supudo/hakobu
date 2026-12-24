@@ -36,7 +36,7 @@ public partial class Store : ContentPage, PageCache.IReopenable {
             Application.Current.RequestedThemeChanged += OnThemeChanged;
         }
         _packs = await LevelLibrary.GetAllAsync();
-        await Art.LoadAsync(_packs.Select(p => p.Theme.Id));
+        await Task.WhenAll(Art.LoadAsync(_packs.Select(p => p.Theme.Id)), PackArt.PrepareAsync(_packs.Select(p => p.Info), "thumb", "banner"));
         Refresh();
         _ = Purchases.RefreshAsync();
         _retry ??= CreateRetryTimer();
@@ -95,7 +95,7 @@ public partial class Store : ContentPage, PageCache.IReopenable {
         if (offline) {
             UpdateOfflineNote();
         }
-        string key = $"{offline}:{Purchases.OwnsAllPacks}:{Purchases.AllPacksPrice}|{Application.Current?.RequestedTheme}|"
+        string key = $"{offline}:{Purchases.OwnsAllPacks}:{Purchases.AllPacksPrice}|{Application.Current?.RequestedTheme}|{AppSettings.BoardStyle}|"
             + string.Join(",", _packs.Select(p => $"{p.Id}:{Purchases.Owns(p.Info)}:{Purchases.Price(p.Info)}"));
         if (key == _key) {
             return;
@@ -229,7 +229,12 @@ public partial class Store : ContentPage, PageCache.IReopenable {
         grid.Add(action, 2);
         SemanticProperties.SetDescription(text, $"{info.Name}, {meta}");
 
-        var face = new Border { StrokeThickness = 1, StrokeShape = new RoundRectangle { CornerRadius = 20 }, Content = grid };
+        // The pack's banner across the top of its card, when it has one: as wide as a banner may be.
+        View content = grid;
+        if (PackArt.Banner(info, new CornerRadius(19, 19, 0, 0), aspect: PackPictures.BannerWidest, maxHeight: 170) is { } banner) {
+            content = new VerticalStackLayout { Children = { banner, grid } };
+        }
+        var face = new Border { StrokeThickness = 1, StrokeShape = new RoundRectangle { CornerRadius = 20 }, Content = content };
         face.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("SurfaceLight"), Sheet.Res("SurfaceDark"));
         face.SetAppThemeColor(Border.StrokeProperty, Sheet.Res("HairlineLight"), Sheet.Res("HairlineDark"));
         var edge = new Border { StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 20 }, TranslationY = 3, InputTransparent = true };

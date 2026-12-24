@@ -39,7 +39,7 @@
     </ContentPage.Resources>
 
     <!-- LevelSelect.dc.html: header, pack stats, the level grid, and the selected level's card at the bottom -->
-    <Grid SafeAreaEdges="Container" RowDefinitions="Auto,Auto,Auto,*">
+    <Grid SafeAreaEdges="Container" RowDefinitions="Auto,Auto,Auto,Auto,*">
 
         <!-- Header: back, pack name and author -->
         <Grid Grid.Row="0" Padding="16,8,16,0" ColumnDefinitions="48,*" ColumnSpacing="12">
@@ -53,8 +53,11 @@
             </VerticalStackLayout>
         </Grid>
 
+        <!-- The pack's banner, when it has one (Controls/PackArt) -->
+        <ContentView Grid.Row="1" x:Name="BannerHost" Margin="16,14,16,0" IsVisible="False" />
+
         <!-- Pack stats: solved, optimal (fewest pushes), stars -->
-        <Grid Grid.Row="1" Margin="16,14,16,0">
+        <Grid Grid.Row="2" Margin="16,14,16,0">
             <Border StrokeThickness="0" StrokeShape="RoundRectangle 20" TranslationY="3" BackgroundColor="#2E000000"
                     AutomationProperties.IsInAccessibleTree="False" />
             <Border x:Name="StatsPanel" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="12,12"
@@ -77,14 +80,14 @@
         </Grid>
 
         <!-- Unlock rule (wraps at large text sizes) -->
-        <Grid Grid.Row="2" Margin="20,12,20,4" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+        <Grid Grid.Row="3" Margin="20,12,20,4" ColumnDefinitions="Auto,*" ColumnSpacing="8">
             <ContentView x:Name="LockHost" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
             <Label x:Name="UnlockNote" Grid.Column="1" FontFamily="Atkinson" FontSize="14" VerticalOptions="Center"
                    TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
         </Grid>
 
         <!-- Level grid, under the detail card -->
-        <ScrollView Grid.Row="3" x:Name="GridScroll">
+        <ScrollView Grid.Row="4" x:Name="GridScroll">
             <Grid>
                 <Grid x:Name="LevelGrid" Padding="16,8,16,0" ColumnSpacing="10" RowSpacing="12" />
                 <!-- Empty tiles in the grid's final layout while the tiles are built (Controls/Skeleton) -->
@@ -93,7 +96,7 @@
         </ScrollView>
 
         <!-- The selected level -->
-        <Grid Grid.Row="3" x:Name="DetailHost" VerticalOptions="End" Margin="10,0,10,8">
+        <Grid Grid.Row="4" x:Name="DetailHost" VerticalOptions="End" Margin="10,0,10,8">
             <!-- Shadow on its own shape: on Android a Shadow on the card hides the icons drawn inside it -->
             <Border StrokeThickness="0" StrokeShape="RoundRectangle 26" InputTransparent="True"
                     BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
@@ -135,7 +138,7 @@
         </Grid>
 
         <!-- Dialogs (a locked level opened by a link) -->
-        <controls:Sheet x:Name="Sheet" Grid.RowSpan="4" />
+        <controls:Sheet x:Name="Sheet" Grid.RowSpan="5" />
     </Grid>
 
 </ContentPage>

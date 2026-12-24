@@ -18,7 +18,7 @@ public sealed class AchievementToast : ContentView {
     private const int ShownInARow = 3;
 
     private readonly Queue<Achievement> _queue = new();
-    private readonly AchievementBadge _badge = new(52) { HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+    private readonly AchievementBadge _badge = new(52, artSize: 64) { HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
     private readonly Border _more;
     private readonly Label _moreText;
     private readonly Grid _sparks = new() { WidthRequest = 52, HeightRequest = 52, InputTransparent = true };

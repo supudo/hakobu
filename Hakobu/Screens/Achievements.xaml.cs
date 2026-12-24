@@ -313,7 +313,7 @@ public partial class Achievements : ContentPage {
         close.HorizontalOptions = LayoutOptions.End;
         close.WidthRequest = close.HeightRequest = 44;
 
-        var badge = new AchievementBadge(104) { HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+        var badge = new AchievementBadge(104, artSize: 118) { HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
         badge.Show(a, s.IsEarned);
         var badgeBox = new Grid { WidthRequest = 168, HeightRequest = 132, HorizontalOptions = LayoutOptions.Center, Margin = new Thickness(0, -30, 0, 0) };
         if (s.IsEarned) {
