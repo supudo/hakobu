@@ -317,10 +317,13 @@ public partial class Achievements : ContentPage {
         badge.Show(a, s.IsEarned);
         var badgeBox = new Grid { WidthRequest = 168, HeightRequest = 132, HorizontalOptions = LayoutOptions.Center, Margin = new Thickness(0, -30, 0, 0) };
         if (s.IsEarned) {
-            // Sparks as on board 02: hinoki gold and the badge colour, around the badge
+            // Sparks as on board 02: hinoki gold and the badge colour, around the badge. Around the large art: its
+            // frame colour and the art's gold, in both appearances (design round 2, decision 3).
             bool dark = Application.Current?.RequestedTheme == AppTheme.Dark;
-            var accent = a.Pack is { } pack ? (dark ? pack.Theme.Dark.Accent : pack.Theme.Light.Accent) : Sheet.Res(dark ? "GoalDark" : "GoalLight");
-            var gold = Sheet.Res(dark ? "BoxDark" : "BoxLight");
+            bool art = AchievementBadge.HasArt(a);
+            var accent = art ? AchievementBadge.FrameOf(a)
+                : a.Pack is { } pack ? (dark ? pack.Theme.Dark.Accent : pack.Theme.Light.Accent) : Sheet.Res(dark ? "GoalDark" : "GoalLight");
+            var gold = art ? AchievementBadge.ArtGold : Sheet.Res(dark ? "BoxDark" : "BoxLight");
             (double X, double Y, double Size, bool Gold)[] sparks = [(-62, -42, 15, true), (54, -54, 12, false), (72, 22, 13, true), (-74, 12, 9, false), (-48, 50, 10, true), (60, 52, 11, false)];
             foreach (var (x, y, size, isGold) in sparks) {
                 var spark = AchievementBadge.Spark(size, isGold ? gold : accent);

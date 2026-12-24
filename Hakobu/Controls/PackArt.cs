@@ -29,12 +29,14 @@ public static class PackArt {
         }
     }
 
-    // The square picture: the pack's thumbnail art, or the mini board. badge adds the pack's icon in a well.
+    // The square picture: the pack's thumbnail art, or the mini board. badge adds the pack's icon in a well, only on
+    // the mini board: the art is the pack's own picture, and a well would cover it (design round 2, decision 1).
     public static View Thumbnail(PackInfo pack, double size, double tile, double radius, bool badge, string? artId = null) {
         var theme = pack.Theme;
         var grid = new Grid { WidthRequest = size, HeightRequest = size, InputTransparent = true };
         if (PackPictures.PackFile(artId ?? pack.Id, "thumb", false, false) != null) {
             grid.Children.Add(new PackPicture(dark => File(pack, "thumb", dark, artId)));
+            badge = false;
         } else {
             grid.Children.Add(MiniBoard(theme, tile));
         }
@@ -70,16 +72,16 @@ public static class PackArt {
     // The pack's banner on a rounded frame, as wide as its place and 1 / aspect of that tall (aspect from 4:3 to
     // PackPictures.BannerWidest; the picture is cropped to fit, never squeezed). Where that would be taller than
     // maxHeight, the banner keeps its aspect and gets narrower, centred. Null when the pack has no banner, so the
-    // screen keeps its old look.
-    public static View? Banner(PackInfo pack, CornerRadius corners, double aspect, double maxHeight) {
-        if (PackPictures.PackFile(pack.Id, "banner", false, false) == null) {
+    // screen keeps its old look. artId: as in File (the bundle's banner is "all", on the theme of pack).
+    public static View? Banner(PackInfo pack, CornerRadius corners, double aspect, double maxHeight, string? artId = null) {
+        if (PackPictures.PackFile(artId ?? pack.Id, "banner", false, false) == null) {
             return null;
         }
         aspect = Math.Clamp(aspect, 4.0 / 3.0, PackPictures.BannerWidest);
         var frame = new Border {
             StrokeThickness = 0,
             StrokeShape = new RoundRectangle { CornerRadius = corners },
-            Content = new PackPicture(dark => File(pack, "banner", dark)),
+            Content = new PackPicture(dark => File(pack, "banner", dark, artId)),
             InputTransparent = true,
             HorizontalOptions = LayoutOptions.Center,
         };

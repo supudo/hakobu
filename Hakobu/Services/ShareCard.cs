@@ -7,9 +7,10 @@ using System.Globalization;
 // 1080 × 1920, with everything 250 px clear of the top and bottom. The card is always on paper (it is seen
 // outside the app): a halo, the badge, the happy mascot and sparks, the title, the description in the past tense,
 // the date and the Hakobu footer. A general achievement is shu red on a matcha halo; a pack achievement takes the
-// pack's accent, its background as the halo, and a pack chip; when the pack has its large badge art
-// (Rendering/PackPictures), that art is drawn from its vector in place of the drawn badge. Nothing is uploaded: the file stays in the cache
-// folder and is replaced by the next share.
+// pack's accent, its background as the halo, and a pack chip. When the achievement has its large badge art
+// (Rendering/PackPictures), that art is drawn from its vector in place of the drawn badge, with the art's gold and
+// frame colour as the sparks on a neutral grey halo. Nothing is uploaded: the file stays in the cache folder and is
+// replaced by the next share.
 public static class ShareCard {
     private const int Width = 1080;
     private static readonly SKColor Paper = SKColor.Parse("#F7F4EA");
@@ -18,6 +19,7 @@ public static class ShareCard {
     private static readonly SKColor Line = SKColor.Parse("#DCDBCF");
     private static readonly SKColor Cream = SKColor.Parse("#FFF3E6");
     private static readonly SKColor GeneralHalo = SKColor.Parse("#E4E9D6");
+    private static readonly SKColor ArtHalo = SKColor.Parse("#EEECE6");   // neutral grey behind the large art
     private static readonly SKColor Shu = SKColor.Parse("#B5473A");
     private static readonly SKColor ShuEdge = SKColor.Parse("#86342A");
     private static readonly SKColor Hinoki = SKColor.Parse("#C9A46A");
@@ -69,6 +71,11 @@ public static class ShareCard {
         SKColor halo = palette?.Background.ToSKColor() ?? GeneralHalo;
         SKColor sparkA = palette?.Goal.ToSKColor() ?? Hinoki;   // the gold-like sparks
         SKColor sparkB = accent;
+        if (faces.Badge != null) {
+            // Around the large art: its gold and frame colour on a neutral halo (design round 2, decision 3).
+            sparkA = Controls.AchievementBadge.ArtGold.ToSKColor();
+            halo = ArtHalo;
+        }
 
         using var surface = SKSurface.Create(new SKImageInfo(Width, spec.Height, SKColorType.Rgba8888, SKAlphaType.Premul));
         var canvas = surface.Canvas;
@@ -240,11 +247,8 @@ public static class ShareCard {
         }
     }
 
-    // The pack achievement's large badge art, when there is one.
+    // The achievement's large badge art, when there is one.
     private static async Task<SKPicture?> BadgeArtAsync(Achievement a) {
-        if (a.Pack == null) {
-            return null;
-        }
         await PackPictures.LoadAsync();
         return PackPictures.BadgeFile(a.Id) is { } file ? await PackPictures.PictureAsync(file) : null;
     }

@@ -6,15 +6,19 @@ using Microsoft.Maui.Controls.Shapes;
 // and a light inner ring around a cream icon; locked, a dashed circle around a muted icon. General badges are
 // shu red (the Goal tokens); a pack's badges take its theme's accent, with the accent at 68 % over black as
 // the edge. The cream icon keeps at least 3 : 1 on every accent, light and dark.
-// The large pack badges (design/packs/assets/packs, badge_<pack>_<type>.svg through tools/make_pack_art.py) show in
-// the large places only, which pass artSize: the detail sheet, the unlock pop-up and (drawn by ShareCard) the share
-// cards. An earned pack achievement with its art there shows the art in place of the drawn badge, artSize pt square
+// The large badges (the packs' badge_<pack>_<type>.svg from design/packs/assets/packs and the general ach_<id>.svg
+// from design/achievements1, through tools/make_pack_art.py) show in the large places only, which pass artSize: the
+// detail sheet, the unlock pop-up and (drawn by ShareCard) the share cards. An earned achievement with its art there
+// shows the art in place of the drawn badge, artSize pt square
 // (sized so the art's widest frame, radius 452 of its 1024, is as wide as the drawn disc; the first-level token is
 // smaller by design: every later frame adds rings around the same token). The list keeps the small
 // drawn badge, and a locked achievement the dashed circle.
 public sealed class AchievementBadge : Grid {
     // The share of the art's square its widest frame takes (radius 452 of 512).
     public const double ArtDisc = 452.0 / 512.0;
+
+    // The gold of the sparks around the large art (design round 2, decision 3).
+    public static readonly Color ArtGold = Color.FromArgb("#D4AA5C");
 
     private readonly double _size;
     private readonly Ellipse _edge = new() { InputTransparent = true };
@@ -82,7 +86,7 @@ public sealed class AchievementBadge : Grid {
         int shown = ++_shown;
         _pictureFile = null;
         SetDrawn(true);
-        if (_picture == null || !earned || achievement.Pack == null) {
+        if (_picture == null || !earned) {
             return;
         }
         if (PackPictures.IsLoaded) {
@@ -116,6 +120,13 @@ public sealed class AchievementBadge : Grid {
             _picture.IsVisible = !drawn;
         }
     }
+
+    // Whether an earned achievement shows its large art (known once PackPictures has loaded its list).
+    public static bool HasArt(Achievement achievement) => PackPictures.IsLoaded && PackPictures.BadgeFile(achievement.Id) != null;
+
+    // The frame colour of the large art: the light accent of the pack's theme, or shu red for a general achievement.
+    // It stays the same in dark mode and with the Kami board style, as the art does.
+    public static Color FrameOf(Achievement achievement) => achievement.Pack?.Theme.Light.Accent ?? Sheet.Res("GoalLight");
 
     // The badge's edge: the accent at 68 % over black.
     public static Color EdgeOf(Color accent) => new(accent.Red * .68f, accent.Green * .68f, accent.Blue * .68f);

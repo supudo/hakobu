@@ -167,7 +167,24 @@ public partial class Store : ContentPage, PageCache.IReopenable {
             stack.Children.Add(row);
         }
 
-        // Three tilted theme tiles in the corner (decoration).
+        var panel = new Grid { Padding = 18 };
+        View content = panel;
+        if (PackArt.Banner(PackCatalog.All[0], new CornerRadius(24, 24, 0, 0), aspect: PackPictures.BannerWidest, maxHeight: 170, artId: "all") is { } banner) {
+            // The bundle's banner across the top of the card, the text and price below it on the green.
+            panel.Children.Add(stack);
+            content = new VerticalStackLayout { Children = { banner, panel } };
+        } else {
+            panel.Children.Add(Tiles());
+            panel.Children.Add(stack);
+        }
+        var frame = new Border { StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 24 }, Content = content };
+        frame.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("CounterPanelLight"), Sheet.Res("CounterPanelDark"));
+        var edge = new Border { StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 24 }, TranslationY = 4, BackgroundColor = Color.FromArgb("#33000000"), InputTransparent = true };
+        return new Grid { Children = { edge, frame } };
+    }
+
+    // Without the bundle's banner: three tilted theme tiles in the corner (decoration).
+    private static View Tiles() {
         var deco = new HorizontalStackLayout { Spacing = 6, Rotation = -8, Opacity = .9, HorizontalOptions = LayoutOptions.End, VerticalOptions = LayoutOptions.Start, Margin = new Thickness(0, -10, -18, 0), InputTransparent = true };
         foreach (var themeId in new[] { "yoru", "hoshi", "niwa" }) {
             var theme = PackThemes.All.First(t => t.Id == themeId);
@@ -177,14 +194,7 @@ public partial class Store : ContentPage, PageCache.IReopenable {
             deco.Children.Add(tile);
         }
         AutomationProperties.SetIsInAccessibleTree(deco, false);
-
-        var panel = new Grid { Padding = 18 };
-        panel.Children.Add(deco);
-        panel.Children.Add(stack);
-        var frame = new Border { StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 24 }, Content = panel };
-        frame.SetAppThemeColor(Border.BackgroundColorProperty, Sheet.Res("CounterPanelLight"), Sheet.Res("CounterPanelDark"));
-        var edge = new Border { StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 24 }, TranslationY = 4, BackgroundColor = Color.FromArgb("#33000000"), InputTransparent = true };
-        return new Grid { Children = { edge, frame } };
+        return deco;
     }
 
     private View Row(LevelPack pack) {
