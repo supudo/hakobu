@@ -7,6 +7,10 @@ namespace Hakobu.Core;
 // A state is the box squares plus the player's area (the smallest square the player can reach, so walks
 // within an area are one state). Pruned: pushes onto dead squares (no goal can be reached from there) and
 // pushes that freeze a 2 × 2 block of boxes and walls with a box off its goal.
+//
+// Reverse mode (a reversed level, GameState.IsReverse): the same search over pulls, to every box on a target with the
+// level's start square (Level.ReturnSquare) in the player's area. Dead squares are worked out for pulls (no target can
+// be reached from there by pulling); there is no freeze rule (a box in a 2 × 2 block can still be pulled out).
 public static class Solver {
     // The full solution in LURD from the current position (walks and pushes), or null.
     public static string? Solve(GameState game, int maxStates = 200_000, CancellationToken cancel = default) {
@@ -20,26 +24,29 @@ public static class Solver {
         sim.Replay(game.Lurd());
         var lurd = new System.Text.StringBuilder();
         foreach (var (box, dir) in pushes) {
-            var walk = sim.PathTo(box.Step(dir.Opposite()));
+            var walk = sim.PathTo(game.IsReverse ? box.Step(dir) : box.Step(dir.Opposite()));
             if (walk == null) {
                 return null; // can't happen: the search only pushes from reachable squares
             }
             foreach (var d in walk) {
-                sim.Move(d);
+                sim.MoveAs(d, false);
                 lurd.Append(d.ToLurd(false));
             }
-            sim.Move(dir);
+            sim.MoveAs(dir, true);
             lurd.Append(dir.ToLurd(true));
         }
         return lurd.ToString();
     }
 
-    // The pushes (box square, direction) of a solution with the fewest pushes, or null.
+    // The pushes (box square, direction) of a solution with the fewest pushes, or null. Reverse mode: the pulls (the box
+    // square and the direction it moves) with the fewest pulls.
     public static List<(Pos Box, Dir Dir)>? SolvePushes(GameState game, int maxStates = 200_000, CancellationToken cancel = default) {
         if (game.IsSolved) {
             return [];
         }
-        var map = new Map(game.Level);
+        var map = MapOf(game.Level);
+        bool reverse = game.IsReverse;
+        int home = reverse ? map.Index(game.Level.ReturnSquare) : -1;
         var start = game.Boxes.Select(map.Index).Order().ToArray();
         if (start.Any(b => map.Dead[b])) {
             return null;
@@ -64,7 +71,7 @@ public static class Solver {
             }
             node.Closed = true;
             nodes[id] = node;
-            if (node.H == 0 && map.AllOnGoals(node.Boxes)) {
+            if (!reverse && node.H == 0 && map.AllOnGoals(node.Boxes)) {
                 return Path(nodes, map, id);
             }
 
@@ -72,6 +79,16 @@ public static class Solver {
                 occupied[b] = true;
             }
             var reach = map.Reach(node.Player, occupied);
+            if (reverse) {
+                if (node.H == 0 && map.AllOnGoals(node.Boxes) && reach[home]) {
+                    return Path(nodes, map, id);
+                }
+                ExpandPulls(nodes, seen, open, map, occupied, reach, id);
+                foreach (int b in node.Boxes) {
+                    occupied[b] = false;
+                }
+                continue;
+            }
             for (int i = 0; i < node.Boxes.Length; i++) {
                 int b = node.Boxes[i];
                 for (int d = 0; d < 4; d++) {
@@ -110,6 +127,58 @@ public static class Solver {
         }
         return null;
     }
+
+    // Reverse mode: every pull from a node. The player stands beside box b on side d (reachable), steps on to the next
+    // square (free), and the box follows into the square the player left. occupied holds the node's boxes.
+    private static void ExpandPulls(List<Node> nodes, Dictionary<string, int> seen, PriorityQueue<int, (int F, int H)> open,
+        Map map, bool[] occupied, bool[] reach, int id) {
+        var node = nodes[id];
+        for (int i = 0; i < node.Boxes.Length; i++) {
+            int b = node.Boxes[i];
+            for (int d = 0; d < 4; d++) {
+                int stand = map.Next[b, d];
+                if (stand < 0 || !reach[stand] || map.Dead[stand]) {
+                    continue;
+                }
+                int to = map.Next[stand, d];
+                if (to < 0 || occupied[to]) {
+                    continue;
+                }
+
+                var boxes = (int[])node.Boxes.Clone();
+                boxes[i] = stand;
+                Array.Sort(boxes);
+                foreach (int x in node.Boxes) {
+                    occupied[x] = false;
+                }
+                int child = AddNode(nodes, seen, map, occupied, boxes, to, id, b * 4 + d, node.G + 1);
+                foreach (int x in node.Boxes) {
+                    occupied[x] = true;
+                }
+                if (child >= 0) {
+                    open.Enqueue(child, (nodes[child].G + nodes[child].H, nodes[child].H));
+                }
+            }
+        }
+    }
+
+    // The squares a box can never leave toward a goal: by pushes, or by pulls toward a target in reverse mode. For the
+    // stuck warning (Deadlocks.StuckBoxes).
+    public static IReadOnlySet<Pos> DeadSquares(Level level) {
+        var map = MapOf(level);
+        var dead = new HashSet<Pos>();
+        for (int i = 0; i < map.Count; i++) {
+            if (map.Dead[i]) {
+                dead.Add(map.Tiles[i]);
+            }
+        }
+        return dead;
+    }
+
+    // Maps are kept per level: a hint after a hint, or the stuck check after every pull, doesn't build one again.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Level, Map> Maps = new();
+
+    private static Map MapOf(Level level) => Maps.GetValue(level, l => new Map(l));
 
     private static int Opposite(int d) => d ^ 1;
 
@@ -189,7 +258,9 @@ public static class Solver {
                 Goal[i] = level.IsGoal(Tiles[i]);
             }
 
-            // Pull boxes back from each goal: a square is live when some goal can be reached from it.
+            // Pull boxes back from each goal: a square is live when some goal can be reached from it. Reverse mode: push
+            // boxes back from each target (a square is live when some target can be reached from it by pulls).
+            bool reverse = level.IsReverse;
             var goals = Enumerable.Range(0, Tiles.Length).Where(i => Goal[i]).ToArray();
             _distance = new int[goals.Length][];
             Dead = Enumerable.Repeat(true, Tiles.Length).ToArray();
@@ -203,8 +274,13 @@ public static class Solver {
                     Dead[b] = false;
                     for (int d = 0; d < 4; d++) {
                         // Pull the box from b one square toward d: the player stands at b+d and steps to b+2d.
+                        // Reverse mode: the box came to b by a pull toward the opposite of d, from b+d, the player
+                        // stepping from b to the square past it (b-d).
                         int to = Next[b, d];
-                        if (to < 0 || Next[to, d] < 0 || dist[to] != int.MaxValue) {
+                        if (to < 0 || dist[to] != int.MaxValue) {
+                            continue;
+                        }
+                        if (reverse ? Next[b, Opposite(d)] < 0 : Next[to, d] < 0) {
                             continue;
                         }
                         dist[to] = dist[b] + 1;

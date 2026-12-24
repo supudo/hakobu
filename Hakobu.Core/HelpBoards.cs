@@ -8,9 +8,10 @@ public enum HelpBoardEnd {
 
 // A tiny level for a How to play page, with a scripted line of play in LURD notation (lower case a step, upper case a
 // push). The app's Help pages draw it with BoardView and play the script on a loop; HelpTests checks that each script
-// does what its page says.
-public sealed record HelpBoard(string Id, string Map, string Script, HelpBoardEnd End) {
-    public Level Level => LevelParser.ParseXsb(Map)[0];
+// does what its page says. A reverse mode board (ReverseOf, the normal level's solution) is the map's level reversed,
+// and its script's upper case letters are pulls.
+public sealed record HelpBoard(string Id, string Map, string Script, HelpBoardEnd End, string? ReverseOf = null) {
+    public Level Level => ReverseOf == null ? LevelParser.ParseXsb(Map)[0] : LevelParser.ParseXsb(Map)[0].Reversed(ReverseOf)!;
 }
 
 public static class HelpBoards {
@@ -50,5 +51,15 @@ public static class HelpBoards {
         ######
         """, "dRR", HelpBoardEnd.Solved);
 
-    public static IReadOnlyList<HelpBoard> All { get; } = [Goal, Moving, Stuck, Stars];
+    // Reverse mode: the box starts on its goal with the mascot beside it; grab, step away twice, and the box is on its
+    // target with the way back to the start square open.
+    public static readonly HelpBoard Reverse = new("reverse", """
+        ######
+        #    #
+        #@$ .#
+        #    #
+        ######
+        """, "LL", HelpBoardEnd.Solved, ReverseOf: "RR");
+
+    public static IReadOnlyList<HelpBoard> All { get; } = [Goal, Moving, Stuck, Stars, Reverse];
 }

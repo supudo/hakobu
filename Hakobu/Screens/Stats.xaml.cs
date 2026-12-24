@@ -86,7 +86,9 @@ public partial class Stats : ContentPage, PageCache.IReopenable {
         var history = DailyPuzzle.History();
         var today = DailyPuzzle.Today;
         var inputs = await Task.Run(() => packs.Select((p, i) => Count(p, owned[i])).ToList());
-        return StatsSummary.Make(inputs, counters, history, today);
+        // Reverse mode: levels of the owned packs solved in reverse (only the quiet line on Levels solved).
+        int reverse = await Task.Run(() => packs.Where((p, i) => owned[i]).Sum(Progress.ReverseSolvedCount));
+        return StatsSummary.Make(inputs, counters, history, today, reverse);
     }
 
     private static StatsPackInput Count(LevelPack pack, bool owned) {
@@ -272,7 +274,9 @@ public partial class Stats : ContentPage, PageCache.IReopenable {
             string sinceSpoken = s.Since is { } d ? string.Format(AppLanguages.Stats_SinceA11yFormat, d.ToString(AppLanguages.Stats_SinceA11yDateFormat, culture)) : "";
 
             string of = string.Format(AppLanguages.Stats_OfFormat, N(s.Levels));
-            _cards[0].Show(AppLanguages.Stats_LevelsSolved, N(s.Solved), of, spoken: $"{N(s.Solved)} {of}");
+            _cards[0].Show(AppLanguages.Stats_LevelsSolved, N(s.Solved), of, spoken: $"{N(s.Solved)} {of}",
+                extra: s.ShowReverse ? string.Format(AppLanguages.Reverse_StatsLineFormat, N(s.ReverseSolved)) : null,
+                extraSpoken: s.ShowReverse ? string.Format(AppLanguages.Reverse_StatsLineA11yFormat, N(s.ReverseSolved)) : null);
             _cards[1].Show(AppLanguages.Stats_FewestPushes, N(s.Fewest), string.Format(AppLanguages.Stats_FewestShareFormat, s.FewestPercent));
             _cards[2].Show(AppLanguages.Stats_Daily, N(s.DailySolved), string.Format(AppLanguages.Daily_PartsFormat,
                 s.DailySolved == 1 ? AppLanguages.Stats_DaySolved : AppLanguages.Stats_DaysSolved,
@@ -374,7 +378,9 @@ public partial class Stats : ContentPage, PageCache.IReopenable {
         public View View => _face;
 
         // spoken: what a screen reader says for the number and the small line, when the two shown texts don't read well.
-        public void Show(string caption, string number, string sub, string? extra = null, string since = "", string sinceSpoken = "", string? spoken = null) {
+        // extraSpoken: what the screen reader says for the extra line, when it differs.
+        public void Show(string caption, string number, string sub, string? extra = null, string since = "", string sinceSpoken = "", string? spoken = null,
+            string? extraSpoken = null) {
             _caption.Text = caption.ToUpperInvariant();
             _number.Text = number;
             _sub.Text = sub;
@@ -387,7 +393,7 @@ public partial class Stats : ContentPage, PageCache.IReopenable {
             string value = spoken ?? (sub.Length > 0 ? string.Format(AppLanguages.Stats_CardValueA11yFormat, number, sub) : number);
             string text = string.Format(AppLanguages.Stats_CardA11yFormat, caption, value);
             if (!string.IsNullOrEmpty(extra)) {
-                text += $". {extra}";
+                text += $". {extraSpoken ?? extra}";
             }
             if (since.Length > 0) {
                 text += $". {sinceSpoken}";

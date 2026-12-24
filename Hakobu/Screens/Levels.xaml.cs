@@ -27,6 +27,10 @@ public partial class Levels : ContentPage {
     private readonly List<View> _pendingStars = [];
     private readonly Action _pulseStars;
     private int? _lockedLink;   // a locked level a link asked for: explained once the page is shown
+    private int? _reverseSolved;  // a level just solved in reverse: selected on the next appearance, its stars stamp in
+
+    // Back from a reverse solve (Play.Reverse.cs): that level stays selected and its Reverse row's stars stamp in.
+    public void ShowReverseSolved(int index) => _reverseSolved = index;
 
     // A link opened a locked level (Navigation/DeepLinks): the page says why on its next appearance.
     public void ExplainLocked(int index) => _lockedLink = index;
@@ -44,6 +48,7 @@ public partial class Levels : ContentPage {
         UnlockNote.Text = AppLanguages.Levels_UnlockNote;
         BestCaption.Text = AppLanguages.Levels_YourBest;
         FewestCaption.Text = AppLanguages.Levels_Fewest;
+        ReverseCaption.Text = AppLanguages.Reverse_RowLabel;
 
         var back = new SvgIcon { Source = "ic_back", HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
         back.SetAppThemeColor(SvgIcon.ColorProperty, Sheet.Res("SecondaryButtonIconLight"), Sheet.Res("SecondaryButtonIconDark"));
@@ -116,9 +121,14 @@ public partial class Levels : ContentPage {
     private async Task ShowAsync() {
         await Task.WhenAll(Art.LoadAsync(), PackArt.PrepareAsync(new[] { _pack.Info }, "banner"));
         ShowBanner();
-        _selected = Progress.NextLevel(_pack);
+        int? stamp = _reverseSolved;
+        _reverseSolved = null;
+        _selected = stamp ?? Progress.NextLevel(_pack);
         Refresh();
         Art.Redraw(this);
+        if (stamp != null) {
+            StampReverseStars();
+        }
         GridSkeleton.End();
         await GridScroll.ScrollToAsync(_tiles[_selected], ScrollToPosition.Center, false);
         if (_lockedLink is int locked) {
@@ -382,15 +392,105 @@ public partial class Levels : ContentPage {
             ? Counts.Pushes(fewest)
             : (_filling ? "…" : "—");
 
+        // Reverse mode: only for a solved level (never an unsolved one, so never today's unsolved daily puzzle).
+        bool reverse = Progress.CanReverse(_pack, i);
+        UpdateReverseRow(i, reverse);
+
         string label = inProgress ? AppLanguages.Pause_Resume : best != null ? AppLanguages.Common_Replay : AppLanguages.Common_Play;
-        if (_buttonKey == $"{i},{label}" && PlayHost.Content != null) {
+        string key = $"{i},{label},{reverse},{TextScale.Large}";
+        if (_buttonKey == key && PlayHost.Content != null) {
             return;
         }
-        _buttonKey = $"{i},{label}";
+        _buttonKey = key;
         var button = Sheet.PrimaryButton(label, "ic_play", () => Navigation.PushAsync(PageCache.PlayFor(_pack, i, Navigation, fresh: !inProgress)));
         button.Description = $"{label}, {string.Format(AppLanguages.Play_LevelFormat, i + 1)}";
-        PlayHost.Content = button;
+        if (!reverse) {
+            PlayHost.Content = button;
+        } else {
+            // Reverse: the secondary button beside the normal one (under it with large text). It resumes a saved
+            // reverse game of this level.
+            var reverseButton = ReverseButton(() => {
+                bool resume = Progress.ReverseSaved(_pack.Id) is { } saved && saved.Index == i && saved.Moves.Length > 0;
+                return Navigation.PushAsync(PageCache.PlayFor(_pack, i, Navigation, fresh: !resume, reverse: true));
+            });
+            reverseButton.Description = $"{AppLanguages.Reverse_PlayButtonA11y}, {string.Format(AppLanguages.Play_LevelFormat, i + 1)}";
+            var row = new Grid { ColumnSpacing = 10, RowSpacing = 10 };
+            if (TextScale.Large) {
+                row.RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto)];
+                row.Add(button, 0, 0);
+                row.Add(reverseButton, 0, 1);
+            } else {
+                row.ColumnDefinitions = [new(new GridLength(4, GridUnitType.Star)), new(new GridLength(3, GridUnitType.Star))];
+                row.Add(button, 0, 0);
+                row.Add(reverseButton, 1, 0);
+            }
+            PlayHost.Content = row;
+        }
         Art.Redraw(DetailHost);
+    }
+
+    // The secondary Reverse button (56 pt, as the primary one).
+    private static PieceButton ReverseButton(Func<Task> action) {
+        var icon = new SvgIcon { Source = "ic_reverse", VerticalOptions = LayoutOptions.Center };
+        Sheet.Themed(icon, SvgIcon.ColorProperty, "SecondaryButtonIcon");
+        var label = new Label {
+            Text = AppLanguages.Reverse_PlayButton,
+            FontFamily = "RoundedExtraBold",
+            FontSize = 18,
+            VerticalOptions = LayoutOptions.Center,
+            LineBreakMode = LineBreakMode.TailTruncation,
+        }.Capped(1.3);
+        Sheet.Themed(label, Label.TextColorProperty, "SecondaryButtonIcon");
+        var content = new HorizontalStackLayout { Spacing = 8, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center, Children = { icon, label } };
+        var button = new PieceButton(content, 20, 4) { HeightRequest = 56 };
+        Sheet.StyleSecondary(button);
+        button.Activated += async (_, _) => await action();
+        return button;
+    }
+
+    // The dashed Reverse row: the best pulls with the reverse stars, or "Not played yet".
+    private void UpdateReverseRow(int index, bool shown) {
+        ReverseRow.IsVisible = shown;
+        if (!shown) {
+            return;
+        }
+        var best = Progress.ReverseBest(_pack.Id, index);
+        ReverseStars.Children.Clear();
+        if (best == null) {
+            ReverseValue.Text = AppLanguages.Reverse_RowNone;
+            ReverseValue.FontFamily = "Atkinson";
+            SemanticProperties.SetDescription(ReverseRow, AppLanguages.Reverse_RowNoneA11y);
+            return;
+        }
+        int stars = Progress.ReverseStars(_pack, index);
+        ReverseValue.Text = Counts.Pulls(best.Pushes);
+        ReverseValue.FontFamily = "AtkinsonBold";
+        for (int s = 0; s < GameRules.StarsForFewestPushes; s++) {
+            bool filled = s < stars;
+            var star = new SvgIcon { Source = "ic_star", WidthRequest = 12, HeightRequest = 12, Opacity = filled ? 1 : .3 };
+            Sheet.Themed(star, SvgIcon.ColorProperty, filled ? "Goal" : "TextMuted");
+            ReverseStars.Children.Add(star);
+        }
+        SemanticProperties.SetDescription(ReverseRow, string.Format(AppLanguages.Reverse_RowA11yFormat, Counts.Pulls(best.Pushes), stars, GameRules.StarsForFewestPushes));
+    }
+
+    // The Reverse row's stars stamp in (450 ms), one after the other; with reduce motion they fade in.
+    private void StampReverseStars() {
+        int n = 0;
+        foreach (var star in ReverseStars.Children.OfType<VisualElement>()) {
+            double opacity = star.Opacity;
+            star.Opacity = 0;
+            if (AppSettings.MotionReduced) {
+                _ = star.FadeToAsync(opacity, HakobuDurations.ReducedMotionFade);
+                continue;
+            }
+            star.Scale = 1.6;
+            uint delay = (uint)(120 * n++);
+            Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(delay), () => {
+                _ = star.FadeToAsync(opacity, 150);
+                _ = star.ScaleToAsync(1, HakobuDurations.ReverseStarStamp, HakobuEasing.Settle);
+            });
+        }
     }
 
     // Moves in a saved LURD string (every letter is one move).

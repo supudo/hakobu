@@ -145,4 +145,16 @@ public class StatsSummaryTests {
         var s = StatsSummary.Make([Free("hajime", 40)], NoCounters with { DaysPlayed = 2 }, new DailyHistory(), Today);
         Assert.False(s.IsNew);
     }
+
+    [Fact]
+    public void ReverseSolves_ShowOnlyWhenThereAreSome() {
+        var none = StatsSummary.Make([Free("hajime", 40, solved: 5)], NoCounters, new DailyHistory(), Today);
+        Assert.Equal(0, none.ReverseSolved);
+        Assert.False(none.ShowReverse);
+
+        var some = StatsSummary.Make([Free("hajime", 40, solved: 5)], NoCounters, new DailyHistory(), Today, reverseSolved: 3);
+        Assert.Equal(3, some.ReverseSolved);
+        Assert.True(some.ShowReverse);
+        Assert.Equal(5, some.Solved);   // reverse solves are not counted as levels solved
+    }
 }

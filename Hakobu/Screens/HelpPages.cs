@@ -10,7 +10,7 @@ using Microsoft.Maui.Controls.Shapes;
 // translated with the rest of the app. Numbers are never typed into it: named placeholders such as {unlock} are filled
 // from Hakobu.Core/HelpFacts (the game's rules) and from the app at run time (the free pack, the controls that are on, the
 // game service). HelpTests guards both languages.
-// Four topics show an example board (Hakobu.Core/HelpBoards) drawn with BoardView in the free packs' board style: it plays
+// Five topics show an example board (Hakobu.Core/HelpBoards) drawn with BoardView in the free packs' board style: it plays
 // its script on a loop, "Try it" lets the player push the box with arrows, and with reduce motion the board shows the end
 // position and steps through one move per tap. The screen reader reads the example's description, not every move.
 public static class HelpPages {
@@ -23,6 +23,7 @@ public static class HelpPages {
         new("ic_warn", "Stuck", HelpBoards.Stuck),
         new("ic_hint", "Hints", null),
         new("ic_star", "Stars", HelpBoards.Stars),
+        new("ic_reverse", "Reverse", HelpBoards.Reverse),
         new("ic_grid", "Packs", null),
         new("ic_clock", "Progress", null),
         new("ic_trophy", "Achievements", null),
@@ -54,6 +55,9 @@ public static class HelpPages {
         if (topic.Board is { } board) {
             var theme = PackThemes.Get(AppSettings.BoardStyle);
             await Art.LoadAsync(theme.Id);
+            if (board.Level.IsReverse) {
+                await Art.LoadReverseAsync(theme.Id);
+            }
             parts.Add(new Example(sheet, board, theme, Text(topic, "Example")));
         }
         parts.Add(Sheet.PrimaryButton(AppLanguages.Common_Ok, null, back));
@@ -169,7 +173,7 @@ public static class HelpPages {
                     Reset();
                     await Task.Delay(900, cancel);
                     foreach (char c in _board.Script) {
-                        await MoveAsync(Lurd(c));
+                        await MoveAsync(Lurd(c), char.IsUpper(c));
                         await Task.Delay(320, cancel);
                     }
                     await Task.Delay(1800, cancel);
@@ -190,7 +194,8 @@ public static class HelpPages {
                 Reset();
                 return;
             }
-            await MoveAsync(Lurd(_board.Script[_step++]));
+            char next = _board.Script[_step++];
+            await MoveAsync(Lurd(next), char.IsUpper(next));
         }
 
         // The player pushes the box with the arrows.
@@ -229,19 +234,22 @@ public static class HelpPages {
             _game.Replay(_board.Script);
             _step = _board.Script.Length;
             _view.Load(_game);
-            _view.StuckBoxes = _game.CornerDeadlocks().ToHashSet();
+            _view.StuckBoxes = _game.StuckBoxes().ToHashSet();
         }
 
-        private async Task MoveAsync(Dir dir) {
+        // pull: a reverse mode board's pull (grab the box behind, step away). Trying a reverse board with the arrows, a
+        // step away from a box beside the player pulls it.
+        private async Task MoveAsync(Dir dir, bool? pull = null) {
             if (_busy || _game.IsSolved) {
                 return;
             }
             _busy = true;
             try {
-                var result = _game.Move(dir);
+                var result = !_game.IsReverse ? _game.Move(dir)
+                    : _game.MoveAs(dir, pull ?? _game.HasBox(_game.Player.Step(dir.Opposite())));
                 await _view.AnimateAsync(result);
-                if (result.Kind == MoveKind.Push) {
-                    _view.StuckBoxes = _game.CornerDeadlocks().ToHashSet();
+                if (result.Kind is MoveKind.Push or MoveKind.Pull) {
+                    _view.StuckBoxes = _game.StuckBoxes().ToHashSet();
                 }
                 if (result.Solved) {
                     await _view.AnimateSolvedAsync();

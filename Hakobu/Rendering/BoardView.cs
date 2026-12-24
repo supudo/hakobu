@@ -35,6 +35,9 @@ public sealed class BoardView : SKCanvasView {
     public PushHint? Hint { get; private set; }
     private IReadOnlyList<Pos> _hintDots = [];
     public IReadOnlySet<int> StuckBoxes { get => _stuck; set { _stuck = value; Redraw(); } }
+    // Reverse mode, tap to pull: the squares the selected box can be pulled to.
+    public IReadOnlyCollection<Pos> PullDots { get => _pullDots; set { _pullDots = value; Redraw(); } }
+    private IReadOnlyCollection<Pos> _pullDots = [];
 
     private GameState? _game;
     private int? _selectedBox;
@@ -57,13 +60,23 @@ public sealed class BoardView : SKCanvasView {
     private bool _paused;
 
     // ---- Player visual state ----
-    private enum PlayerMode { None, Walk, Push, Undo, Blocked, Fade }
+    private enum PlayerMode { None, Walk, Push, Pull, Undo, Blocked, Fade }
     private PlayerMode _pMode;
     private Pos _pFrom, _pTo;
     private double _pStart, _pDur;
     private Dir _facing = Dir.Down;
     private double _solvedAt = -1;
     private double _idleEpoch;
+    private Dir _nudge = Dir.Down;   // a blocked step's direction (a blocked pull nudges away from the box it faces)
+
+    // ---- Reverse mode: the grab and the start square ----
+    private int _grabbed = -1;
+    private double _grabStart = -1;
+    private int _grabOutBox = -1;
+    private double _grabOutStart = -1;
+    private enum StartLook { Quiet, Ready, Blocked }
+    private StartLook _startLook, _startPrev;
+    private double _startChange = -1;
 
     // ---- Box visual state ----
     private sealed class BoxVisual {
@@ -126,8 +139,41 @@ public sealed class BoardView : SKCanvasView {
         _hintDots = [];
         _boxes = _game.Boxes.Select(b => new BoxVisual { From = b, To = b, OnGoal = _game.Level.IsGoal(b) }).ToArray();
         _stuck = new HashSet<int>();
+        _pullDots = [];
+        _grabbed = _game.Grabbed;
+        _grabStart = _grabOutStart = -1;
+        _grabOutBox = -1;
+        _startLook = _startPrev = LookOfStart();
+        _startChange = -1;
         Redraw();
     }
+
+    // Reverse mode: shows the game's grab (the outline fades in, or out when let go).
+    public void UpdateGrab() {
+        if (_game == null) {
+            return;
+        }
+        int g = _game.Grabbed;
+        if (g == _grabbed) {
+            return;
+        }
+        double now = Now;
+        if (_grabbed >= 0 && !ReduceMotion) {
+            _grabOutBox = _grabbed;
+            _grabOutStart = now;
+        }
+        _grabbed = g;
+        _grabStart = now;
+        if (g >= 0) {
+            _facing = _game.Facing;
+            _idleEpoch = now;
+        }
+        Redraw();
+    }
+
+    private StartLook LookOfStart() =>
+        _game is not { IsReverse: true } || !_game.AllBoxesHome ? StartLook.Quiet
+        : _game.ReturnReachable ? StartLook.Ready : StartLook.Blocked;
 
     public void SetHint(PushHint? hint, IReadOnlyList<Dir>? walk) {
         Hint = hint;
@@ -148,10 +194,12 @@ public sealed class BoardView : SKCanvasView {
         }
 
         double now = Now;
-        _facing = r.Dir;
+        _facing = _game.IsReverse ? _game.Facing : r.Dir;
+        _nudge = r.Dir;
         _idleEpoch = now;
         Hint = null;
         _hintDots = [];
+        UpdateGrab();
 
         if (r.Kind == MoveKind.Restore) {
             Sync();   // a whole position (a restart undone or redone): no animation
@@ -176,10 +224,17 @@ public sealed class BoardView : SKCanvasView {
                 return Task.CompletedTask;
             }
             StartPlayer(PlayerMode.Undo, r.From, r.To, now, HakobuDurations.Undo);
+            bool pullUndo = r.Kind == MoveKind.Pull;
+            if (pullUndo) {
+                // The box slides back first, then the player.
+                _pStart = now + HakobuDurations.UndoPullLag;
+                _pDur = HakobuDurations.Undo - HakobuDurations.UndoPullLag;
+            }
             if (r.BoxIndex is int bi) {
                 var b = _boxes[bi];
                 b.From = r.BoxFrom!.Value; b.To = r.BoxTo!.Value;
-                b.MoveStart = now; b.MoveDur = HakobuDurations.Undo; b.MoveEase = HakobuEasing.EaseOut; b.Fade = false;
+                b.MoveStart = now; b.MoveDur = pullUndo ? HakobuDurations.Undo - HakobuDurations.UndoPullLag : HakobuDurations.Undo;
+                b.MoveEase = HakobuEasing.EaseOut; b.Fade = false;
                 b.SettleStart = b.PressStart = b.RingStart = b.GlowStart = -1;
                 SetGoal(b, _game.Level.IsGoal(b.To), now, fadeMs: HakobuDurations.Undo);
             }
@@ -195,7 +250,8 @@ public sealed class BoardView : SKCanvasView {
             return Task.Delay((int)HakobuDurations.Walk);
         }
 
-        // Push
+        // Push, or a pull in reverse mode (the player steps back facing the box, which follows)
+        bool pull = r.Kind == MoveKind.Pull;
         var box = _boxes[r.BoxIndex!.Value];
         box.From = r.BoxFrom!.Value;
         box.To = r.BoxTo!.Value;
@@ -208,7 +264,7 @@ public sealed class BoardView : SKCanvasView {
             box.OnGoal = onGoal; box.GoalFadeStart = -1;   // colour change only
             return Task.Delay((int)HakobuDurations.ReducedPushFade);
         }
-        StartPlayer(PlayerMode.Push, r.From, r.To, now, HakobuDurations.Push);
+        StartPlayer(pull ? PlayerMode.Pull : PlayerMode.Push, r.From, r.To, now, HakobuDurations.Push);
         box.MoveStart = now + HakobuDurations.BoxDelay;
         box.MoveDur = HakobuDurations.Push;
         box.MoveEase = HakobuEasing.BoxTravel;
@@ -229,6 +285,12 @@ public sealed class BoardView : SKCanvasView {
     public Task AnimateSolvedAsync() {
         double now = Now;
         _solvedAt = now;
+        // Reverse mode: the grab ends with the solve.
+        if (_grabbed >= 0) {
+            _grabOutBox = ReduceMotion ? -1 : _grabbed;
+            _grabOutStart = now;
+            _grabbed = -1;
+        }
         for (int i = 0; i < _boxes.Length; i++) {
             _boxes[i].GlowStart = ReduceMotion ? now : now + HakobuDurations.SolvedGlowDelay + HakobuDurations.SolvedGlowStagger * i;
         }
@@ -293,6 +355,14 @@ public sealed class BoardView : SKCanvasView {
         }
 
         if (_solvedAt >= 0 && now < _solvedAt + HakobuDurations.SolvedHopDelay + HakobuDurations.SolvedHop + 200) {
+            return true;
+        }
+
+        if ((_grabStart >= 0 && now < _grabStart + HakobuDurations.ReducedGrab) || (_grabOutStart >= 0 && now < _grabOutStart + HakobuDurations.LetGo)) {
+            return true;
+        }
+
+        if (_startChange >= 0 && now < _startChange + HakobuDurations.StartReady) {
             return true;
         }
 
@@ -390,8 +460,11 @@ public sealed class BoardView : SKCanvasView {
         _staticLayer ??= BuildStaticLayer();
         canvas.DrawPicture(_staticLayer);
 
+        DrawStart(canvas, now);
         DrawHintBelow(canvas);
+        DrawPullDots(canvas);
         DrawBoxes(canvas, now);
+        DrawRope(canvas, now);
         DrawPlayer(canvas, now);
         DrawHintAbove(canvas);
         DrawCue(canvas, now);
@@ -462,6 +535,29 @@ public sealed class BoardView : SKCanvasView {
         }
     }
 
+    // Reverse mode's tiles of one theme (targets, the start square, the grab), loaded when a reverse game opens.
+    public static IEnumerable<string> ReverseTilePaths(string theme) {
+        foreach (var mode in new[] { "light", "dark" }) {
+            foreach (var name in new[] { "target", "target_on", "box_on_target", "start", "start_ready", "start_blocked", "grab", "grab_rope" }) {
+                yield return $"Art/tiles/{theme}_{mode}_rev_{name}.svg";
+            }
+        }
+    }
+
+    // Reverse mode's target colour per theme (design/reverse-mode tokens: revTarget), for the landing ring.
+    private static SKColor ReverseTarget(string theme, bool dark) => SKColor.Parse((theme, dark) switch {
+        ("kami", false) => "#26262A",
+        ("kami", true) => "#D8D3C7",
+        ("niwa", false) => "#5A3E2B",
+        ("niwa", true) => "#CDB98A",
+        ("hoshi", false) => "#2B2F5C",
+        ("hoshi", true) => "#AEB8E6",
+        ("yoru", false) => "#6A3DF0",
+        ("yoru", true) => "#4FF0FF",
+        (_, true) => "#9AA6C8",
+        _ => "#2B3A55",
+    });
+
     // The other SVG files the board draws (mascot poses, the can't-go cue), for SvgCache.PreloadAsync.
     public static IEnumerable<string> ArtPaths() {
         foreach (var mode in new[] { "light", "dark" }) {
@@ -492,8 +588,10 @@ public sealed class BoardView : SKCanvasView {
         using var rec = new SKPictureRecorder();
         var canvas = rec.BeginRecording(new SKRect(0, 0, _lastSize.Width, _lastSize.Height));
         int px = (int)_tile;
+        // Reverse mode: the goals are not drawn; the level's goals are the targets (corner brackets).
         DrawGround(canvas, level, _tile, _ox, _oy, Dark,
-            Img(TilePath("floor_a"), px), Img(TilePath("floor_b"), px), Img(TilePath("wall"), px), Img(TilePath("goal"), px));
+            Img(TilePath("floor_a"), px), Img(TilePath("floor_b"), px), Img(TilePath("wall"), px),
+            Img(TilePath(level.IsReverse ? "rev_target" : "goal"), px));
         return rec.EndRecording();
     }
 
@@ -533,9 +631,12 @@ public sealed class BoardView : SKCanvasView {
     private void DrawBoxes(SKCanvas canvas, double now) {
         int px = (int)_tile;
         var boxImg = Img(TilePath("box"), px);
-        var goalImg = Img(TilePath("box_on_goal"), px);
+        bool reverse = _game!.IsReverse;
+        // Reverse mode: a box keeps its wood; on a target the brackets close in over it.
+        var goalImg = Img(TilePath(reverse ? "rev_target_on" : "box_on_goal"), px);
+        var grabImg = reverse ? Img(TilePath("rev_grab"), px) : null;
         var pal = Theme.For(Dark ? AppTheme.Dark : AppTheme.Light);
-        var goalColor = pal.Goal.ToSKColor();
+        var goalColor = reverse ? ReverseTarget(Theme.Id, Dark) : pal.Goal.ToSKColor();
         float u = _density;
 
         for (int i = 0; i < _boxes.Length; i++) {
@@ -582,12 +683,28 @@ public sealed class BoardView : SKCanvasView {
             // Box art: transform origin at the bottom centre (50% 100%).
             var origin = new SKPoint(rect.MidX, rect.Top + rect.Height * (59.5f / 64f));
             using (Apply(canvas, tf, origin, out var paint)) {
-                if (mix < 1 && boxImg != null) {
-                    DrawImage(canvas, boxImg, rect, paint, tf.Alpha * (1 - mix));
+                if (reverse) {
+                    if (boxImg != null) {
+                        DrawImage(canvas, boxImg, rect, paint, tf.Alpha);
+                    }
+                    if (mix > 0 && goalImg != null) {
+                        // The brackets close in from 112% (none of that with reduce motion: they only darken).
+                        float s = ReduceMotion ? 1 : Motion.Lerp(1.12f, 1, mix);
+                        var bracket = SKRect.Create(rect.MidX - rect.Width * s / 2, rect.MidY - rect.Height * s / 2, rect.Width * s, rect.Height * s);
+                        DrawImage(canvas, goalImg, bracket, paint, tf.Alpha * mix);
+                    }
+                } else {
+                    if (mix < 1 && boxImg != null) {
+                        DrawImage(canvas, boxImg, rect, paint, tf.Alpha * (1 - mix));
+                    }
+
+                    if (mix > 0 && goalImg != null) {
+                        DrawImage(canvas, goalImg, rect, paint, tf.Alpha * mix);
+                    }
                 }
 
-                if (mix > 0 && goalImg != null) {
-                    DrawImage(canvas, goalImg, rect, paint, tf.Alpha * mix);
+                if (grabImg != null && GrabAlpha(i, now) is float ga and > 0) {
+                    DrawImage(canvas, grabImg, rect, paint, tf.Alpha * ga);
                 }
 
                 if (_stuck.Contains(i)) {
@@ -597,7 +714,11 @@ public sealed class BoardView : SKCanvasView {
 
             // One ring spreads from a box that lands on a goal (and from each box when the level is solved).
             if (Motion.Running(now, b.RingStart, HakobuDurations.GoalRing)) {
-                DrawRing(canvas, rect, Motion.Progress(now, b.RingStart, HakobuDurations.GoalRing), goalColor, 1.85f, .85f);
+                if (reverse) {
+                    DrawRing(canvas, rect, Motion.Progress(now, b.RingStart, HakobuDurations.TargetRing), goalColor, 1.5f, .35f);
+                } else {
+                    DrawRing(canvas, rect, Motion.Progress(now, b.RingStart, HakobuDurations.GoalRing), goalColor, 1.85f, .85f);
+                }
             }
 
             if (!ReduceMotion && b.GlowStart >= 0 && Motion.Running(now, b.GlowStart, HakobuDurations.SolvedGlow)) {
@@ -608,6 +729,119 @@ public sealed class BoardView : SKCanvasView {
                 DrawSelection(canvas, rect, pal.Accent.ToSKColor(), dashed: false);
             }
         }
+    }
+
+    // Reverse mode: how much of the grab outline shows on box i (fading in after a grab, out after letting go).
+    private float GrabAlpha(int i, double now) {
+        if (i == _grabbed) {
+            double dur = ReduceMotion ? HakobuDurations.ReducedGrab : HakobuDurations.Grab;
+            return _grabStart < 0 ? 1 : (float)HakobuEasing.Settle.Ease(Motion.Progress(now, _grabStart, dur));
+        }
+        if (i == _grabOutBox && Motion.Running(now, _grabOutStart, HakobuDurations.LetGo)) {
+            return 1 - (float)HakobuEasing.EaseOut.Ease(Motion.Progress(now, _grabOutStart, HakobuDurations.LetGo));
+        }
+        return 0;
+    }
+
+    // Reverse mode: the rope on the edge between the grabbed box and the player, drawn out from the player.
+    private void DrawRope(SKCanvas canvas, double now) {
+        if (_game is not { IsReverse: true } || _grabbed < 0 || _grabbed >= _boxes.Length) {
+            return;
+        }
+        var img = Img(TilePath("rev_grab_rope"), (int)_tile);
+        if (img == null) {
+            return;
+        }
+        var (bc, br) = BoxPos(_boxes[_grabbed], now);
+        var (pc, pr) = PlayerPos(now);
+        float mc = (bc + pc) / 2, mr = (br + pr) / 2;
+        var rect = TileRect(mc, mr);
+        bool vertical = Math.Abs(br - pr) > Math.Abs(bc - pc);
+        float grow = GrabAlpha(_grabbed, now);
+        canvas.Save();
+        canvas.Translate(rect.MidX, rect.MidY);
+        if (vertical) {
+            canvas.RotateDegrees(90);
+        }
+        // From the player: scaleX 0 → 1 on the player's side.
+        float side = vertical ? Math.Sign(pr - br) : Math.Sign(pc - bc);
+        if (!ReduceMotion && grow < 1) {
+            canvas.Translate(side * _tile * .17f * (1 - grow), 0);
+            canvas.Scale(Math.Max(.01f, grow), 1);
+        }
+        canvas.Translate(-rect.MidX, -rect.MidY);
+        using var paint = new SKPaint { IsAntialias = true };
+        DrawImage(canvas, img, rect, paint, ReduceMotion ? grow : 1);
+        canvas.Restore();
+    }
+
+    // Reverse mode: the start square, quiet, ready (the level is solved) or shut off (every box home, no way back).
+    private void DrawStart(SKCanvas canvas, double now) {
+        if (_game is not { IsReverse: true }) {
+            return;
+        }
+        var look = LookOfStart();
+        if (look != _startLook) {
+            _startPrev = _startLook;
+            _startLook = look;
+            _startChange = now;
+            Redraw();
+        }
+        var p = _game.Level.ReturnSquare;
+        var rect = TileRect(p.C, p.R);
+        int px = (int)_tile;
+        string Name(StartLook l) => l switch { StartLook.Ready => "rev_start_ready", StartLook.Blocked => "rev_start_blocked", _ => "rev_start" };
+        var sampling = new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None);
+        double t = _startChange < 0 ? 1 : HakobuEasing.Settle.Ease(Motion.Progress(now, _startChange, HakobuDurations.StartReady));
+        using var paint = new SKPaint { IsAntialias = true };
+        if (t < 1 && Img(TilePath(Name(_startPrev)), px) is { } prev) {
+            paint.Color = SKColors.White.WithAlpha((byte)(255 * (1 - t)));
+            canvas.DrawImage(prev, rect, sampling, paint);
+        }
+        if (Img(TilePath(Name(_startLook)), px) is { } img) {
+            // The ready disc scales in from 80% (colour only with reduce motion).
+            float s = _startLook == StartLook.Ready && !ReduceMotion ? Motion.Lerp(.8f, 1, (float)t) : 1;
+            var r = SKRect.Create(rect.MidX - rect.Width * s / 2, rect.MidY - rect.Height * s / 2, rect.Width * s, rect.Height * s);
+            paint.Color = SKColors.White.WithAlpha((byte)(255 * t));
+            canvas.DrawImage(img, r, sampling, paint);
+        }
+    }
+
+    // Reverse mode, tap to pull: a dot on each square the selected box can be pulled to.
+    private void DrawPullDots(SKCanvas canvas) {
+        if (_pullDots.Count == 0) {
+            return;
+        }
+        var accent = Theme.For(Dark ? AppTheme.Dark : AppTheme.Light).Accent.ToSKColor();
+        using var dot = new SKPaint { IsAntialias = true, Color = accent.WithAlpha(200) };
+        foreach (var p in _pullDots) {
+            var r = TileRect(p.C, p.R);
+            canvas.DrawCircle(r.MidX, r.MidY, _tile * .09f, dot);
+        }
+    }
+
+    // Where a box is drawn now (column, row), while it slides.
+    private static (float Col, float Row) BoxPos(BoxVisual b, double now) {
+        if (b.MoveStart >= 0 && !b.Fade) {
+            double t = b.MoveEase.Ease(Motion.Progress(now, b.MoveStart, b.MoveDur));
+            return (Motion.Lerp(b.From.C, b.To.C, t), Motion.Lerp(b.From.R, b.To.R, t));
+        }
+        return (b.To.C, b.To.R);
+    }
+
+    // Where the player is drawn now (column, row), while it moves.
+    private (float Col, float Row) PlayerPos(double now) {
+        if (_pMode == PlayerMode.None || now >= _pStart + _pDur) {
+            return (_pTo.C, _pTo.R);
+        }
+        double t = Motion.Progress(now, _pStart, _pDur);
+        double e = _pMode switch {
+            PlayerMode.Walk => HakobuEasing.Step.Ease(t),
+            PlayerMode.Push or PlayerMode.Pull => HakobuEasing.Weight.Ease(t),
+            PlayerMode.Undo => HakobuEasing.EaseOut.Ease(t),
+            _ => 1,
+        };
+        return (Motion.Lerp(_pFrom.C, _pTo.C, e), Motion.Lerp(_pFrom.R, _pTo.R, e));
     }
 
     private static void DrawImage(SKCanvas canvas, SKImage img, SKRect rect, SKPaint paint, float alpha) {
@@ -701,6 +935,16 @@ public sealed class BoardView : SKCanvasView {
                         pose = "push";
                         break;
                     }
+                case PlayerMode.Pull: {
+                        // Stepping back, facing the box: lean 6° away from it.
+                        double e = HakobuEasing.Weight.Ease(t);
+                        col = Motion.Lerp(_pFrom.C, _pTo.C, e);
+                        row = Motion.Lerp(_pFrom.R, _pTo.R, e);
+                        float k = Motion.Key(t, Motion.CssEase, (0, 0), (.35, 1), (1, 0));
+                        tf = new(Tx: -dx * 2 * u * k, Ty: -dy * 2 * u * k, Rotate: -dx * 6 * k, Sy: 1 - Math.Abs(dy) * .06f * k);
+                        pose = "push";
+                        break;
+                    }
                 case PlayerMode.Undo: {
                         double e = HakobuEasing.EaseOut.Ease(t);
                         col = Motion.Lerp(_pFrom.C, _pTo.C, e);
@@ -709,8 +953,9 @@ public sealed class BoardView : SKCanvasView {
                         break;
                     }
                 case PlayerMode.Blocked: {
+                        var (ndr, ndc) = _nudge.Delta();
                         float k = Motion.Key(t, HakobuEasing.EaseOut, (0, 0), (.4, 1), (1, 0));
-                        tf = new(Tx: dx * 5 * u * k, Ty: dy * 5 * u * k, Sx: 1 - .03f * k, Sy: 1 - .03f * k);
+                        tf = new(Tx: ndc * 5 * u * k, Ty: ndr * 5 * u * k, Sx: 1 - .03f * k, Sy: 1 - .03f * k);
                         break;
                     }
                 case PlayerMode.Fade:
@@ -776,8 +1021,19 @@ public sealed class BoardView : SKCanvasView {
             var r = TileRect(p.C, p.R);
             canvas.DrawCircle(r.MidX, r.MidY, _tile * .07f, dot);
         }
-        // The dashed square shows where the box ends up.
+        // The dashed square shows where the box ends up; for a pull, a dashed circle where the player ends.
         DrawSelection(canvas, TileRect(Hint.Target.C, Hint.Target.R), accent, dashed: true);
+        if (Hint.Pull) {
+            var end = TileRect(Hint.PlayerEnd.C, Hint.PlayerEnd.R);
+            using var circle = new SKPaint {
+                IsAntialias = true,
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = Math.Max(2, _tile * .055f),
+                Color = accent,
+                PathEffect = SKPathEffect.CreateDash([_tile * .12f, _tile * .08f], 0),
+            };
+            canvas.DrawCircle(end.MidX, end.MidY, _tile * .36f, circle);
+        }
     }
 
     private void DrawHintAbove(SKCanvas canvas) {
@@ -788,6 +1044,10 @@ public sealed class BoardView : SKCanvasView {
         var accent = Theme.For(Dark ? AppTheme.Dark : AppTheme.Light).Accent.ToSKColor();
         var box = TileRect(Hint.Box.C, Hint.Box.R);
         DrawSelection(canvas, box, accent, dashed: false);
+        if (Hint.Pull) {
+            DrawPullHint(canvas, box, accent);
+            return;
+        }
         // Arrow from the box edge toward the target.
         var (dr, dc) = Hint.Dir.Delta();
         var c = new SKPoint(box.MidX + dc * _tile * .5f, box.MidY + dr * _tile * .5f);
@@ -809,6 +1069,44 @@ public sealed class BoardView : SKCanvasView {
         builder.LineTo(tip.X - dc * h - dr * h, tip.Y - dr * h - dc * h);
         using var head = builder.Detach();
         canvas.DrawPath(head, paint);
+    }
+
+    // A pull hint: a ring on the box, a dashed rope from it through the player's square, and a double chevron where the
+    // player steps (never the push arrow).
+    private void DrawPullHint(SKCanvas canvas, SKRect box, SKColor accent) {
+        var (dr, dc) = Hint!.Dir.Delta();
+        using var paint = new SKPaint {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = Math.Max(2, _tile * .06f),
+            StrokeCap = SKStrokeCap.Round,
+            StrokeJoin = SKStrokeJoin.Round,
+            Color = accent,
+        };
+        canvas.DrawCircle(box.MidX, box.MidY, _tile * .13f, paint);
+        var end = TileRect(Hint.PlayerEnd.C, Hint.PlayerEnd.R);
+        var from = new SKPoint(box.MidX + dc * _tile * .13f, box.MidY + dr * _tile * .13f);
+        var to = new SKPoint(end.MidX - dc * _tile * .2f, end.MidY - dr * _tile * .2f);
+        using (var rope = new SKPaint {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = paint.StrokeWidth,
+            StrokeCap = SKStrokeCap.Round,
+            Color = accent,
+            PathEffect = SKPathEffect.CreateDash([_tile * .1f, _tile * .08f], 0),
+        }) {
+            canvas.DrawLine(from, to, rope);
+        }
+        float h = _tile * .13f;
+        for (int k = 0; k < 2; k++) {
+            var tip = new SKPoint(end.MidX + dc * _tile * (.04f + .14f * k), end.MidY + dr * _tile * (.04f + .14f * k));
+            using var builder = new SKPathBuilder();
+            builder.MoveTo(tip.X - dc * h + dr * h, tip.Y - dr * h + dc * h);
+            builder.LineTo(tip);
+            builder.LineTo(tip.X - dc * h - dr * h, tip.Y - dr * h - dc * h);
+            using var head = builder.Detach();
+            canvas.DrawPath(head, paint);
+        }
     }
 
     private void DrawCue(SKCanvas canvas, double now) {

@@ -1549,4 +1549,145 @@ In Settings you can move the arrows and buttons for the left hand, use short fad
   <data name="Stats_EmptyBody" xml:space="preserve">
     <value>Solve a level to see your numbers here.</value>
   </data>
+  <data name="Reverse_PlayButton" xml:space="preserve">
+    <value>Reverse</value>
+  </data>
+  <data name="Reverse_PlayButtonA11y" xml:space="preserve">
+    <value>Play in reverse</value>
+  </data>
+  <data name="Reverse_RowLabel" xml:space="preserve">
+    <value>REVERSE</value>
+  </data>
+  <data name="Reverse_RowNone" xml:space="preserve">
+    <value>Not played yet</value>
+  </data>
+  <data name="Reverse_RowA11yFormat" xml:space="preserve">
+    <value>Reverse: solved in {0}, {1} of {2} stars</value>
+  </data>
+  <data name="Reverse_RowNoneA11y" xml:space="preserve">
+    <value>Reverse: not played yet</value>
+  </data>
+  <data name="Reverse_Chip" xml:space="preserve">
+    <value>REVERSE</value>
+  </data>
+  <data name="Reverse_ChipA11yFormat" xml:space="preserve">
+    <value>Reverse mode, {0}</value>
+  </data>
+  <data name="Counter_Pulls" xml:space="preserve">
+    <value>PULLS</value>
+  </data>
+  <data name="Counter_OnTarget" xml:space="preserve">
+    <value>ON TARGET</value>
+  </data>
+  <data name="Reverse_Grab" xml:space="preserve">
+    <value>Grab</value>
+  </data>
+  <data name="Reverse_LetGo" xml:space="preserve">
+    <value>Let go</value>
+  </data>
+  <data name="Reverse_GrabA11y" xml:space="preserve">
+    <value>Grab the box next to you</value>
+  </data>
+  <data name="Reverse_LetGoA11y" xml:space="preserve">
+    <value>Let go of the box</value>
+  </data>
+  <data name="Reverse_KeysPull" xml:space="preserve">
+    <value>Shift + arrow pulls</value>
+  </data>
+  <data name="Reverse_KeysGrab" xml:space="preserve">
+    <value>Space grab or let go</value>
+  </data>
+  <data name="Reverse_TapPlanFormat" xml:space="preserve">
+    <value>Pulling {0}</value>
+  </data>
+  <data name="Count_PullOne" xml:space="preserve">
+    <value>1 pull</value>
+  </data>
+  <data name="Count_PullsFormat" xml:space="preserve">
+    <value>{0} pulls</value>
+  </data>
+  <data name="Count_SquareOne" xml:space="preserve">
+    <value>1 square</value>
+  </data>
+  <data name="Count_SquaresFormat" xml:space="preserve">
+    <value>{0} squares</value>
+  </data>
+  <data name="Reverse_HintTitleFormat" xml:space="preserve">
+    <value>Grab this box and pull it {0}.</value>
+  </data>
+  <data name="Reverse_HintBody" xml:space="preserve">
+    <value>Walk to the dots, grab the box, then step away once. The dashed square shows where the box ends up.</value>
+  </data>
+  <data name="Reverse_HintBodyStepsFormat" xml:space="preserve">
+    <value>Walk to the dots, grab the box, then step away {0} times. The dashed square shows where the box ends up.</value>
+  </data>
+  <data name="Reverse_StuckToast" xml:space="preserve">
+    <value>This box is stuck. It can no longer reach a target.</value>
+  </data>
+  <data name="Reverse_StartBlockedToast" xml:space="preserve">
+    <value>Every box is home. Leave a way back to the start square.</value>
+  </data>
+  <data name="Reverse_BlockedWallA11y" xml:space="preserve">
+    <value>Can’t pull: wall behind you.</value>
+  </data>
+  <data name="Reverse_BlockedBoxA11y" xml:space="preserve">
+    <value>Can’t pull: box behind you.</value>
+  </data>
+  <data name="Reverse_SolvedToastFormat" xml:space="preserve">
+    <value>Solved in reverse. {0}</value>
+  </data>
+  <data name="Reverse_SolvedFewestFormat" xml:space="preserve">
+    <value>Solved in reverse. {0} · fewest pulls</value>
+  </data>
+  <data name="Reverse_SolvedA11yFormat" xml:space="preserve">
+    <value>Solved in reverse. {0}, {1} of {2} stars. Returning to level select.</value>
+  </data>
+  <data name="Reverse_BoardOpenA11yFormat" xml:space="preserve">
+    <value>Reverse mode. {0}, level {1}. Pull each box to a target. {2}, {3} on targets. Start square at row {4}, column {5}.</value>
+  </data>
+  <data name="Reverse_GrabbedA11yFormat" xml:space="preserve">
+    <value>Holding the box {0}. Move {1} to pull it.</value>
+  </data>
+  <data name="Reverse_PulledA11yFormat" xml:space="preserve">
+    <value>Pulled box {0}.</value>
+  </data>
+  <data name="Reverse_OnTargetA11yFormat" xml:space="preserve">
+    <value>Box on a target. {0} of {1}.</value>
+  </data>
+  <data name="Reverse_StatsLineFormat" xml:space="preserve">
+    <value>{0} in reverse</value>
+  </data>
+  <data name="Reverse_StatsLineA11yFormat" xml:space="preserve">
+    <value>{0} levels solved in reverse</value>
+  </data>
+  <data name="Where_Above" xml:space="preserve">
+    <value>above</value>
+  </data>
+  <data name="Where_Below" xml:space="preserve">
+    <value>below</value>
+  </data>
+  <data name="Where_Left" xml:space="preserve">
+    <value>to the left</value>
+  </data>
+  <data name="Where_Right" xml:space="preserve">
+    <value>to the right</value>
+  </data>
+  <data name="Help_Reverse_Title" xml:space="preserve">
+    <value>Reverse mode</value>
+  </data>
+  <data name="Help_Reverse_Line" xml:space="preserve">
+    <value>Pull every box back to where it began.</value>
+  </data>
+  <data name="Help_Reverse_Body" xml:space="preserve">
+    <value>A level you have solved, played backwards. Every box starts on its goal. Grab a box, then step away from it: the box follows you. You can’t push here. Bring each box to a target (the corner marks) and leave a way back to your start square (the footprints).
+
+To grab, tap the box next to you, or use the Grab button under the board or the centre of the arrows. While you hold a box, a step straight away from it pulls it; any other step lets go. With taps, tap a box, then one of the dots that show where it can be pulled.
+
+On a computer, Shift with an arrow key pulls the box behind you, and Space grabs or lets go.
+
+Reverse mode opens on a level’s card in Level select once you have solved the level. It has its own best result and stars, and it never changes the level’s own.</value>
+  </data>
+  <data name="Help_Reverse_Example" xml:space="preserve">
+    <value>The box starts on its goal, with the mascot beside it. The mascot grabs it and steps away twice: the box follows onto its target, and the way back to the start square is open.</value>
+  </data>
 </root>

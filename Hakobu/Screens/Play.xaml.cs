@@ -10,7 +10,7 @@ using Hakobu.Theming;
 // The page is kept for later games in the same pack (PageCache): Open names the level, and the page loads it
 // when it appears, as a new page would.
 public partial class Play : ContentPage {
-    private enum ToastKind { Stuck, Hint, Solved, Info, Restarted }
+    private enum ToastKind { Stuck, Hint, Solved, Info, Restarted, StartBlocked }
 
     private readonly MoveQueue _queue = new();
     private readonly Stopwatch _elapsed = new();
@@ -34,16 +34,20 @@ public partial class Play : ContentPage {
 
     private int _startIndex;
     private bool _startFresh;
+    private bool _startReverse;
     private bool _openPending = true;   // Open was called: load its level when the page appears
 
-    // Opens level index of pack: the saved game when it is on that level (unless fresh), else a new game.
-    public Play(LevelPack pack, int index, bool fresh = false) {
+    // Opens level index of pack: the saved game when it is on that level (unless fresh), else a new game. reverse: the
+    // level in reverse mode (Play.Reverse.cs), with its own saved game.
+    public Play(LevelPack pack, int index, bool fresh = false, bool reverse = false) {
         _pack = pack;
         _startIndex = index;
         _startFresh = fresh;
+        _startReverse = reverse;
         InitializeComponent();
         BuildButtons();
         BuildPad();
+        BuildGrab();
         UnlockToast.Opened += async (_, a) => await Navigation.PushAsync(PageCache.AchievementsPage(Navigation, a?.Id));
         UnlockToast.Blocked = () => Toast.IsVisible;
         UnlockToast.BottomInsetSource = () => Height - TopOf(PadRow.IsVisible ? PadRow : ButtonRow) + 12;
@@ -70,9 +74,10 @@ public partial class Play : ContentPage {
     public bool HasMovesMade => _game is { Moves: > 0, IsSolved: false } || _solving;
 
     // The kept page opened again: level index, the saved game when it is on that level (unless fresh).
-    public void Open(int index, bool fresh) {
+    public void Open(int index, bool fresh, bool reverse = false) {
         _startIndex = index;
         _startFresh = fresh;
+        _startReverse = reverse;
         _openPending = true;
         _clockWasRunning = false;
         _ = Sheet.CloseAsync();
@@ -95,6 +100,9 @@ public partial class Play : ContentPage {
 #if WINDOWS
             HookKeyboard();
 #endif
+        }
+        if (_startReverse) {
+            await Art.LoadReverseAsync(_pack!.Theme.Id);
         }
         ApplySettings();
         LoadLevel(_startIndex, resume: !_startFresh);
@@ -120,9 +128,15 @@ public partial class Play : ContentPage {
         _queue.Clear();
         int count = _pack.Levels.Count;
         _index = (index % count + count) % count;
-        AppSettings.SetLastLevelIndex(_pack.Id, _index);
-        AppSettings.LastPack = _pack.Id;
         var level = _pack.Levels[_index];
+        // Reverse mode: the level played backwards (a level without a stored solution has none: the normal game).
+        _reverse = _startReverse && level.Reversed() is not null;
+        if (_reverse) {
+            level = level.Reversed()!;
+        } else {
+            AppSettings.SetLastLevelIndex(_pack.Id, _index);
+            AppSettings.LastPack = _pack.Id;
+        }
         _game = new GameState(level);
         _restartPoints.Clear();
         _usedUndo = _usedHint = false;
@@ -132,7 +146,7 @@ public partial class Play : ContentPage {
         ResetClock();
         _timeBase = TimeSpan.Zero;
         // Resume the saved game of this level: its moves are replayed (undo still works) and its time kept.
-        if (resume && Progress.Saved(_pack.Id) is { } saved && saved.Index == _index && saved.Moves.Length > 0) {
+        if (resume && (_reverse ? Progress.ReverseSaved(_pack.Id) : Progress.Saved(_pack.Id)) is { } saved && saved.Index == _index && saved.Moves.Length > 0) {
             _game.Replay(saved.Moves);
             _timeBase = saved.Time;
             if (_game.IsSolved) {
@@ -144,11 +158,15 @@ public partial class Play : ContentPage {
         PackLabel.Text = _pack.Name.ToUpperInvariant();
         LevelLabel.Text = string.Format(AppLanguages.Play_LevelFormat, _index + 1);
         SemanticProperties.SetDescription(LevelLabel, string.Format(AppLanguages.Play_LevelA11yFormat, _pack.Name, _index + 1, count));
+        ShowMode();
         Board.Load(_game);
         HideToast();
         SetSelection(null);
         BuildPips(level.BoxCount);
         Refresh();
+        if (_reverse) {
+            AnnounceReverseOpen();
+        }
     }
 
     // Counters, buttons and the screen reader texts, after any change.
@@ -169,6 +187,7 @@ public partial class Play : ContentPage {
             _game.Moves, _game.Pushes, TimeValue.Text, _game.BoxesOnGoals, _game.Boxes.Count));
         // BoardDescriber (Hakobu.Core) speaks English only for now.
         SemanticProperties.SetDescription(Board, string.Format(AppLanguages.Play_BoardA11yFormat, BoardDescriber.Describe(_game)));
+        UpdateGrabControls();
     }
 
     private void UpdateTime() {
@@ -212,14 +231,22 @@ public partial class Play : ContentPage {
     // Steps (all through the move queue, so nothing is dropped and order is kept)
     // ---------------------------------------------------------------------
 
-    private void EnqueueMove(Dir d) => _queue.Enqueue(async () => {
+    // walkOnly: reverse mode's tap to walk, which never pulls (it lets go of a grab). pull: reverse mode's Shift + arrow,
+    // which grabs the box behind the player and pulls it.
+    private void EnqueueMove(Dir d, bool walkOnly = false, bool pull = false) => _queue.Enqueue(async () => {
         if (_game == null || _solving || _game.IsSolved) {
             return;
         }
-        var r = _game.Move(d);
+        var r = !_game.IsReverse ? _game.Move(d)
+            : pull ? _game.MoveAs(d, pull: true)
+            : walkOnly ? _game.MoveAs(d, pull: false)
+            : _game.Move(d);
         PlayStepSound(r);
         if (r.Kind == MoveKind.Blocked) {
             Haptics.Click();
+            if (r.PullBlocked) {
+                OnPullBlocked(r);
+            }
         } else {
             AfterStep(r);
         }
@@ -229,9 +256,9 @@ public partial class Play : ContentPage {
         }
     });
 
-    private void EnqueueMoves(IEnumerable<Dir> moves) {
+    private void EnqueueMoves(IEnumerable<Dir> moves, bool walkOnly = false) {
         foreach (var d in moves) {
-            EnqueueMove(d);
+            EnqueueMove(d, walkOnly);
         }
     }
 
@@ -290,7 +317,11 @@ public partial class Play : ContentPage {
     private void SaveGame() {
         CountTime();
         if (_pack != null && _game != null && !_game.IsSolved) {
-            Progress.Save(_pack.Id, _index, _game.Lurd(), _timeBase + _elapsed.Elapsed);
+            if (_game.IsReverse) {
+                Progress.SaveReverse(_pack.Id, _index, _game.Lurd(), _timeBase + _elapsed.Elapsed);
+            } else {
+                Progress.Save(_pack.Id, _index, _game.Lurd(), _timeBase + _elapsed.Elapsed);
+            }
         }
     }
 
@@ -301,7 +332,8 @@ public partial class Play : ContentPage {
         } else if (r.Kind == MoveKind.Push) {
             AchievementBook.AddPush();
         }
-        if (!r.IsUndo && r.Kind is MoveKind.Walk or MoveKind.Push) {
+        // Reverse play is play: its steps count in Total moves, but pulls never count as pushes.
+        if (!r.IsUndo && r.Kind is MoveKind.Walk or MoveKind.Push or MoveKind.Pull) {
             AchievementBook.AddMove();
         }
         if (r.Kind != MoveKind.Restore || r.IsUndo) {
@@ -315,14 +347,17 @@ public partial class Play : ContentPage {
         if (r.Kind == MoveKind.Restore) {
             SetSelection(null);
         }
-        if ((r.Kind is MoveKind.Push or MoveKind.Restore) && _game != null) {
-            var stuck = AppSettings.StuckWarning ? _game.CornerDeadlocks().ToHashSet() : [];
+        if ((r.Kind is MoveKind.Push or MoveKind.Pull or MoveKind.Restore) && _game != null) {
+            var stuck = AppSettings.StuckWarning ? _game.StuckBoxes().ToHashSet() : [];
             Board.StuckBoxes = stuck;
             if (!r.IsUndo && r.BoxIndex is int bi && stuck.Contains(bi)) {
                 _stuckWarned = true;
                 Sfx.Play(Sound.Stuck);
-                ShowToast(ToastKind.Stuck, AppLanguages.Play_StuckToast, AppLanguages.Play_Undo, EnqueueUndo);
+                ShowToast(ToastKind.Stuck, _game.IsReverse ? AppLanguages.Reverse_StuckToast : AppLanguages.Play_StuckToast, AppLanguages.Play_Undo, EnqueueUndo);
             }
+        }
+        if (_game is { IsReverse: true }) {
+            AfterReverseStep(r);
         }
         Refresh();
     }
@@ -330,6 +365,10 @@ public partial class Play : ContentPage {
     // Solve animation (≈1.2 s), a short toast, then the next level. No results screen in this phase.
     private async Task OnSolvedAsync() {
         if (_game == null) {
+            return;
+        }
+        if (_game.IsReverse) {
+            await OnReverseSolvedAsync();
             return;
         }
         _solving = true;
@@ -460,11 +499,11 @@ public partial class Play : ContentPage {
             case MoveKind.Walk:
                 Sfx.Step();
                 break;
-            case MoveKind.Push when r.BoxLandedOnGoal:
+            case MoveKind.Push or MoveKind.Pull when r.BoxLandedOnGoal:
                 Sfx.Play(Sound.BoxOnGoal);
                 Haptics.Light();
                 break;
-            case MoveKind.Push when r.BoxLeftGoal:
+            case MoveKind.Push or MoveKind.Pull when r.BoxLeftGoal:
                 Sfx.Play(Sound.BoxOffGoal);
                 break;
             default:
@@ -512,6 +551,10 @@ public partial class Play : ContentPage {
             return;
         }
         int box = _game.BoxAt(tile);
+        if (_game.IsReverse) {
+            OnReverseTileTapped(tile, box);
+            return;
+        }
 
         // Tap to push: tap a box to select it, then a target. Plans use the fewest pushes.
         if (AppSettings.TapToPush) {
@@ -557,18 +600,24 @@ public partial class Play : ContentPage {
             });
             return;
         }
-        if (!_game.Level.IsFloor(tile)) {
-            if (_game.Level.Walls.Contains(tile)) {
+        WalkTo(tile);
+    }
+
+    // Tap to walk: the shortest walk to a floor tile (reverse mode: walking only, never a pull).
+    private void WalkTo(Pos tile) {
+        var game = _game!;
+        if (!game.Level.IsFloor(tile)) {
+            if (game.Level.Walls.Contains(tile)) {
                 Board.ShowCantGo(tile);
             }
             return;
         }
         RunWhenIdle(() => {
-            var path = _game.PathTo(tile);
+            var path = game.PathTo(tile);
             if (path == null) {
                 Board.ShowCantGo(tile);
             } else {
-                EnqueueMoves(path);
+                EnqueueMoves(path, walkOnly: true);
             }
         });
     }
@@ -584,6 +633,9 @@ public partial class Play : ContentPage {
 
     private void SetSelection(int? box) {
         Board.SelectedBox = box;
+        // Reverse mode, tap to pull: dots where the box can be pulled in a line.
+        Board.PullDots = box is int b && _game is { IsReverse: true } ? _game.PullLine(b).Keys.ToList() : [];
+        SelectText.Text = AppLanguages.Play_TapWhereBoxGoes;
         SelectToast.IsVisible = box != null;
     }
 
@@ -635,7 +687,8 @@ public partial class Play : ContentPage {
             Dir.Left => AppLanguages.Dir_Left,
             _ => AppLanguages.Dir_Right,
         };
-        var text = walk is { Count: > 0 }
+        var text = hint.Pull ? PullHintText(hint, dir)
+            : walk is { Count: > 0 }
             ? string.Format(AppLanguages.Play_HintWalkFormat, dir)
             : string.Format(AppLanguages.Play_HintPushFormat, dir);
         ShowToast(ToastKind.Hint, text, null, null);
@@ -681,11 +734,13 @@ public partial class Play : ContentPage {
             ToastKind.Hint => "ic_hint",
             ToastKind.Solved => "ic_star",
             ToastKind.Restarted => "ic_restart",
+            ToastKind.StartBlocked => "ic_reverse",
             _ => "ic_check",
         };
         bool undoTint = kind is ToastKind.Hint or ToastKind.Restarted;
-        string iconLight = warn ? "WarningLight" : undoTint ? "UndoLight" : "PositiveLight";
-        string iconDark = warn ? "WarningDark" : undoTint ? "UndoDark" : "PositiveDark";
+        bool warnIcon = warn || kind == ToastKind.StartBlocked;
+        string iconLight = warnIcon ? "WarningLight" : undoTint ? "UndoLight" : "PositiveLight";
+        string iconDark = warnIcon ? "WarningDark" : undoTint ? "UndoDark" : "PositiveDark";
         ToastIcon.SetAppThemeColor(SvgIcon.ColorProperty, Res(iconLight), Res(iconDark));
         ToastText.Text = text;
         ToastAction.Text = action ?? "";
@@ -695,7 +750,7 @@ public partial class Play : ContentPage {
         SemanticScreenReader.Default.Announce(text);
 
         _toastTimer?.Stop();
-        if (kind is ToastKind.Info or ToastKind.Solved or ToastKind.Restarted) {
+        if (kind is ToastKind.Info or ToastKind.Solved or ToastKind.Restarted or ToastKind.StartBlocked) {
             _toastTimer ??= CreateToastTimer();
             _toastTimer.Start();
         }
@@ -833,6 +888,7 @@ public partial class Play : ContentPage {
             };
             Pad.Add(button, col, row);
         }
+        BuildPadGrab();
     }
 
     private void BuildPips(int count) {
@@ -880,14 +936,18 @@ public partial class Play : ContentPage {
             SetSelection(null);
         }
         if (_game != null) {
-            Board.StuckBoxes = AppSettings.StuckWarning ? _game.CornerDeadlocks().ToHashSet() : [];
+            Board.StuckBoxes = AppSettings.StuckWarning ? _game.StuckBoxes().ToHashSet() : [];
         }
+        UpdateGrabControls();
         Board.InvalidateSurface();
     }
 
     // A new board style (free packs): the board switches once that theme's tiles are loaded.
     private async Task ApplyThemeAsync(PackTheme theme) {
         await Art.LoadAsync(theme.Id);
+        if (_reverse) {
+            await Art.LoadReverseAsync(theme.Id);
+        }
         Board.Theme = theme;
         Board.InvalidateSurface();
     }
@@ -956,11 +1016,19 @@ public partial class Play : ContentPage {
     }
 
     // Level select is the page under this one when the player came from it; otherwise it is put there.
-    private async Task GoToLevelsAsync() {
+    // reverseSolved: a level just solved in reverse, selected there with its Reverse row's stars stamping in.
+    private async Task GoToLevelsAsync(int? reverseSolved = null) {
         var stack = Navigation.NavigationStack;
         int at = stack.ToList().IndexOf(this);
-        if (at < 1 || stack[at - 1] is not Levels) {
-            Navigation.InsertPageBefore(PageCache.LevelsFor(_pack!, Navigation), this);
+        Levels levels;
+        if (at >= 1 && stack[at - 1] is Levels below) {
+            levels = below;
+        } else {
+            levels = PageCache.LevelsFor(_pack!, Navigation);
+            Navigation.InsertPageBefore(levels, this);
+        }
+        if (reverseSolved is int index) {
+            levels.ShowReverseSolved(index);
         }
         await Navigation.PopAsync();
     }
@@ -1025,7 +1093,11 @@ public partial class Play : ContentPage {
             e.Handled = true;
             if (!full) {
                 SetSelection(null);
-                EnqueueMove(d);
+                // Reverse mode: Shift + arrow pulls the box behind the player (Shift is the grab while held).
+                bool shift = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(Windows.System.VirtualKey.Shift)
+                    .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
+                bool pull = shift && _game is { IsReverse: true } && _game.HasBox(_game.Player.Step(d.Opposite()));
+                EnqueueMove(d, pull: pull);
             }
             return;
         }
@@ -1052,6 +1124,10 @@ public partial class Play : ContentPage {
             case Windows.System.VirtualKey.H when !e.KeyStatus.WasKeyDown:
                 e.Handled = true;
                 OnHint();
+                break;
+            case Windows.System.VirtualKey.Space when _game is { IsReverse: true } && !e.KeyStatus.WasKeyDown:
+                e.Handled = true;
+                ToggleGrab();
                 break;
             case Windows.System.VirtualKey.Escape:
                 e.Handled = true;

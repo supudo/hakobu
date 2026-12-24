@@ -25,6 +25,14 @@ public sealed class Level {
     // Stored solution in LURD notation, or null.
     public string? Solution { get; init; }
 
+    // Reverse mode (ReverseMode.Reversed): the normal level this one plays backwards, or null for a normal level. In a
+    // reversed level the goals are the targets (the normal level's start box squares), the boxes start on the normal
+    // goals, and the game is won once every box is on a target and the player can walk to ReturnSquare.
+    public Level? Original { get; init; }
+    public bool IsReverse => Original != null;
+    // Where the player starts in the normal level: a reverse game ends with this square reachable.
+    public Pos ReturnSquare => Original?.Start ?? Start;
+
     // A level may have no boxes (tutorial steps); it then counts as solved from the start.
     public Level(IReadOnlyList<string> rows) {
         var map = rows.Select(Normalize).ToList();

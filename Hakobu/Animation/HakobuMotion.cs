@@ -106,6 +106,15 @@ public static class HakobuDurations {
     public const uint SolvedGlowDelay = 340;
     public const uint SolvedNextLevelPause = 700; // after the solve animation, before the next level loads
     public const uint Toast = 2600;
+    // Reverse mode (design/reverse-mode tokens). A pull is Push's 180 ms with the box BoxDelay late.
+    public const uint Grab = 120;             // grab outline fades in, rope draws out from the player
+    public const uint ReducedGrab = 160;      // reduce motion: a fade
+    public const uint LetGo = 100;            // rope retracts, outline fades
+    public const uint TargetRing = 440;       // one ring in the target colour to 1.5×
+    public const uint StartReady = 240;       // start square: footprints to the accent, the disc scales in from 80%
+    public const uint UndoPullLag = 30;       // undo of a pull: the box goes back first, the player 30 ms later
+    public const uint ReverseSolvedBack = 2400; // after a reverse solve, back to Level select at 2.4 s
+    public const uint ReverseStarStamp = 450; // then the level's Reverse row stars stamp in
     public const uint AchArrive = 420;        // achievement pop-up: +124 → −8 (230 ms) → 0, Settle; opacity in 150 ms
     public const uint AchBadgePopDelay = 180; // badge 60 % → 112 % → 100 % over 320 ms; haptic here
     public const uint AchBadgePop = 320;

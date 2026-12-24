@@ -127,4 +127,49 @@ public sealed partial class GameState {
         }
         return null;
     }
+
+    // Reverse mode, tap to pull: the squares box boxIndex can be pulled to in a straight line, with the direction. A
+    // line of k pulls needs the k + 1 squares past the box free (the player steps back over them) and the player able
+    // to walk to the first one.
+    public Dictionary<Pos, Dir> PullLine(int boxIndex) {
+        var line = new Dictionary<Pos, Dir>();
+        if (!IsReverse || IsSolved || boxIndex < 0 || boxIndex >= _boxes.Length) {
+            return line;
+        }
+
+        var box = _boxes[boxIndex];
+        var reach = ReachableTiles();
+        foreach (var d in DirExtensions.All) {
+            var stand = box.Step(d);
+            if (!reach.Contains(stand)) {
+                continue;
+            }
+            for (var dest = stand; IsFree(dest.Step(d)); dest = dest.Step(d)) {
+                line[dest] = d;
+            }
+        }
+        return line;
+    }
+
+    private bool IsFree(Pos p) => !Level.IsWall(p) && !HasBox(p);
+
+    // Reverse mode, tap to pull: how to bring box boxIndex to target (a square of PullLine): the walk to the square
+    // beside the box, then Pulls pulls toward Dir. Null when target is not in the line.
+    public PullPlan? PlanPull(int boxIndex, Pos target) {
+        if (!PullLine(boxIndex).TryGetValue(target, out var d)) {
+            return null;
+        }
+
+        var box = _boxes[boxIndex];
+        var walk = PathTo(box.Step(d));
+        if (walk == null) {
+            return null;
+        }
+
+        int pulls = Math.Abs(target.R - box.R) + Math.Abs(target.C - box.C);
+        return new PullPlan(walk, d, pulls);
+    }
 }
+
+// Tap to pull's plan: walk (no pulls), grab the box behind (opposite Dir), then step Dir Pulls times.
+public sealed record PullPlan(IReadOnlyList<Dir> Walk, Dir Dir, int Pulls);

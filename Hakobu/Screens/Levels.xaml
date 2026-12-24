@@ -132,6 +132,18 @@
                             </VerticalStackLayout>
                         </Border>
                     </Grid>
+                    <!-- Reverse mode: a solved level's reverse result (its best pulls and own stars, or "Not played yet") -->
+                    <Border x:Name="ReverseRow" IsVisible="False" StrokeThickness="1.2" StrokeDashArray="4,3" Padding="12,10"
+                            Stroke="{AppThemeBinding Light={StaticResource ButtonEdgeLight}, Dark={StaticResource ButtonEdgeDark}}">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                            <controls:SvgIcon Source="ic_reverse" WidthRequest="16" HeightRequest="16" VerticalOptions="Center"
+                                              Color="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+                            <Label x:Name="ReverseCaption" Grid.Column="1" Style="{StaticResource BoxCaption}" VerticalOptions="Center" />
+                            <Label x:Name="ReverseValue" Grid.Column="2" Style="{StaticResource BoxValue}" FontSize="14" VerticalOptions="Center" />
+                            <HorizontalStackLayout x:Name="ReverseStars" Grid.Column="3" Spacing="4" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
                     <ContentView x:Name="PlayHost" />
                 </VerticalStackLayout>
             </Border>

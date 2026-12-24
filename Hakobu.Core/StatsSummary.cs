@@ -45,7 +45,12 @@ public sealed record StatsSummary(
     int Undos,
     int CleanSolves,
     DateOnly? Since,
-    IReadOnlyList<StatsPack> Packs) {
+    IReadOnlyList<StatsPack> Packs,
+    int ReverseSolved = 0) {
+    // Reverse mode: the Levels solved card's quiet line ("{n} in reverse"), only once a level is solved in reverse.
+    // Reverse solves never count in Solved, Fewest or the pack rows.
+    public bool ShowReverse => ReverseSolved > 0;
+
     // Nothing solved yet: the screen shows one calm card in place of the eight.
     public bool IsNew => Solved == 0 && DaysPlayed == 0;
 
@@ -57,7 +62,8 @@ public sealed record StatsSummary(
     // The number the streak card shows: the current streak, or the best one when none is running.
     public int StreakShown => StreakKind == StreakCardKind.BestOnly ? StreakBest : StreakCurrent;
 
-    public static StatsSummary Make(IEnumerable<StatsPackInput> packs, StatsCounters counters, DailyHistory history, DateOnly today) {
+    // reverseSolved: levels of the owned packs solved in reverse mode.
+    public static StatsSummary Make(IEnumerable<StatsPackInput> packs, StatsCounters counters, DailyHistory history, DateOnly today, int reverseSolved = 0) {
         var owned = packs.Where(p => p.Owned).ToList();
         int solved = owned.Sum(p => Math.Min(p.Solved, p.Levels));
         int levels = owned.Sum(p => p.Levels);
@@ -77,6 +83,6 @@ public sealed record StatsSummary(
         var rows = owned.Select(p => new StatsPack(p.Id, Math.Min(p.Solved, p.Levels), p.Levels, p.Stars, p.Levels * GameRules.StarsForFewestPushes)).ToList();
         return new StatsSummary(solved, levels, fewest, percent, dailySolved, dailyFewest, kind, streak.Current, streak.Best,
             Math.Max(0, counters.TotalMoves), Math.Max(0, counters.Pushes), counters.TimePlayed < TimeSpan.Zero ? TimeSpan.Zero : counters.TimePlayed,
-            counters.DaysPlayed, counters.Undos, counters.CleanSolves, counters.Since, rows);
+            counters.DaysPlayed, counters.Undos, counters.CleanSolves, counters.Since, rows, Math.Max(0, reverseSolved));
     }
 }

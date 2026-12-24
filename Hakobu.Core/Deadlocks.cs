@@ -22,4 +22,14 @@ public static class Deadlocks {
             }
         }
     }
+
+    // Indexes of the boxes the stuck warning marks. Normal game: corner deadlocks. Reverse mode: boxes on a square from
+    // which no target can be reached by pulls (Solver.DeadSquares), the reverse game's own dead end.
+    public static IEnumerable<int> StuckBoxes(this GameState game) {
+        if (!game.IsReverse) {
+            return game.CornerDeadlocks();
+        }
+        var dead = Solver.DeadSquares(game.Level);
+        return Enumerable.Range(0, game.Boxes.Count).Where(i => dead.Contains(game.Boxes[i]));
+    }
 }

@@ -1564,6 +1564,24 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 1 pull.
+        /// </summary>
+        internal static string Count_PullOne {
+            get {
+                return ResourceManager.GetString("Count_PullOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} pulls.
+        /// </summary>
+        internal static string Count_PullsFormat {
+            get {
+                return ResourceManager.GetString("Count_PullsFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} pushes.
         /// </summary>
         internal static string Count_PushesFormat {
@@ -1578,6 +1596,24 @@ namespace Hakobu.Resources.Languages {
         internal static string Count_PushOne {
             get {
                 return ResourceManager.GetString("Count_PushOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 square.
+        /// </summary>
+        internal static string Count_SquareOne {
+            get {
+                return ResourceManager.GetString("Count_SquareOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} squares.
+        /// </summary>
+        internal static string Count_SquaresFormat {
+            get {
+                return ResourceManager.GetString("Count_SquaresFormat", resourceCulture);
             }
         }
         
@@ -1605,6 +1641,24 @@ namespace Hakobu.Resources.Languages {
         internal static string Counter_OnGoal {
             get {
                 return ResourceManager.GetString("Counter_OnGoal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ON TARGET.
+        /// </summary>
+        internal static string Counter_OnTarget {
+            get {
+                return ResourceManager.GetString("Counter_OnTarget", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PULLS.
+        /// </summary>
+        internal static string Counter_Pulls {
+            get {
+                return ResourceManager.GetString("Counter_Pulls", resourceCulture);
             }
         }
         
@@ -2352,6 +2406,42 @@ namespace Hakobu.Resources.Languages {
         internal static string Help_Reset {
             get {
                 return ResourceManager.GetString("Help_Reset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A level you have solved, played backwards. Every box starts on its goal. Grab a box, then step away from it: the box follows you. You can’t push here. Bring each box to a target (the corner marks) and leave a way back to your start square (the footprints).  To grab, tap the box next to you, or use the Grab button under the board or the centre of the arrows. While you hold a box, a step straight away from it pulls it; any other step lets go. With taps, tap a box, then one of the dots that show where it can b [rest of string was truncated].
+        /// </summary>
+        internal static string Help_Reverse_Body {
+            get {
+                return ResourceManager.GetString("Help_Reverse_Body", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The box starts on its goal, with the mascot beside it. The mascot grabs it and steps away twice: the box follows onto its target, and the way back to the start square is open..
+        /// </summary>
+        internal static string Help_Reverse_Example {
+            get {
+                return ResourceManager.GetString("Help_Reverse_Example", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pull every box back to where it began..
+        /// </summary>
+        internal static string Help_Reverse_Line {
+            get {
+                return ResourceManager.GetString("Help_Reverse_Line", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reverse mode.
+        /// </summary>
+        internal static string Help_Reverse_Title {
+            get {
+                return ResourceManager.GetString("Help_Reverse_Title", resourceCulture);
             }
         }
         
@@ -3499,6 +3589,285 @@ namespace Hakobu.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Can’t pull: box behind you..
+        /// </summary>
+        internal static string Reverse_BlockedBoxA11y {
+            get {
+                return ResourceManager.GetString("Reverse_BlockedBoxA11y", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can’t pull: wall behind you..
+        /// </summary>
+        internal static string Reverse_BlockedWallA11y {
+            get {
+                return ResourceManager.GetString("Reverse_BlockedWallA11y", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reverse mode. {0}, level {1}. Pull each box to a target. {2}, {3} on targets. Start square at row {4}, column {5}..
+        /// </summary>
+        internal static string Reverse_BoardOpenA11yFormat {
+            get {
+                return ResourceManager.GetString("Reverse_BoardOpenA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to REVERSE.
+        /// </summary>
+        internal static string Reverse_Chip {
+            get {
+                return ResourceManager.GetString("Reverse_Chip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reverse mode, {0}.
+        /// </summary>
+        internal static string Reverse_ChipA11yFormat {
+            get {
+                return ResourceManager.GetString("Reverse_ChipA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grab.
+        /// </summary>
+        internal static string Reverse_Grab {
+            get {
+                return ResourceManager.GetString("Reverse_Grab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grab the box next to you.
+        /// </summary>
+        internal static string Reverse_GrabA11y {
+            get {
+                return ResourceManager.GetString("Reverse_GrabA11y", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Holding the box {0}. Move {1} to pull it..
+        /// </summary>
+        internal static string Reverse_GrabbedA11yFormat {
+            get {
+                return ResourceManager.GetString("Reverse_GrabbedA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Walk to the dots, grab the box, then step away once. The dashed square shows where the box ends up..
+        /// </summary>
+        internal static string Reverse_HintBody {
+            get {
+                return ResourceManager.GetString("Reverse_HintBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Walk to the dots, grab the box, then step away {0} times. The dashed square shows where the box ends up..
+        /// </summary>
+        internal static string Reverse_HintBodyStepsFormat {
+            get {
+                return ResourceManager.GetString("Reverse_HintBodyStepsFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grab this box and pull it {0}..
+        /// </summary>
+        internal static string Reverse_HintTitleFormat {
+            get {
+                return ResourceManager.GetString("Reverse_HintTitleFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Space grab or let go.
+        /// </summary>
+        internal static string Reverse_KeysGrab {
+            get {
+                return ResourceManager.GetString("Reverse_KeysGrab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shift + arrow pulls.
+        /// </summary>
+        internal static string Reverse_KeysPull {
+            get {
+                return ResourceManager.GetString("Reverse_KeysPull", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let go.
+        /// </summary>
+        internal static string Reverse_LetGo {
+            get {
+                return ResourceManager.GetString("Reverse_LetGo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let go of the box.
+        /// </summary>
+        internal static string Reverse_LetGoA11y {
+            get {
+                return ResourceManager.GetString("Reverse_LetGoA11y", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Box on a target. {0} of {1}..
+        /// </summary>
+        internal static string Reverse_OnTargetA11yFormat {
+            get {
+                return ResourceManager.GetString("Reverse_OnTargetA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reverse.
+        /// </summary>
+        internal static string Reverse_PlayButton {
+            get {
+                return ResourceManager.GetString("Reverse_PlayButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Play in reverse.
+        /// </summary>
+        internal static string Reverse_PlayButtonA11y {
+            get {
+                return ResourceManager.GetString("Reverse_PlayButtonA11y", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pulled box {0}..
+        /// </summary>
+        internal static string Reverse_PulledA11yFormat {
+            get {
+                return ResourceManager.GetString("Reverse_PulledA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reverse: solved in {0}, {1} of {2} stars.
+        /// </summary>
+        internal static string Reverse_RowA11yFormat {
+            get {
+                return ResourceManager.GetString("Reverse_RowA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to REVERSE.
+        /// </summary>
+        internal static string Reverse_RowLabel {
+            get {
+                return ResourceManager.GetString("Reverse_RowLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not played yet.
+        /// </summary>
+        internal static string Reverse_RowNone {
+            get {
+                return ResourceManager.GetString("Reverse_RowNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reverse: not played yet.
+        /// </summary>
+        internal static string Reverse_RowNoneA11y {
+            get {
+                return ResourceManager.GetString("Reverse_RowNoneA11y", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved in reverse. {0}, {1} of {2} stars. Returning to level select..
+        /// </summary>
+        internal static string Reverse_SolvedA11yFormat {
+            get {
+                return ResourceManager.GetString("Reverse_SolvedA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved in reverse. {0} · fewest pulls.
+        /// </summary>
+        internal static string Reverse_SolvedFewestFormat {
+            get {
+                return ResourceManager.GetString("Reverse_SolvedFewestFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solved in reverse. {0}.
+        /// </summary>
+        internal static string Reverse_SolvedToastFormat {
+            get {
+                return ResourceManager.GetString("Reverse_SolvedToastFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Every box is home. Leave a way back to the start square..
+        /// </summary>
+        internal static string Reverse_StartBlockedToast {
+            get {
+                return ResourceManager.GetString("Reverse_StartBlockedToast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} levels solved in reverse.
+        /// </summary>
+        internal static string Reverse_StatsLineA11yFormat {
+            get {
+                return ResourceManager.GetString("Reverse_StatsLineA11yFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} in reverse.
+        /// </summary>
+        internal static string Reverse_StatsLineFormat {
+            get {
+                return ResourceManager.GetString("Reverse_StatsLineFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This box is stuck. It can no longer reach a target..
+        /// </summary>
+        internal static string Reverse_StuckToast {
+            get {
+                return ResourceManager.GetString("Reverse_StuckToast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pulling {0}.
+        /// </summary>
+        internal static string Reverse_TapPlanFormat {
+            get {
+                return ResourceManager.GetString("Reverse_TapPlanFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to About.
         /// </summary>
         internal static string Settings_About {
@@ -4494,6 +4863,42 @@ namespace Hakobu.Resources.Languages {
         internal static string Theme_System {
             get {
                 return ResourceManager.GetString("Theme_System", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to above.
+        /// </summary>
+        internal static string Where_Above {
+            get {
+                return ResourceManager.GetString("Where_Above", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to below.
+        /// </summary>
+        internal static string Where_Below {
+            get {
+                return ResourceManager.GetString("Where_Below", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to to the left.
+        /// </summary>
+        internal static string Where_Left {
+            get {
+                return ResourceManager.GetString("Where_Left", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to to the right.
+        /// </summary>
+        internal static string Where_Right {
+            get {
+                return ResourceManager.GetString("Where_Right", resourceCulture);
             }
         }
     }

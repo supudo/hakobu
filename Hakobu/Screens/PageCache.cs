@@ -29,13 +29,14 @@ public static class PageCache {
         return page;
     }
 
-    public static Play PlayFor(LevelPack pack, int index, INavigation navigation, bool fresh = false) {
+    // reverse: the level in reverse mode (the same kept page plays both).
+    public static Play PlayFor(LevelPack pack, int index, INavigation navigation, bool fresh = false, bool reverse = false) {
         if (PlayPages.TryGetValue(pack.Id, out var page) && page.Pack == pack && !navigation.NavigationStack.Contains(page)) {
-            page.Open(index, fresh);
+            page.Open(index, fresh, reverse);
             return page;
         }
         Release(page);
-        page = Keep(new Play(pack, index, fresh));
+        page = Keep(new Play(pack, index, fresh, reverse));
         PlayPages[pack.Id] = page;
         return page;
     }

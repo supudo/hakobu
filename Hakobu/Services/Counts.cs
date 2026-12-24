@@ -7,4 +7,9 @@ public static class Counts {
     public static string Boxes(int n) => n == 1 ? AppLanguages.Count_BoxOne : string.Format(AppLanguages.Count_BoxesFormat, n);
 
     public static string Pushes(int n) => n == 1 ? AppLanguages.Count_PushOne : string.Format(AppLanguages.Count_PushesFormat, n);
+
+    // Reverse mode.
+    public static string Pulls(int n) => n == 1 ? AppLanguages.Count_PullOne : string.Format(AppLanguages.Count_PullsFormat, n);
+
+    public static string Squares(int n) => n == 1 ? AppLanguages.Count_SquareOne : string.Format(AppLanguages.Count_SquaresFormat, n);
 }

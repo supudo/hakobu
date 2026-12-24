@@ -56,10 +56,10 @@ public class HelpTests {
         Assert.NotNull(Solver.SolvePushes(new GameState(level)));
         var game = new GameState(level);
         foreach (char c in board.Script) {
-            var result = game.Move(Lurd(c));
+            var result = level.IsReverse ? game.MoveAs(Lurd(c), char.IsUpper(c)) : game.Move(Lurd(c));
             Assert.NotEqual(MoveKind.Blocked, result.Kind);
-            // Lower case is a step, upper case a push.
-            Assert.Equal(char.IsUpper(c), result.Kind == MoveKind.Push);
+            // Lower case is a step, upper case a push (a pull on a reverse mode board).
+            Assert.Equal(char.IsUpper(c), result.Kind == (level.IsReverse ? MoveKind.Pull : MoveKind.Push));
         }
         switch (board.End) {
             case HelpBoardEnd.Solved:

@@ -141,5 +141,75 @@ public static class Progress {
         }
     }, cancel);
 
+    // ---------------------------------------------------------------------
+    // Reverse mode (Hakobu.Core/ReverseMode): results and the game in progress, kept apart from the normal ones under
+    // their own key prefix, in the default Preferences file (so in the backup). They never change the normal stars,
+    // the solved count, unlocks, the daily puzzle or achievements.
+    // ---------------------------------------------------------------------
+
+    private const string ReverseBestKeyPrefix = "rev_best_";        // "moves,pulls"
+    private const string ReverseSavedLevelKeyPrefix = "rev_saved_level_";
+    private const string ReverseSavedMovesKeyPrefix = "rev_saved_moves_";
+    private const string ReverseSavedTimeKeyPrefix = "rev_saved_time_";
+
+    // Reverse mode opens for a level solved in the normal game that has a reverse (a stored solution).
+    public static bool CanReverse(LevelPack pack, int index) =>
+        IsSolved(pack.Id, index) && !string.IsNullOrEmpty(pack.Levels[index].Solution);
+
+    // The best reverse result (Pushes are the pulls), or null.
+    public static Result? ReverseBest(string pack, int index) {
+        var text = Preferences.Default.Get(Key(ReverseBestKeyPrefix, pack, index), "");
+        var parts = text.Split(',');
+        return parts.Length == 2 && int.TryParse(parts[0], out int m) && int.TryParse(parts[1], out int p) ? new Result(m, p) : null;
+    }
+
+    // Keeps the better reverse result: fewer pulls, then fewer moves.
+    public static void RecordReverseSolved(string pack, int index, int moves, int pulls) {
+        var best = ReverseBest(pack, index);
+        if (best == null || pulls < best.Pushes || (pulls == best.Pushes && moves < best.Moves)) {
+            Preferences.Default.Set(Key(ReverseBestKeyPrefix, pack, index), $"{moves},{pulls}");
+        }
+        Changed?.Invoke();
+    }
+
+    // The fewest pulls equal the level's fewest pushes: the solver's, else the stored solution's.
+    public static int? FewestPulls(LevelPack pack, int index) {
+        var solution = pack.Levels[index].Solution;
+        return FewestPushes(pack.Id, index) ?? (string.IsNullOrEmpty(solution) ? null : solution.Count(char.IsUpper));
+    }
+
+    public static int ReverseStars(LevelPack pack, int index) {
+        var best = ReverseBest(pack.Id, index);
+        if (best == null) {
+            return 0;
+        }
+        return FewestPulls(pack, index) is int fewest && best.Pushes <= fewest ? GameRules.StarsForFewestPushes : GameRules.StarsForSolve;
+    }
+
+    public static int ReverseSolvedCount(LevelPack pack) => Enumerable.Range(0, pack.Levels.Count).Count(i => ReverseBest(pack.Id, i) != null);
+
+    // The reverse game in progress (one per pack, apart from the normal one, so Continue stays the normal game).
+    public static SavedGame? ReverseSaved(string pack) {
+        int index = Preferences.Default.Get(ReverseSavedLevelKeyPrefix + pack, -1);
+        if (index < 0) {
+            return null;
+        }
+        var moves = Preferences.Default.Get(ReverseSavedMovesKeyPrefix + pack, "");
+        var seconds = Preferences.Default.Get(ReverseSavedTimeKeyPrefix + pack, 0.0);
+        return new SavedGame(index, moves, TimeSpan.FromSeconds(seconds));
+    }
+
+    public static void SaveReverse(string pack, int index, string moves, TimeSpan time) {
+        Preferences.Default.Set(ReverseSavedLevelKeyPrefix + pack, index);
+        Preferences.Default.Set(ReverseSavedMovesKeyPrefix + pack, moves);
+        Preferences.Default.Set(ReverseSavedTimeKeyPrefix + pack, time.TotalSeconds);
+    }
+
+    public static void ClearReverseSaved(string pack) {
+        Preferences.Default.Remove(ReverseSavedLevelKeyPrefix + pack);
+        Preferences.Default.Remove(ReverseSavedMovesKeyPrefix + pack);
+        Preferences.Default.Remove(ReverseSavedTimeKeyPrefix + pack);
+    }
+
     private static string Key(string prefix, string pack, int index) => $"{prefix}{pack}_{index}";
 }
